@@ -13,7 +13,7 @@ var height_tex: ImageTexture
 var depth_tex: ImageTexture
 var ground_tex: ImageTexture
 var overlay_tex: ImageTexture
-var ground: Image            ## r = Nutzung, g = gerodet, b = Acker
+var ground: Image            ## r = Nutzung, g = gerodet, b = Acker, a = Weg
 var overlay: Image
 var _himg: Image
 var _dimg: Image
@@ -70,6 +70,8 @@ func apply_texture_quality() -> void:
 	if material:
 		material.set_shader_parameter("tex_albedo", Mats.tex("terrain_albedo"))
 		material.set_shader_parameter("tex_normal", Mats.tex("terrain_normal"))
+		material.set_shader_parameter("tex_paving", Mats.tex("building_albedo"))
+		material.set_shader_parameter("tex_paving_n", Mats.tex("building_normal"))
 
 ## 0 = niedrig, 1 = mittel, 2 = hoch, 3 = ultra
 func set_detail(level: int) -> void:
@@ -228,6 +230,16 @@ func set_walk(i: int, v: float) -> void:
 func paint(x: int, z: int, c: Color) -> void:
 	ground.set_pixel(x, z, c)
 	_ground_dirty = true
+
+## Auswahlrahmen um eine Zellflaeche; ohne Angabe ausgeschaltet.
+func select_rect(r := Rect2i()) -> void:
+	var c := Vector2(r.position) * 4.0 + Vector2(r.size) * 2.0
+	material.set_shader_parameter("sel_rect", Vector4(c.x, c.y, r.size.x * 2.0, r.size.y * 2.0))
+
+## Wirkkreis in Metern (radius 0 = aus).
+func show_ring(p := Vector2.ZERO, radius := 0.0, c := Color(1.0, 0.82, 0.42)) -> void:
+	material.set_shader_parameter("ring", Vector4(p.x, p.y, radius, 1.0 if radius > 0.0 else 0.0))
+	material.set_shader_parameter("ring_color", c)
 
 func clear_overlay() -> void:
 	overlay.fill(Color(0, 0, 0, 0))

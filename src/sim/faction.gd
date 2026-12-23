@@ -48,7 +48,7 @@ var eff := {}                     ## Summe der Forschungseffekte
 
 var rules := {}                   ## Ware -> [Modus, Grenze]; Modus 1 verkaufen, 2 kaufen
 var routes: Array = []            ## Handelsschiffe
-var visit := 60.0                 ## Sekunden bis zum naechsten fremden Kaufmann
+var visit := 12.0                 ## Sekunden bis zum naechsten fremden Kaufmann
 var visits: Array = []            ## laufende Besuche fuer die Darstellung
 
 var relation := {}                ## Fraktion -> -100..100

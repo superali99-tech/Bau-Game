@@ -4,6 +4,7 @@ extends RefCounted
 
 const SELL_CUT := 0.72        ## Kaufleute zahlen unter Marktpreis
 const BUY_CUT := 1.28
+const SAIL := 150.0           ## Anfahrt fremder Kaufleute in Sekunden
 const CITY_BUY := 1.42        ## Aufschlag gesuchter Waren in einer Stadt
 const CITY_SELL := 0.64       ## Abschlag bei Ueberschuss
 
@@ -108,7 +109,7 @@ func faction_step(f: Faction, dt: float) -> void:
 		if f.visit <= 0.0:
 			f.visit = w.rng.randf_range(85.0, 125.0)
 			var cs := DB.cities.keys()
-			var v := {"id": w.next_id, "city": cs[w.rng.randi() % cs.size()], "t0": w.time, "arrive": w.time + 34.0, "leave": w.time + 34.0 + 20.0, "hb": harbor.id, "done": false}
+			var v := {"id": w.next_id, "city": cs[w.rng.randi() % cs.size()], "t0": w.time, "arrive": w.time + SAIL, "leave": w.time + SAIL + 20.0, "hb": harbor.id, "done": false}
 			w.next_id += 1
 			f.visits.append(v)
 			w.visit_started.emit(f.id, v)
@@ -116,7 +117,7 @@ func faction_step(f: Faction, dt: float) -> void:
 		if not v.done and w.time >= v.arrive:
 			v.done = true
 			_trade_visit(f, v)
-	if f.visits.size() > 0 and w.time > f.visits[0].leave + 40.0:
+	if f.visits.size() > 0 and w.time > f.visits[0].leave + 170.0:
 		f.visits.pop_front()
 	for r: Dictionary in f.routes:
 		_route_step(f, r, dt)

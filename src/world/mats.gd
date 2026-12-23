@@ -64,8 +64,7 @@ func mesh(model: String) -> Mesh:
 		found = BoxMesh.new()
 	else:
 		for i in found.get_surface_count():
-			var m := found.surface_get_material(i)
-			var id := m.resource_name if m else ""
+			var id := (found as ArrayMesh).surface_get_name(i)
 			if id.begins_with("fol"):
 				found.surface_set_material(i, foliage)
 			elif id.begins_with("unit"):

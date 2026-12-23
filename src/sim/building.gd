@@ -73,6 +73,9 @@ func transform() -> Transform3D:
 func brain_fire(v: float) -> void:
 	fire = clampf(fire + v, 0.0, 1.0)
 
+func building_has(p: Vector2) -> bool:
+	return p.x > cx * 4.0 and p.y > cz * 4.0 and p.x < (cx + w) * 4.0 and p.y < (cz + d) * 4.0
+
 func is_house() -> bool:
 	return def.kind == "house"
 

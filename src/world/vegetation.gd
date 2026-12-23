@@ -17,6 +17,9 @@ var shadows_far := true
 var far_material: ShaderMaterial
 var _chunks := {}                ## Vector2i -> Dictionary
 var _queue: Array[Vector2i] = []
+var _keys: Array = []
+var _keys_old := true
+var _phase := 0
 var _grass: MultiMeshInstance3D
 var _grass_mat: ShaderMaterial
 var _quad: ArrayMesh
@@ -151,6 +154,7 @@ func _build(c: Vector2i) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows_far else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = far_dist
 	add_child(mi)
+	_keys_old = true
 	_chunks[c] = {"far": mi, "list": list, "near": [], "mid": mm.custom_aabb.get_center()}
 
 func _free_chunk(c: Vector2i) -> void:
@@ -192,7 +196,15 @@ func update_view(cam: Vector3, focus: Vector3, height_above: float) -> void:
 	for k in mini(2, _queue.size()):
 		_build(_queue.pop_front())
 	var made := 0
-	for c in _chunks:
+	if _keys.size() != _chunks.size() or _keys_old:
+		_keys = _chunks.keys()
+		_keys_old = false
+	# jede Kachel etwa alle sechs Bilder pruefen
+	for i in range(_phase, _keys.size(), 6):
+		var c: Vector2i = _keys[i]
+		if not _chunks.has(c):
+			_keys_old = true
+			continue
 		var ch: Dictionary = _chunks[c]
 		var d: float = (ch.mid as Vector3).distance_to(cam)
 		var is_near: bool = not ch.near.is_empty()
@@ -205,6 +217,7 @@ func update_view(cam: Vector3, focus: Vector3, height_above: float) -> void:
 				n.queue_free()
 			ch.near = []
 			ch.far.visible = true
+	_phase = (_phase + 1) % 6
 	_grass.visible = height_above < 95.0 and _grass.multimesh != null
 	if _grass.visible:
 		_grass_mat.set_shader_parameter("center", focus)

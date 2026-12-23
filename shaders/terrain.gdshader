@@ -6,7 +6,7 @@ uniform sampler2DArray tex_albedo : source_color, filter_linear_mipmap_anisotrop
 uniform sampler2DArray tex_normal : filter_linear_mipmap, repeat_enable;
 uniform sampler2D tex_nmap : filter_linear_mipmap, repeat_disable;
 uniform sampler2D tex_cover : filter_linear_mipmap, repeat_disable;
-// r = Boden abgenutzt/bebaut, g = Wald gerodet, b = Acker, a = frei
+// r = Boden abgenutzt/bebaut, g = Wald gerodet, b = Acker, a = Weg (0.15 Bruecke, 0.5 Erde, 1 Pflaster)
 uniform sampler2D tex_ground : filter_linear, repeat_disable;
 uniform sampler2D tex_overlay : filter_linear, repeat_disable;
 uniform sampler2D tex_noise : filter_linear_mipmap, repeat_enable;
@@ -16,6 +16,12 @@ uniform float grid_on = 0.0;
 uniform vec3 grid_pos = vec3(0.0);
 uniform float grid_radius = 90.0;
 uniform bool detail = true;
+uniform sampler2DArray tex_paving : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray tex_paving_n : filter_linear_mipmap, repeat_enable;
+// Auswahlrahmen (Mitte x/z, halbe Breite/Tiefe in Metern) und Wirkkreis (x, z, Radius, Staerke)
+uniform vec4 sel_rect = vec4(0.0);
+uniform vec4 ring = vec4(0.0);
+uniform vec3 ring_color : source_color = vec3(1.0, 0.82, 0.42);
 
 global uniform sampler2D pax_height : filter_nearest, repeat_disable;
 global uniform float pax_time;
@@ -64,6 +70,34 @@ void layer(int id, vec2 uv, vec2 dx, vec2 dy, float w, inout vec3 col, inout vec
 	col += a.rgb * mix(1.0, n.b, 0.5) * w;
 	nrm.xy += (n.rg * 2.0 - 1.0) * w;
 	rough += a.a * w;
+}
+
+bool is_road(ivec2 c) {
+	return texelFetch(tex_ground, c, 0).a > 0.08;
+}
+
+// Abstand zum Wegrand innerhalb einer Wegzelle in Metern
+float road_edge(ivec2 c, vec2 f) {
+	bool l = is_road(c + ivec2(-1, 0));
+	bool r = is_road(c + ivec2(1, 0));
+	bool t = is_road(c + ivec2(0, -1));
+	bool b = is_road(c + ivec2(0, 1));
+	vec2 g = vec2(4.0) - f;
+	float e = 4.0;
+	e = l ? e : min(e, f.x);
+	e = r ? e : min(e, g.x);
+	e = t ? e : min(e, f.y);
+	e = b ? e : min(e, g.y);
+	const float R = 1.5;
+	if (!l && !t) { e = min(e, R - length(max(vec2(R) - f, vec2(0.0)))); }
+	if (!r && !t) { e = min(e, R - length(max(vec2(R) - vec2(g.x, f.y), vec2(0.0)))); }
+	if (!l && !b) { e = min(e, R - length(max(vec2(R) - vec2(f.x, g.y), vec2(0.0)))); }
+	if (!r && !b) { e = min(e, R - length(max(vec2(R) - g, vec2(0.0)))); }
+	if (l && t && !is_road(c + ivec2(-1, -1))) { e = min(e, length(f)); }
+	if (r && t && !is_road(c + ivec2(1, -1))) { e = min(e, length(vec2(g.x, f.y))); }
+	if (l && b && !is_road(c + ivec2(-1, 1))) { e = min(e, length(vec2(f.x, g.y))); }
+	if (r && b && !is_road(c + ivec2(1, 1))) { e = min(e, length(g)); }
+	return e;
 }
 
 void fragment() {
@@ -172,9 +206,53 @@ void fragment() {
 	}
 	col *= mix(0.86, 1.12, nf.a);
 
+	// Wege
+	float road_sn = 0.0;
+	float footprint = max(length(dx), length(dy));
+	ivec2 rc = ivec2(p * 0.25);
+	float rv = texelFetch(tex_ground, rc, 0).a;
+	float soft = smoothstep(1.2, 2.6, footprint);
+	if (rv > 0.25 || (soft > 0.0 && gd.a > 0.05)) {
+		float e = rv > 0.25 ? road_edge(rc, p - vec2(rc) * 4.0) : 0.0;
+		float paved = smoothstep(0.62, 0.88, mix(rv, gd.a, soft));
+		float aa = clamp(footprint, 0.03, 0.6);
+		float md = smoothstep(0.0, 0.85, e + (nz.g - 0.5) * 0.9 + (nz.r - 0.5) * 0.5);
+		float mp = smoothstep(0.10 - aa * 0.5, 0.10 + aa * 0.5 + 0.02, e);
+		float m = mix(mix(md, mp, paved), smoothstep(0.10, 0.42, gd.a), soft);
+		vec3 rcol = vec3(0.0);
+		vec3 rn = vec3(0.0);
+		float rr = 0.0;
+		if (paved < 0.99) {
+			layer(4, p * 0.21, dx * 0.21, dy * 0.21, 0.72 * (1.0 - paved), rcol, rn, rr);
+			layer(7, p * 0.19, dx * 0.19, dy * 0.19, 0.28 * (1.0 - paved), rcol, rn, rr);
+			// festgetretene Spur
+			rcol *= mix(1.0, 1.24 - 0.22 * smoothstep(0.9, 1.5, abs(e - 1.1)) , 1.0 - paved);
+		}
+		if (paved > 0.01) {
+			vec2 q = p / 3.4;
+			vec4 a = textureGrad(tex_paving, vec3(q, 10.0), dx / 3.4, dy / 3.4);
+			vec3 nn = textureGrad(tex_paving_n, vec3(q, 10.0), dx / 3.4, dy / 3.4).rgb;
+			vec3 pc = a.rgb * mix(1.0, nn.b, 0.6) * (0.80 + 0.30 * nf.g + 0.16 * (nz.a - 0.5));
+			// Randstein und Rinne
+			float curb = (1.0 - smoothstep(0.40, 0.40 + aa, e)) * (1.0 - soft);
+			float gut = smoothstep(0.40, 0.46, e) * (1.0 - smoothstep(0.50, 0.72, e)) * (1.0 - soft);
+			float joint = smoothstep(0.95, 1.0, abs(fract((p.x + p.y) * 0.62) * 2.0 - 1.0));
+			pc = mix(pc, vec3(0.50, 0.47, 0.41) * (0.82 + 0.3 * nz.g) * (1.0 - joint * 0.45), curb * 0.85);
+			pc *= 1.0 - gut * 0.38;
+			rcol += pc * paved;
+			rn.xy += (nn.rg * 2.0 - 1.0) * 1.3 * paved * (1.0 - curb);
+			rr += a.a * paved;
+		}
+		col = mix(col, rcol, m);
+		dn = mix(dn, vec3(rn.xy, 1.0), m);
+		rough = mix(rough, rr, m);
+		road_sn = m;
+	}
+
 	// Schnee auf Gipfeln und bei Winterwetter
 	float sn = clamp(pax_snow + winter * smoothstep(120.0, 190.0, v_wp.y + (nz.r - 0.5) * 60.0), 0.0, 1.0);
 	sn *= smoothstep(0.55, 0.82, n.y + jit * 0.25) * smoothstep(0.2, 0.75, sn + nz.r * 0.6);
+	sn *= 1.0 - road_sn * 0.55;
 	col = mix(col, vec3(0.86, 0.90, 0.96), sn);
 	rough = mix(rough, 0.75, sn);
 
@@ -206,8 +284,26 @@ void fragment() {
 		float line = 1.0 - min(min(gl.x, gl.y), 1.0);
 		line *= 1.0 - smoothstep(0.12, 0.35, max(gw.x, gw.y));
 		line *= 1.0 - smoothstep(grid_radius * 0.45, grid_radius, distance(p, grid_pos.xz));
-		EMISSION = vec3(1.0, 0.86, 0.55) * line * grid_on * 0.30;
+		EMISSION += vec3(1.0, 0.86, 0.55) * line * grid_on * 0.30;
 	}
+	vec3 glow = vec3(0.0);
+	if (sel_rect.z > 0.0) {
+		vec2 q = abs(p - sel_rect.xy) - sel_rect.zw;
+		float d = max(q.x, q.y);
+		float wd = max(0.16, footprint * 1.4);
+		float ln = 1.0 - smoothstep(wd * 0.5, wd, abs(d - 0.35));
+		float fill = step(d, 0.3) * 0.16 + (1.0 - smoothstep(0.0, 1.8, max(d - 0.3, 0.0))) * 0.20;
+		glow += vec3(1.0, 0.76, 0.32) * (ln * (0.9 + 0.25 * sin(pax_time * 4.0)) + fill);
+	}
+	if (ring.w > 0.0) {
+		float d = distance(p, ring.xy);
+		float wd = max(0.45, footprint * 1.6);
+		float ln = 1.0 - smoothstep(wd * 0.5, wd, abs(d - ring.z));
+		float in_ = step(d, ring.z);
+		col = mix(col, col * 0.55 + ring_color * 0.30, in_ * 0.30 * ring.w);
+		glow += ring_color * ln * 0.9 * ring.w;
+	}
+	EMISSION += glow * mix(1.0, 0.55, pax_night);
 	n = normalize(n + vec3(dn.x, 0.0, dn.y) * (0.55 + 0.35 * w_rock) * (1.0 - 0.6 * far));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = col;

@@ -836,6 +836,30 @@ def f(m):
     m.quad((-.36, AQ_H + .30, 2.0), (.36, AQ_H + .30, 2.0), (.36, AQ_H + .30, .6), (-.36, AQ_H + .30, .6), "water", WHITE, F_WATER)
 
 
+@b("aq_span", 1, 1)
+def f(m):
+    """Freitragendes Feld ueber Wegen (laeuft entlang z)."""
+    y0 = AQ_H - 1.6 + 1.40 * .92
+    m.box(-.60, y0, -2.0, .60, AQ_H + .30, 2.0, "ashlar", WHITE, faces="EWB")
+    for s in (-1, 1):
+        a, c = sorted((s * .60, s * .36))
+        m.box(a, AQ_H + .30, -2.0, c, AQ_H + .55, 2.0, "ashlar", WHITE, faces="EWT")
+        a, c = sorted((s * .60, s * .70))
+        m.box(a, AQ_H - .10, -2.0, c, AQ_H + .10, 2.0, "marble", CREAM, faces="EWTB")
+    m.quad((-.36, AQ_H + .30, 2.0), (.36, AQ_H + .30, 2.0), (.36, AQ_H + .30, -2.0), (-.36, AQ_H + .30, -2.0), "water", WHITE, F_WATER)
+
+
+@b("pennant", 1, 1)
+def f(m):
+    """Standarte fuer ausgebaute Betriebe."""
+    m.cbox(0, -.6, 0, .55, .95, .55, "ashlar", WHITE)
+    m.cbox(0, .35, 0, .40, .15, .40, "marble", CREAM)
+    m.cyl(0, .5, 0, .055, 4.4, 6, "timber", WOOD)
+    m.cbox(0, 4.55, 0, 1.15, .07, .07, "timber", DWOOD)
+    m.banner(0, 2.83, .06, 0, .95, 1.7)
+    m.lathe([(.02, 4.9), (.16, 5.0), (.16, 5.12), (.05, 5.3), (.0, 5.45)], 8, "metal", GOLD if "GOLD" in globals() else BRONZE, True)
+
+
 WALL_H = 5.6
 
 
