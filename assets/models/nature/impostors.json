@@ -1,0 +1,82 @@
+[
+	{
+		"mid": 5.88,
+		"name": "tree_pine",
+		"size": 12.47
+	},
+	{
+		"mid": 4.84,
+		"name": "tree_pine2",
+		"size": 10.66
+	},
+	{
+		"mid": 5.61,
+		"name": "tree_cypress",
+		"size": 11.89
+	},
+	{
+		"mid": 2.77,
+		"name": "tree_olive",
+		"size": 5.95
+	},
+	{
+		"mid": 4.34,
+		"name": "tree_oak",
+		"size": 9.19
+	},
+	{
+		"mid": 3.56,
+		"name": "tree_oak2",
+		"size": 8.1
+	},
+	{
+		"mid": 2.61,
+		"name": "tree_laurel",
+		"size": 5.54
+	},
+	{
+		"mid": 2.31,
+		"name": "tree_fig",
+		"size": 5.23
+	},
+	{
+		"mid": 4.67,
+		"name": "tree_palm",
+		"size": 9.91
+	},
+	{
+		"mid": 0.66,
+		"name": "bush_a",
+		"size": 2.31
+	},
+	{
+		"mid": 0.74,
+		"name": "bush_b",
+		"size": 2.24
+	},
+	{
+		"mid": 0.53,
+		"name": "rock_a",
+		"size": 2.54
+	},
+	{
+		"mid": 0.67,
+		"name": "rock_b",
+		"size": 4.51
+	},
+	{
+		"mid": 0.36,
+		"name": "rock_c",
+		"size": 1.37
+	},
+	{
+		"mid": 0.85,
+		"name": "reed",
+		"size": 1.8
+	},
+	{
+		"mid": 0.29,
+		"name": "grass_a",
+		"size": 1.85
+	}
+]
