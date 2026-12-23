@@ -1,0 +1,21 @@
+{
+"tiers":[
+{"id":"peasants","house":8,"tax":1.35,"model":["house1_a","house1_b","house1_c"],"build":{"money":30,"planks":2},
+ "basic":{"services":{"market":1,"water":1},"goods":{"grain":0.95,"fish":0.85}},
+ "comfort":{"services":{"religion":1},"goods":{"tunics":0.55}}},
+{"id":"artisans","house":14,"tax":2.1,"model":["house2_a","house2_b","house2_c"],"build":{"money":100,"planks":4,"bricks":3},
+ "basic":{"services":{"market":1,"water":1,"religion":1},"goods":{"bread":0.60,"fish":0.60,"vegetables":0.70}},
+ "comfort":{"services":{"tavern":1,"safety":1},"goods":{"tunics":0.45,"olive_oil":0.35}}},
+{"id":"merchants","house":20,"tax":3.3,"model":["house3_a","house3_b","house3_c"],"build":{"money":350,"planks":4,"bricks":6,"tools":2},
+ "basic":{"services":{"market":1,"water":2,"religion":2,"tavern":1},"goods":{"bread":0.55,"olive_oil":0.35,"cheese":0.35,"wine":0.40}},
+ "comfort":{"services":{"bath":1,"education":1,"safety":1},"goods":{"sandals":0.28,"ceramics":0.22,"sausage":0.30}}},
+{"id":"citizens","house":26,"tax":5.0,"model":["house4_a","house4_b"],"build":{"money":1100,"bricks":8,"concrete":5,"columns":2},
+ "basic":{"services":{"market":1,"water":2,"religion":2,"bath":1,"education":1},"goods":{"bread":0.50,"wine":0.42,"garum":0.24,"figs":0.38,"linen":0.24}},
+ "comfort":{"services":{"culture":1,"health":1,"entertainment":1},"goods":{"lamps":0.16,"furniture":0.12,"glass":0.14,"honey":0.20}}},
+{"id":"patricians","house":16,"tax":15.0,"model":["house5_a","house5_b"],"build":{"money":3500,"marble":8,"columns":4,"mosaics":2},
+ "basic":{"services":{"market":1,"water":2,"religion":2,"bath":2,"culture":1,"education":2},"goods":{"wine":0.60,"cheese":0.45,"figs":0.45,"togas":0.36,"scrolls":0.26}},
+ "comfort":{"services":{"entertainment":2,"justice":1,"health":1},"goods":{"perfume":0.24,"jewelry":0.17,"statues":0.10,"spices":0.26,"silk":0.16}}}
+],
+"tax_steps":[0.0,0.5,0.75,1.0,1.25,1.5,2.0],
+"tax_mood":[18,10,5,0,-9,-20,-42]
+}

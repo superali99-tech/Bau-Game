@@ -499,8 +499,8 @@ def build(name):
     # --- 8. Bauflaechen, Vorkommen, Startpunkte
     buildable = ((typ == T_LAND) | (typ == T_BEACH)) & (slope < 0.30)
     islands, region = regions(m, typ, own1, buildable)
-    h1, deposits = place_deposits(m, islands, region, h1, typ, slope, buildable, rock, river_mask, rng)
-    starts = place_starts(m, islands, region, h1, typ, buildable, deposits)
+    starts = place_starts(m, islands, region, h1, typ, buildable)
+    h1, deposits = place_deposits(m, islands, region, h1, typ, slope, buildable, starts, river_mask, rng)
 
     # --- 9. Ausgabe
     out = os.path.join(OUT, name)
@@ -683,41 +683,83 @@ def regions(m, typ, own, buildable):
     return islands, region
 
 
-def place_deposits(m, islands, region, h, typ, slope, buildable, rock, river, rng):
+# Wegstrecke in Zellen vom Startplatz, in der das erste Vorkommen jeder Art liegen soll
+NEAR = {"clay": (21, 40), "stone": (24, 46), "iron": (34, 70), "marble": (40, 84), "copper": (44, 96), "tin": (55, 120), "gold": (60, 140)}
+
+
+@njit(cache=True)
+def walk_field(ok, z, x):
+    """Kuerzeste Wegstrecke ueber begehbare Zellen (Vierernachbarschaft)."""
+    n = ok.shape[0]
+    d = np.full((n, n), 1e9, np.float32)
+    qz, qx = np.empty(n * n, np.int32), np.empty(n * n, np.int32)
+    qz[0], qx[0], a, b = z, x, 0, 1
+    d[z, x] = 0
+    while a < b:
+        cz, cx = qz[a], qx[a]
+        a += 1
+        for dz, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+            j, i = cz + dz, cx + dx
+            if 0 <= j < n and 0 <= i < n and ok[j, i] and d[j, i] > 1e8:
+                d[j, i] = d[cz, cx] + 1
+                qz[b], qx[b] = j, i
+                b += 1
+    return d
+
+
+def place_deposits(m, islands, region, h, typ, slope, buildable, starts, river, rng):
     deposits = []
     b5 = ndi.uniform_filter(buildable.astype(np.float32), 7)
-    bigflat = ndi.uniform_filter(buildable.astype(np.float32), 25)
     # Anbindung: nur Flaechen, die mit grosser Bauflaeche verbunden sind
     lab, nl = ndi.label(buildable)
     comp = ndi.sum(buildable, lab, np.arange(nl + 1))
     bigc = (comp > 900)[lab]
     bigc_near = ndi.binary_dilation(bigc, iterations=4)
-    rocky = ndi.gaussian_filter((typ == T_ROCK).astype(np.float32), 5)
+    rocky = np.clip(ndi.gaussian_filter((typ == T_ROCK).astype(np.float32), 5) * 3.2, 0, 1)
     dist_river = ndi.distance_transform_edt(~river)
     dist_sea = ndi.distance_transform_edt(typ != T_SEA)
+    way = ((typ == T_LAND) | (typ == T_BEACH) | ((typ == T_ROCK) & (slope < 0.55))) & ~river
+    land = typ == T_LAND
     taken = []
+
+    def spot(kind, isl, score):
+        s = score * (0.55 + 0.45 * rng.random((N, N)))
+        for (tx, tz) in taken:
+            r = 13 if walk is not None else 20
+            s[max(0, tz - r):tz + r, max(0, tx - r):tx + r] = 0
+        p = int(s.argmax())
+        if s.ravel()[p] <= 0.02:
+            return False
+        z, x = divmod(p, N)
+        taken.append((x, z))
+        deposits.append({"type": kind, "cell": [x, z], "island": isl["rid"], "rich": round(float(rng.uniform(0.9, 1.25)), 2)})
+        flatten_spot(h, typ, slope, buildable, x, z, 4)
+        return True
+
     for isl in islands:
-        spec = m["islands"][isl["def"]]["dep"]
+        spec = dict(m["islands"][isl["def"]]["dep"])
         inreg = region == isl["rid"]
+        clay = (b5 > 0.8) * (1.0 - np.clip(np.abs(dist_river - 9) / 60, 0, 1) * 0.5) * land * (dist_sea > 12) * inreg
+        hard = rocky * (b5 > 0.30) * (b5 < 0.93) * land * (dist_sea > 9) * inreg
+        st = [q for q in starts if q["island"] == isl["rid"]]
+        walk = None
+        if st:
+            # Erste Vorkommen in Reichweite der Startsiedlung, der Stadtkern bleibt frei
+            cx, cz = st[0]["cell"]
+            walk = walk_field(way, cz, cx)
+            air = np.hypot(*(np.mgrid[0:N, 0:N] - np.array([cz, cx])[:, None, None]))
+            for kind in sorted(spec, key=lambda k: NEAR[k][0]):
+                lo, hi = NEAR[kind]
+                mid, half = (lo + hi) / 2, (hi - lo) / 2
+                ring = np.exp(-(np.maximum(np.abs(walk - mid) - half, 0) / 16.0) ** 2) * (air > 19) * (walk < 1e8)
+                base = clay if kind == "clay" else land * inreg * (dist_sea > 8) * (b5 > 0.45) * (0.12 + hard)
+                if spot(kind, isl, base * ring):
+                    spec[kind] -= 1
+        walk = None
         for kind, cnt in spec.items():
-            if kind == "clay":
-                score = (b5 > 0.8) * (1.0 - np.clip(np.abs(dist_river - 9) / 60, 0, 1) * 0.5) * (typ == T_LAND) * (dist_sea > 12)
-            else:
-                score = np.clip(rocky * 3.2, 0, 1) * (b5 > 0.30) * (b5 < 0.93) * (typ == T_LAND) * (dist_sea > 9)
-            score = score * inreg * bigc_near * (0.55 + 0.45 * rng.random((N, N)))
             for _ in range(cnt):
-                s = score.copy()
-                for (tx, tz) in taken:
-                    r = 20
-                    s[max(0, tz - r):tz + r, max(0, tx - r):tx + r] = 0
-                p = int(s.argmax())
-                if s.ravel()[p] <= 0.02:
+                if not spot(kind, isl, (clay if kind == "clay" else hard) * bigc_near):
                     break
-                z, x = divmod(p, N)
-                taken.append((x, z))
-                deposits.append({"type": kind, "cell": [x, z], "island": isl["rid"],
-                                 "rich": round(float(rng.uniform(0.9, 1.25)), 2)})
-                flatten_spot(h, typ, slope, buildable, x, z, 4)
     return h, deposits
 
 
@@ -740,7 +782,7 @@ def flatten_spot(h, typ, slope, buildable, x, z, r):
     buildable[sub] |= ok
 
 
-def place_starts(m, islands, region, h, typ, buildable, deposits):
+def place_starts(m, islands, region, h, typ, buildable):
     starts = []
     dens16 = ndi.gaussian_filter(buildable.astype(np.float32), 16)
     dens30 = ndi.gaussian_filter(buildable.astype(np.float32), 30)

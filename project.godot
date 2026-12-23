@@ -20,6 +20,8 @@ buses/default_bus_layout="res://assets/audio/bus_layout.tres"
 
 [autoload]
 
+DB="*res://src/core/db.gd"
+Loc="*res://src/core/loc.gd"
 Mats="*res://src/world/mats.gd"
 
 [debug]
