@@ -38,10 +38,10 @@ func step(dt: float, target: float, top: float) -> bool:
 		# hat die Senkung ueberhaupt geholfen? Sonst bremst nicht die Grafikkarte.
 		_useless = _useless + 1 if fps < _before * 1.05 else 0
 		_before = 0.0
-		if _useless >= 2:
+		if _useless >= 2 or _useless == 1 and scale <= LOW + 0.01:
 			_useless = 0
-			_hold = 90.0
-			scale = minf(top, scale + 2.0 * STEP)
+			_hold = 300.0
+			scale = minf(top, scale + 3.0 * STEP)
 			return true
 	if fps < target * 0.8:
 		_good = 0.0

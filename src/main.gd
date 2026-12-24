@@ -26,6 +26,8 @@ func _ready() -> void:
 	Net.closed.connect(_net_closed)
 	Cfg.changed.connect(_on_cfg)
 	var a := _args()
+	if a.has("probe"):
+		_probe(maxf(float(a.probe), 1.0))
 	if a.has("load"):
 		load_slot(a.load)
 	elif a.has("start"):
@@ -366,7 +368,20 @@ func _back() -> void:
 		else:
 			hud.pause_menu()
 
-## Startwerte von der Befehlszeile (Entwicklung und Tests): -- start=endless map=hesperia | load=<Platz> | nomenu=1
+## Fehlersuche auf fremden Geraeten: alle n Sekunden Kennwerte ins Protokoll und ein Bild nach user://.
+## Zaehlt echte Zeit, denn die Engine kuerzt sehr lange Bilder.
+func _probe(n: float) -> void:
+	print("PAX: %s, %s, %s, OpenGL %s" % [OS.get_name(), OS.get_model_name(), RenderingServer.get_video_adapter_name(), Inst.gl])
+	for k in 60:
+		var t := Time.get_ticks_msec()
+		var f := Engine.get_frames_drawn()
+		while Time.get_ticks_msec() - t < n * 1000.0:
+			await get_tree().process_frame
+		print("PAX: Bild %d nach %d s, %.2f Bilder/s, Menue %s, Partie %s, Aufloesung %.2f, %d MB" % [k, Time.get_ticks_msec() / 1000, (Engine.get_frames_drawn() - f) * 1000.0 / (Time.get_ticks_msec() - t), menu != null, hud != null, get_window().scaling_3d_scale, OS.get_static_memory_usage() / 1048576])
+		if DisplayServer.get_name() != "headless":
+			get_viewport().get_texture().get_image().save_png("user://probe_%d.png" % k)
+
+## Startwerte von der Befehlszeile (Entwicklung und Tests): -- start=endless map=hesperia | load=<Platz> | nomenu=1 | probe=<Sekunden>
 func _args() -> Dictionary:
 	var a := {}
 	for s in OS.get_cmdline_user_args():

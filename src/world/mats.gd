@@ -10,6 +10,7 @@ var building: ShaderMaterial
 var foliage: ShaderMaterial
 var unit: ShaderMaterial
 var unit_slope: ShaderMaterial
+var plain := StandardMaterial3D.new()  ## fuer Schattenkoerper
 var noise: Texture2D
 var water_tex: Texture2D
 var quality := "hi"

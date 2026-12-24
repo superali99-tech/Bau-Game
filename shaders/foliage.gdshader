@@ -59,7 +59,11 @@ void fragment() {
 	ROUGHNESS = 0.9;
 	AO = COLOR.a;
 	AO_LIGHT_AFFECT = 0.6;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	BACKLIGHT = col * 0.25;            // OpenGL rechnet das Licht von hinten staerker
+#else
 	BACKLIGHT = col * 0.55;
+#endif
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
 	}

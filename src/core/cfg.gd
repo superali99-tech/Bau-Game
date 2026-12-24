@@ -116,6 +116,7 @@ func apply_all() -> void:
 	win.content_scale_factor = v.ui_scale
 	win.scaling_3d_scale = pacer.scale if pacer else v.scale
 	win.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	win.mesh_lod_threshold = [3.0, 2.0, 1.0, 1.0][clampi(v.quality, 0, 3)]
 	win.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][clampi(v.msaa, 0, 2)]
 	Engine.max_fps = int(v.fps)
 	if not mobile and DisplayServer.get_name() != "headless" and not OS.has_feature("editor"):

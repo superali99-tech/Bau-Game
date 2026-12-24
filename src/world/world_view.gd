@@ -93,6 +93,7 @@ func apply(p: Dictionary) -> void:
 	if p.has("shadows"):
 		atm.sun.shadow_enabled = p.shadows
 	water.set_mirror(p.get("mirror", false), atm.sky, 0.34 if mobile else 0.5)
+	builds.set_rough([45.0, 80.0, 160.0 if mobile else 0.0, 0.0][q])
 	veg.set_grass(int([0, 2200, 5200, 10000][q] * p.get("grass", 1.0)), [30.0, 42.0, 60.0, 84.0][q])
 	people.limit = int([110, 220, 420, 800][q] * p.get("people", 1.0))
 	people.show_h = [260.0, 340.0, 430.0, 560.0][q]
@@ -120,7 +121,7 @@ func update(dt: float, sim_time: float, keys := true) -> void:
 	water.set_sun(atm.sun_dir, atm.haze, atm.storm_level())
 	water.update_view(rig.cam, atm.env)
 	modules.flush(2)
-	builds.update(dt, atm._t)
+	builds.update(dt, atm._t, cam)
 	deposits.update(dt)
 	people.update(dt, sim, rig._focus, h)
 	ships.update(dt, sim, rig._focus, h)

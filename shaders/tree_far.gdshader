@@ -60,5 +60,10 @@ void fragment() {
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
 	ROUGHNESS = 0.95;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// OpenGL rechnet das Licht von hinten staerker; auf den Farbton der nahen Baeume abgestimmt
+	ALBEDO *= vec3(0.60, 0.70, 0.98);
+#else
 	BACKLIGHT = c * 0.5;
+#endif
 }

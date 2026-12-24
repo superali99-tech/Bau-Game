@@ -78,7 +78,11 @@ void sky() {
 			c += mc * smoothstep(0.99955, 0.99965, md) * (0.75 + 0.35 * hash(floor(dir * 300.0))) * 1.8 * night * clear;
 			c += mc * (pow(max(md, 0.0), 220.0) * 0.10 + pow(max(md, 0.0), 14.0) * 0.018) * night * clear;
 		}
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		vec4 q = clouds(dir, sun);         // OpenGL kennt keinen verkleinerten Durchgang
+#else
 		vec4 q = AT_CUBEMAP_PASS ? clouds(dir, sun) : QUARTER_RES_COLOR;
+#endif
 		c = mix(c, q.rgb, q.a);
 		c += vec3(0.7, 0.75, 1.0) * flash * 0.6;
 		COLOR = c;

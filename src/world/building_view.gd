@@ -13,6 +13,8 @@ class Item:
 	extends RefCounted
 	var b: Building
 	var rid := RID()
+	var shade := RID()           ## grober Koerper, der in der Ferne statt des Gebaeudes den Schatten wirft
+	var rough := false
 	var mesh: Mesh
 	var model := ""
 	var top := 1.0
@@ -34,6 +36,8 @@ var _vent := {}                 ## Modell -> Rauchaustritt (lokal)
 var _tops := {}
 var _scen: RID
 var _gl: GlState                ## nur bei OpenGL
+var rough_from := 0.0           ## ab dieser Entfernung grobe Schatten, 0 = nie
+var _cam := Vector3.ZERO
 var _time := 0.0
 var _tint := [Color(1, 1, 1), Color(1.0, 0.94, 0.84), Color(0.98, 0.88, 0.74), Color(0.96, 0.82, 0.70), Color(1.0, 0.97, 0.90), Color(0.92, 0.84, 0.78), Color(0.97, 0.90, 0.66), Color(0.90, 0.72, 0.60)]
 
@@ -80,6 +84,9 @@ func _drop(it: Item) -> void:
 	if it.rid.is_valid():
 		RenderingServer.free_rid(it.rid)
 		it.rid = RID()
+	if it.shade.is_valid():
+		RenderingServer.free_rid(it.shade)
+		it.shade = RID()
 	Inst.free_all(it.extra)
 	if _gl:
 		_gl.drop(it.b.id)
@@ -112,6 +119,10 @@ func _refresh(it: Item) -> void:
 		if b.ruin:
 			xf = Transform3D(Basis(Vector3.UP, (b.id % 4) * PI * 0.5).scaled(Vector3(b.w / 3.0, clampf((b.w + b.d) / 7.0, 0.8, 2.2), b.d / 3.0)), b.pos3())
 		it.rid = Inst.make(it.mesh, xf, _scen)
+		if it.shade.is_valid():
+			RenderingServer.free_rid(it.shade)
+			it.shade = RID()
+		it.rough = false
 		var tint: Color = _tint[(b.id * 5 + b.cx) % _tint.size()]
 		if _gl:
 			_gl.put(b.id, b.pos3(), tint, w.factions[b.fid].color)
@@ -122,6 +133,29 @@ func _refresh(it: Item) -> void:
 			Inst.far(it.rid, 1100.0)
 	_stage(it)
 	_state(it)
+	_shade(it)
+
+## Drei Viertel der Dreiecke entstehen beim Schattenwurf. In der Ferne genuegt dafuer ein grober Koerper.
+func _shade(it: Item) -> void:
+	var b := it.b
+	var rough := rough_from > 0.0 and b.done and not b.ruin and it.born < 0.0 and it.mesh.has_meta("lite") \
+		and _cam.distance_squared_to(b.pos3()) > rough_from * rough_from
+	if rough == it.rough:
+		return
+	it.rough = rough
+	RenderingServer.instance_geometry_set_cast_shadows_setting(it.rid, RenderingServer.SHADOW_CASTING_SETTING_OFF if rough else RenderingServer.SHADOW_CASTING_SETTING_ON)
+	if rough and not it.shade.is_valid():
+		it.shade = RenderingServer.instance_create2((it.mesh.get_meta("lite") as Mesh).get_rid(), _scen)
+		RenderingServer.instance_set_transform(it.shade, b.transform())
+		RenderingServer.instance_geometry_set_cast_shadows_setting(it.shade, RenderingServer.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+		RenderingServer.instance_geometry_set_material_override(it.shade, Mats.plain.get_rid())
+	elif it.shade.is_valid():
+		RenderingServer.instance_set_visible(it.shade, rough)
+
+func set_rough(from: float) -> void:
+	rough_from = from
+	for it: Item in items.values():
+		_shade(it)
 
 ## Geruest waehrend des Baus, Standarten an ausgebauten Betrieben.
 func _stage(it: Item) -> void:
@@ -244,9 +278,10 @@ func vent(model: String, mesh: Mesh) -> Vector3:
 	_vent[model] = p
 	return p
 
-func update(dt: float, time: float) -> void:
+func update(dt: float, time: float, cam := Vector3.ZERO) -> void:
 	if _gl:
 		_gl.flush()
+	_cam = cam
 	_time = time
 	for id in _busy.keys():
 		var it: Item = items.get(id)
@@ -274,6 +309,7 @@ func update(dt: float, time: float) -> void:
 		_round = (_round + 1) % _keys.size()
 		var it: Item = items[_keys[_round]]
 		_state(it)
+		_shade(it)
 
 func item_top(b: Building) -> float:
 	var it: Item = items.get(b.id)

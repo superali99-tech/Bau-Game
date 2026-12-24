@@ -39,6 +39,8 @@ func _ready() -> void:
 	v.fixed_day = float(_arg("day", "0.45"))
 	v.fixed_season = float(_arg("season", "1"))
 	v.atm.sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	if _arg("rough", "") != "":
+		v.builds.set_rough(float(_arg("rough", "0")))
 	for k in ["cloud", "rain", "snow", "fog", "storm", "wind"]:
 		if _arg(k, "") != "":
 			w.weather[k] = float(_arg(k, "0"))
