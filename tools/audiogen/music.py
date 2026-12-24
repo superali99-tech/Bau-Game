@@ -451,7 +451,7 @@ def trailer():
 	s.hits("bdrum", 2, "X.......x..o....", 48, 5, 0.5, 96)
 	s.hits("taiko", 2, "X...x..xx...x.x.", 55, 3, 0.5, 84)
 	s.hits("kit", 2, "x..xx.x.x..xx.xx", SNARE, 3, 0.5, 58)
-	# Schlacht: durchgehende Sechzehntel
+	# Mittelteil: durchgehende Sechzehntel
 	s.hits("taiko", 5, "X..x..X.x.X.x.xx X..x..X.x.xxX.x.", 52, 2, 0.25, 94)
 	s.hits("kit", 5, "..x...x.x.x...xx ..x...x.xxx.x.xx", SNARE, 2, 0.25, 70)
 	s.roll("timp", 6, 4, "A2", 44, 112)

@@ -1,6 +1,6 @@
 class_name ShipView
 extends Node3D
-## Handels- und Fischerschiffe (Kriegsschiffe zeigt ArmyView).
+## Handels- und Fischerschiffe.
 
 class Ship:
 	extends RefCounted

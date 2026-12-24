@@ -12,7 +12,7 @@ config_version=5
 
 config/name="PAX ROMANA - Empire of Rome"
 config/description="Aufbaustrategie im Jahr 117 n. Chr."
-config/version="1.0.0"
+config/version="1.1.0"
 run/main_scene="res://src/main.tscn"
 config/project_settings_override="user://renderer.cfg"
 config/quit_on_go_back=false
