@@ -279,7 +279,7 @@ def sound(out):
 	rush(6.0, .7, -20); hit(6.0, -7)
 	put("sfx/cheer", F(230), -7, .15, fade=.3, length=2.2)
 	put("ambience/city", F(290), 3, fade=.08, length=F(48))
-	put("ambience/birds", F(335), -2, -.2, fade=.08, length=F(48))
+	put("ambience/birds", F(335), 5, -.2, fade=.08, length=F(48))
 	# Fenster
 	put("sfx/open", F(382), -6); put("sfx/click", F(382) + .42, -3); put("sfx/click", F(382) + .75, -3)
 	put("sfx/coins", F(382) + .78, -5, .1)

@@ -41,7 +41,8 @@ void vertex() {
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(p, 1.0)).xyz;
 	float s = pax_season;
 	float summer = smoothstep(0.7, 1.5, s) * (1.0 - smoothstep(2.4, 3.2, s));
-	v_tint = mix(vec3(0.70, 0.92, 0.52), vec3(1.10, 1.0, 0.70), clamp(summer * 0.8 + (1.0 - cv.g) * 0.7 - 0.1, 0.0, 1.0));
+	// etwas dunkler als das Blatt selbst, sonst stehen helle Flecken auf der Wiese
+	v_tint = mix(vec3(0.48, 0.66, 0.36), vec3(0.74, 0.70, 0.46), clamp(summer * 0.8 + (1.0 - cv.g) * 0.7 - 0.1, 0.0, 1.0));
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 
@@ -51,7 +52,7 @@ void fragment() {
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
 	ROUGHNESS = 0.95;
-	BACKLIGHT = ALBEDO * 0.4;
+	BACKLIGHT = ALBEDO * 0.25;
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
 	}
