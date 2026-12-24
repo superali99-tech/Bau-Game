@@ -66,8 +66,8 @@ tools/godot/export.sh                # builds/PaxRomana.apk und builds/PaxRomana
 Die APK wird mit dem beiliegenden Debug-Schlüssel (`tools/android/debug.keystore`, Kennwort `android`) unterschrieben.
 So lassen sich neue Fassungen über alte installieren. Für den Play Store braucht es einen eigenen, geheimen Schlüssel.
 
-Wie das Spiel aufgebaut ist und wie man Gebäude, Waren, Karten oder Aufträge ergänzt, steht in
-[docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md).
+Gebäude, Waren, Städte, Forschung und Kampagne stehen als JSON-Dateien in `data/`, die Regeln in `src/sim/`, die
+Darstellung in `src/world/` und die Oberfläche in `src/ui/`.
 
 ## Warum Godot und nicht Unreal Engine 5?
 
