@@ -13,6 +13,8 @@ global uniform float pax_night;
 global uniform vec4 pax_wind;
 global uniform vec4 pax_sun;
 
+#include "since.gdshaderinc"
+
 varying vec4 v_col;
 varying float v_add;
 varying vec2 v_uv;
@@ -27,7 +29,7 @@ void vertex() {
 	float rnd = fract(cd.w);
 	float a;
 	if (cd.y < 0.0) {
-		a = (pax_time - cd.x) / -cd.y;
+		a = since(pax_time, cd.x) / -cd.y;
 	} else {
 		a = fract(pax_time / max(cd.y, 0.01) + cd.x);
 	}

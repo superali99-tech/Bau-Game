@@ -43,6 +43,8 @@ var _segs: Array = []
 var _hover := Vector2i(-1, -1)
 var _press := Vector2.ZERO
 var _press_t := 0
+var _rpress := Vector2(-1, -1)
+var _rdrag := false
 var _down := false
 var _drag := false
 var _own_drag := false
@@ -651,6 +653,18 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _mouse(e: InputEventMouse) -> void:
 	if e is InputEventMouseMotion:
+		if _rpress.x >= 0.0 and e.button_mask & MOUSE_BUTTON_MASK_RIGHT == 0:
+			_rpress = Vector2(-1, -1)      # ueber einer Tafel losgelassen
+			_rdrag = false
+		if _rpress.x >= 0.0:
+			# rechte Taste gezogen: Karte verschieben, sonst zaehlt es beim Loslassen als Klick
+			if not _rdrag and e.position.distance_to(_rpress) > 9.0:
+				_rdrag = true
+				view.rig.drag_to(_rpress, e.position)
+			elif _rdrag:
+				view.rig.drag_to(e.position - e.relative, e.position)
+			if _rdrag:
+				return
 		if _down and not _drag and e.position.distance_to(_press) > 7.0:
 			_drag = true
 		if mode in ["place", "move"]:
@@ -713,7 +727,16 @@ func _mouse(e: InputEventMouse) -> void:
 					_select_at(e.position, e.shift_pressed)
 			box = Rect2()
 			_drag = false
-	elif e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
+	elif e.button_index == MOUSE_BUTTON_RIGHT:
+		if e.pressed:
+			_rpress = e.position
+			_rdrag = false
+			return
+		var dragged := _rdrag or _rpress.x < 0.0
+		_rpress = Vector2(-1, -1)
+		_rdrag = false
+		if dragged:
+			return
 		if mode in PATHS and _start.x >= 0:
 			_start = Vector2i(-1, -1)
 			path = PackedInt32Array()

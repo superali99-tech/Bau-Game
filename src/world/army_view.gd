@@ -27,6 +27,7 @@ var _sinking: Array = []
 var _ring: Mesh
 var _t := 0.0
 var _sim := 0.0
+var _sweep := 0.0
 var _lo := false
 
 func setup(world: GameWorld, effects: FxView) -> void:
@@ -81,15 +82,14 @@ func _form(t: Troop) -> void:
 		t.ship = ShipView.build(t.s.def.model if t.s.def.ship else "ship_transport", col, self)
 		return
 	var model: String = t.s.def.model
-	t.mm = MultiMesh.new()
-	t.mm.transform_format = MultiMesh.TRANSFORM_3D
-	t.mm.use_custom_data = true
-	t.mm.mesh = Mats.mesh(model + "_lo") if _lo and Mats.has_model(model + "_lo") else Mats.mesh(model)
-	t.mm.instance_count = t.s.def.men + (1 if model == "legionary" else 0)
+	t.mm = Inst.crowd(Mats.mesh(model + "_lo") if _lo and Mats.has_model(model + "_lo") else Mats.mesh(model), t.s.def.men + (1 if model == "legionary" else 0))
 	t.mi = MultiMeshInstance3D.new()
 	t.mi.multimesh = t.mm
 	t.mi.custom_aabb = AABB(Vector3(-24, -60, -24), Vector3(48, 220, 48))
-	t.mi.set_instance_shader_parameter("inst_team", col)
+	if Inst.gl:
+		t.mi.material_override = Mats.own(t.mm.mesh.surface_get_material(0), col)
+	else:
+		t.mi.set_instance_shader_parameter("inst_team", col)
 	t.node.add_child(t.mi)
 	var cols: int = t.s.def.cols
 	var gap: float = t.s.def.gap
@@ -124,23 +124,20 @@ func _remove(s: Squad) -> void:
 func _corpse(t: Troop, i: int) -> void:
 	var model: String = t.s.def.model
 	if not _dead.has(model):
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_custom_data = true
-		mm.mesh = Mats.mesh(model + "_lo") if Mats.has_model(model + "_lo") else Mats.mesh(model)
-		mm.instance_count = 96
-		for k in 96:
-			mm.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(8, -50, 8)))
+		var mm := Inst.crowd(Mats.mesh(model + "_lo") if Mats.has_model(model + "_lo") else Mats.mesh(model), 96)
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.custom_aabb = AABB(Vector3(0, -60, 0), Vector3(MapData.EXTENT, 500, MapData.EXTENT))
 		add_child(mi)
-		_dead[model] = [mm, 0]
+		var born := PackedFloat32Array()
+		born.resize(96)
+		_dead[model] = [mm, 0, born]
 	var d: Array = _dead[model]
 	var b := Basis(Vector3.UP, t.ang + ((i * 37) % 60 - 30) * 0.02)
 	var o := Basis(Vector3.UP, t.ang) * Vector3(t.off[i].x, 0, t.off[i].y)
 	d[0].set_instance_transform(d[1], Transform3D(b, Vector3(t.pos.x + o.x, 0, t.pos.y + o.z)))
-	d[0].set_instance_custom_data(d[1], Color(_sim + (i % 5) * 0.12, 0, 0, 6.0 + ((i * 13) % 97) / 100.0))
+	d[0].set_instance_custom_data(d[1], Color(Inst.stamp(_sim + (i % 5) * 0.12), 0, 0, 6.0 + ((i * 13) % 90) / 100.0))
+	d[2][d[1]] = _sim
 	d[1] = (d[1] + 1) % 96
 
 func set_lod(lo: bool) -> void:
@@ -156,6 +153,10 @@ func set_lod(lo: bool) -> void:
 func update(dt: float, sim: float, h: float) -> void:
 	_t += dt
 	_sim = sim
+	if Inst.gl and sim > _sweep:
+		_sweep = sim + 20.0
+		for m in _dead:
+			FxView.hide_old(_dead[m][0], _dead[m][2], sim, 60.0)
 	set_lod(h > 60.0)
 	for id in troops:
 		var t: Troop = troops[id]

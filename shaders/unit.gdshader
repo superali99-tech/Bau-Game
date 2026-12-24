@@ -10,12 +10,20 @@ global uniform float pax_time;
 global uniform float pax_sim;
 global uniform float pax_wet;
 global uniform vec4 pax_wind;
+#include "since.gdshaderinc"
+
 global uniform sampler2D pax_height : filter_nearest, repeat_disable;
 
 uniform bool on_ground = true;
 uniform float slope = 0.0;
 uniform float lift = 0.06;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+uniform vec4 own_team : source_color = vec4(0.55, 0.06, 0.05, 1.0);
+#define TEAM own_team
+#else
 instance uniform vec4 inst_team : source_color = vec4(0.55, 0.06, 0.05, 1.0);
+#define TEAM inst_team
+#endif
 
 varying vec3 v_col;
 varying vec2 v_mat;
@@ -50,7 +58,7 @@ void vertex() {
 	float gait = 0.0;
 	float ph = rnd * 6.283;
 	if (cd.z > 0.0) {
-		adv = clamp((pax_sim - cd.x) * cd.y, 0.0, cd.z);
+		adv = clamp(since(pax_sim, cd.x) * cd.y, 0.0, cd.z);
 		gait = 1.0;
 		ph += adv * 4.2;
 	} else if (cd.y > 0.0) {
@@ -126,11 +134,11 @@ void vertex() {
 	VERTEX.y += abs(cos(ph)) * 0.035 * gait;
 	if (anim == 6) {
 		// umfallen und liegen bleiben
-		float f = smoothstep(0.0, 0.8, pax_sim - cd.x) * 1.5;
+		float f = smoothstep(0.0, 0.8, since(pax_sim, cd.x)) * 1.5;
 		vec2 q = VERTEX.yz;
 		VERTEX.y = q.x * cos(f) + q.y * sin(f) + 0.12 * sin(f);
 		VERTEX.z = -q.x * sin(f) + q.y * cos(f);
-		VERTEX.y -= smoothstep(10.0, 16.0, pax_sim - cd.x) * 0.8;
+		VERTEX.y -= smoothstep(10.0, 16.0, since(pax_sim, cd.x)) * 0.8;
 	}
 	if (on_ground) {
 		vec3 o = (MODEL_MATRIX * vec4(0.0, 0.0, adv, 1.0)).xyz;
@@ -152,7 +160,7 @@ void vertex() {
 	} else if (tint == 2) {
 		c *= mix(vec3(0.62, 0.55, 0.50), vec3(1.12, 1.06, 1.0), fract(rnd * 7.31));
 	} else if (tint == 3) {
-		c *= inst_team.rgb;
+		c *= TEAM.rgb;
 	} else if (tint == 4) {
 		v_mat = vec2(0.34, 0.85);
 	}

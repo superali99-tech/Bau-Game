@@ -66,6 +66,7 @@ func _open() -> void:
 				Cfg.put("quality", i)
 				_open(), {"expand": true, "padx": 8}), "set.quality_tip")
 			_row("set.scale", _pct("scale", 0.5, 1.5 if not Cfg.mobile else 1.0), "set.scale_tip")
+			_row("set.auto", _bool("auto"), "set.auto_tip")
 			_row("set.msaa", Ui.choice([Loc.t("ui.off"), "2×", "4×"], int(Cfg.v.msaa), func(i: int) -> void: Cfg.put("msaa", i), {"expand": true}))
 			_row("set.shadows", _bool("shadows"))
 			_row("set.mirror", _bool("mirror"), "set.mirror_tip")
@@ -77,6 +78,7 @@ func _open() -> void:
 				_row("set.fullscreen", _bool("fullscreen"))
 				_row("set.vsync", _bool("vsync"))
 			_row("set.show_fps", _bool("show_fps"))
+			_row("set.api", Ui.choice(["Vulkan", "OpenGL"], 1 if Inst.gl and Cfg.v.api == 0 else int(Cfg.v.api), func(i: int) -> void: Cfg.put("api", i), {"expand": true}), "set.api_tip")
 		1:
 			for k in ["master", "music", "sfx", "ambience"]:
 				_row("set." + k, _pct(k, 0.0, 1.0))

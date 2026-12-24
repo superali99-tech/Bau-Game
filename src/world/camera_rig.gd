@@ -161,6 +161,11 @@ func handle_input(e: InputEvent) -> bool:
 		return true
 	return false
 
+## Karte so verschieben, dass der Punkt unter a nach b wandert (Bildkoordinaten).
+func drag_to(a: Vector2, b: Vector2) -> void:
+	_vel = Vector2.ZERO
+	_pan_screen(a, b)
+
 func _pan_screen(a: Vector2, b: Vector2) -> void:
 	# Punkt unter dem Finger festhalten
 	var pl := Plane(Vector3.UP, _ground)

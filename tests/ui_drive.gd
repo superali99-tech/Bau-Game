@@ -262,6 +262,29 @@ func _run(a: PackedStringArray) -> void:
 			await _frames(2)
 			_touch(p, false)
 			await _frames(3)
+		"rdrag":
+			# rechte Maustaste: gezogen = Karte verschieben, ohne Weg = Klick
+			var p1 := Vector2(float(a[1]), float(a[2]))
+			var p2 := Vector2(float(a[3]), float(a[4])) if a.size() > 4 else p1
+			var f0: Vector3 = main.hud.view.rig.focus
+			for k in 7:
+				var e: InputEventMouse
+				if k == 0 or k == 6:
+					var q := InputEventMouseButton.new()
+					q.button_index = MOUSE_BUTTON_RIGHT
+					q.pressed = k == 0
+					e = q
+				else:
+					var q := InputEventMouseMotion.new()
+					q.relative = (p2 - p1) / 5.0 * _scale()
+					q.button_mask = MOUSE_BUTTON_MASK_RIGHT
+					e = q
+				e.position = _px(p1.lerp(p2, clampf(k / 5.0, 0.0, 1.0)))
+				e.global_position = e.position
+				if k == 0 or k == 6 or p1 != p2:
+					Input.parse_input_event(e)
+				await _frames(2)
+			print("rechts gezogen: Kamera %.1f m verschoben" % f0.distance_to(main.hud.view.rig.focus))
 		"drag":
 			await _drag_to(Vector2(float(a[1]), float(a[2])), Vector2(float(a[3]), float(a[4])))
 		"key":

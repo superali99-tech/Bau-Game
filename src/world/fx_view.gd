@@ -17,6 +17,9 @@ var _dirty := true
 var _last := Vector3(1e9, 0, 0)
 var _wait := 0.0
 var _time := 0.0
+var _shot_t := PackedFloat32Array()     ## Startzeiten, um Abgelaufenes zu verstecken
+var _arrow_t := PackedFloat32Array()
+var _sweep := 0.0
 
 func _ready() -> void:
 	var q := QuadMesh.new()
@@ -33,17 +36,11 @@ func _ready() -> void:
 	am.shader = load("res://shaders/arrow.gdshader")
 	box.material = am
 	_arrows = _mm(box, 360)
-	for i in 420:
-		_shot.set_instance_custom_data(i, Color(-1000, -1, 0, 0))
-	for i in 360:
-		_arrows.set_instance_custom_data(i, Color(-1000, 1, 0, 0))
+	_shot_t.resize(420)
+	_arrow_t.resize(360)
 
 func _mm(mesh: Mesh, n: int) -> MultiMesh:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	mm.mesh = mesh
-	mm.instance_count = n
+	var mm := Inst.crowd(mesh, n)
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -52,10 +49,20 @@ func _mm(mesh: Mesh, n: int) -> MultiMesh:
 	add_child(mi)
 	return mm
 
+## Startzeiten laufen bei OpenGL alle 256 s um: Abgelaufenes vorher verstecken, sonst spielt es noch einmal.
+static func hide_old(mm: MultiMesh, born: PackedFloat32Array, now: float, age: float) -> void:
+	for i in born.size():
+		if born[i] > 0.0 and now - born[i] > age:
+			born[i] = 0.0
+			mm.set_instance_transform(i, Inst.HIDDEN)
+
 func set_capacity(n: int) -> void:
 	capacity = n
 	_loop.instance_count = 0
 	_loop.instance_count = n
+	if Inst.gl:
+		for i in n:
+			_loop.set_instance_color(i, Color.WHITE)
 	_dirty = true
 
 func emitter(key: Variant, kind: int, p: Vector3, size: float, count: int) -> void:
@@ -73,7 +80,8 @@ func burst(kind: int, p: Vector3, size: float, count: int, spread := 0.0) -> voi
 	for i in count:
 		var o := p + Vector3(randf_range(-spread, spread), 0, randf_range(-spread, spread))
 		_shot.set_instance_transform(_si, Transform3D(Basis(), o))
-		_shot.set_instance_custom_data(_si, Color(_time + randf() * 0.12, -LIFE[kind] * randf_range(0.8, 1.2), size * randf_range(0.75, 1.25), kind + randf() * 0.98))
+		_shot.set_instance_custom_data(_si, Color(Inst.stamp(_time + randf() * 0.12), -LIFE[kind] * randf_range(0.8, 1.2), size * randf_range(0.75, 1.25), kind + randf() * 0.98))
+		_shot_t[_si] = _time
 		_si = (_si + 1) % _shot.instance_count
 
 ## Pfeilhagel von a nach b (Welthoehen); sim = Spielzeit.
@@ -85,13 +93,18 @@ func volley(a: Vector3, b: Vector3, count: int, sim: float, heavy := false) -> f
 		var o := a + Vector3(randf_range(-s, s), 0, randf_range(-s, s)) * (1.0 if count > 1 else 0.0)
 		var e := b + Vector3(randf_range(-s, s), 0, randf_range(-s, s)) * 0.7
 		_arrows.set_instance_transform(_ai, Transform3D(Basis(e - o, Vector3.UP, Vector3.BACK), o))
-		_arrows.set_instance_custom_data(_ai, Color(sim + randf() * 0.35, t, d * (0.05 if heavy else 0.17) + 0.5, 2.4 if heavy else 1.0))
+		_arrows.set_instance_custom_data(_ai, Color(Inst.stamp(sim + randf() * 0.35), t, d * (0.05 if heavy else 0.17) + 0.5, 2.4 if heavy else 1.0))
+		_arrow_t[_ai] = _time
 		_ai = (_ai + 1) % _arrows.instance_count
 	return t
 
 func update(cam: Vector3, dt: float, time: float) -> void:
 	_time = time
 	_wait -= dt
+	if Inst.gl and time > _sweep:
+		_sweep = time + 20.0
+		hide_old(_shot, _shot_t, time, 40.0)
+		hide_old(_arrows, _arrow_t, time, 100.0)
 	if not (_dirty or cam.distance_squared_to(_last) > 3600.0) or _wait > 0.0:
 		return
 	_wait = 0.25

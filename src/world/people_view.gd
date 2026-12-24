@@ -132,14 +132,9 @@ func _crowd(model: String) -> Crowd:
 	var c := Crowd.new()
 	c.hi = Mats.mesh(model)
 	c.lo = Mats.mesh(model + "_lo") if Mats.has_model(model + "_lo") else c.hi
-	c.mm = MultiMesh.new()
-	c.mm.transform_format = MultiMesh.TRANSFORM_3D
-	c.mm.use_custom_data = true
-	c.mm.mesh = c.lo if _lo else c.hi
 	var n := 72 if model.begins_with("cart") else (32 if model == "gull" else 128)
-	c.mm.instance_count = n
+	c.mm = Inst.crowd(c.lo if _lo else c.hi, n)
 	for i in range(n - 1, -1, -1):
-		c.mm.set_instance_transform(i, _hidden())
 		c.free.append(i)
 	c.mi = MultiMeshInstance3D.new()
 	c.mi.multimesh = c.mm
@@ -154,9 +149,6 @@ func _crowd(model: String) -> Crowd:
 	_crowds[model] = c
 	return c
 
-static func _hidden() -> Transform3D:
-	return Transform3D(Basis.from_scale(Vector3(0.0001, 0.0001, 0.0001)), Vector3(8, -40, 8))
-
 func _show(p: Walker) -> bool:
 	if p.slot >= 0:
 		return true
@@ -168,7 +160,7 @@ func _show(p: Walker) -> bool:
 
 func _hide(p: Walker) -> void:
 	if p.slot >= 0:
-		p.crowd.mm.set_instance_transform(p.slot, _hidden())
+		p.crowd.mm.set_instance_transform(p.slot, Inst.HIDDEN)
 		p.crowd.free.append(p.slot)
 		p.slot = -1
 
@@ -189,18 +181,24 @@ func _leg(p: Walker, t0: float) -> void:
 	var a := p.pts[p.k]
 	var d := p.pts[p.k + 1] - a
 	var l := maxf(d.length(), 0.01)
+	if Inst.gl and l > p.speed * 200.0:
+		# Startzeiten laufen bei OpenGL alle 256 s um: sehr lange Strecken teilen
+		p.pts = p.pts.duplicate()
+		d *= p.speed * 180.0 / l
+		l = d.length()
+		p.pts.insert(p.k + 1, a + d)
 	if not _show(p):
 		_at(p, t0 + l / p.speed)
 		return
 	p.crowd.mm.set_instance_transform(p.slot, Transform3D(Basis(Vector3.UP, atan2(d.x, d.y)), Vector3(a.x, p.y, a.y)))
-	p.crowd.mm.set_instance_custom_data(p.slot, Color(t0, p.speed, l, p.code))
+	p.crowd.mm.set_instance_custom_data(p.slot, Color(Inst.stamp(t0), p.speed, l, Inst.code(p.code)))
 	p.t0 = t0
 	_at(p, t0 + l / p.speed)
 
 func _stand(p: Walker, at: Vector2, ang: float, anim: int, t: float, dur: float) -> void:
 	if _show(p):
 		p.crowd.mm.set_instance_transform(p.slot, Transform3D(Basis(Vector3.UP, ang), Vector3(at.x, p.y, at.y)))
-		p.crowd.mm.set_instance_custom_data(p.slot, Color(t, 0.0, 0.0, p.code + anim))
+		p.crowd.mm.set_instance_custom_data(p.slot, Color(Inst.stamp(t), 0.0, 0.0, Inst.code(p.code + anim)))
 	p.pts = PackedVector2Array([at])
 	p.k = 0
 	p.t0 = t

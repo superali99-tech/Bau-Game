@@ -11,6 +11,7 @@ class Ship:
 	var seen := false
 	var pos := Vector2.ZERO
 	var fresh := true
+	var color := Color(0.55, 0.06, 0.05)
 
 var w: GameWorld
 var fx: FxView
@@ -51,7 +52,10 @@ static func build(model: String, color: Color, parent: Node3D) -> Ship:
 	s.node = Node3D.new()
 	s.mesh = MeshInstance3D.new()
 	s.mesh.mesh = Mats.mesh(model)
-	s.mesh.set_instance_shader_parameter("inst_team", color)
+	if Inst.gl:
+		s.color = color
+	else:
+		s.mesh.set_instance_shader_parameter("inst_team", color)
 	s.wake = MeshInstance3D.new()
 	s.wake.mesh = wake_mesh()
 	s.wake.position.y = 0.22
@@ -77,7 +81,10 @@ static func place(s: Ship, p: Vector2, ahead: Vector2, speed: float, t: float, d
 	var k := clampf(speed / 7.0, 0.0, 1.0)
 	s.wake.visible = k > 0.05
 	s.wake.set_instance_shader_parameter("inst_speed", k)
-	s.mesh.set_instance_shader_parameter("inst_state", Vector4(1000.0, 0.0, k, 0.5))
+	if Inst.gl:
+		s.mesh.material_override = Mats.own(Mats.building, s.color, 0.8 if k > 0.05 else 0.0)
+	else:
+		s.mesh.set_instance_shader_parameter("inst_state", Vector4(1000.0, 0.0, k, 0.5))
 
 func _get_ship(key: String, model: String, color: Color) -> Ship:
 	if not _ships.has(key):

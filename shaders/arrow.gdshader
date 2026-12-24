@@ -6,9 +6,12 @@ render_mode skip_vertex_transform, cull_disabled, specular_disabled;
 global uniform float pax_sim;
 global uniform float pax_night;
 
+#include "since.gdshaderinc"
+
 void vertex() {
 	vec4 cd = INSTANCE_CUSTOM;
-	float a = (pax_sim - cd.x) / max(cd.y, 0.01);
+	float t = since(pax_sim, cd.x);
+	float a = t / max(cd.y, 0.01);
 	vec3 o = MODEL_MATRIX[3].xyz;
 	vec3 w = MODEL_MATRIX[0].xyz;
 	float k = clamp(a, 0.0, 1.0);
@@ -17,7 +20,7 @@ void vertex() {
 	vec3 s = normalize(cross(v, vec3(0.0, 1.0, 0.01)));
 	vec3 u = cross(s, v);
 	vec3 q = p + v * VERTEX.z * (0.7 + cd.w) + (s * VERTEX.x + u * VERTEX.y) * cd.w;
-	if (a < 0.0 || pax_sim - cd.x > cd.y + 2.5) {
+	if (a < 0.0 || t > cd.y + 2.5) {
 		q = vec3(0.0, -1.0e5, 0.0);
 	}
 	VERTEX = (VIEW_MATRIX * vec4(q, 1.0)).xyz;

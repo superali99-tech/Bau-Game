@@ -57,3 +57,29 @@ func _open() -> void:
 			a.custom_minimum_size.x = 300
 			h.add_child(a)
 			h.add_child(Ui.para(Loc.t("keys.%d" % k), 19))
+	if key == "help.about":
+		var b := Ui.btn(Loc.t("help.licenses"), _licenses, {"icon": "list"})
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_view.add_child(b)
+
+## Lizenztexte der verwendeten Fremdwerke; die der Engine kommen aus der Engine selbst.
+func _licenses() -> void:
+	Ui.clear(_view)
+	var t := FileAccess.get_file_as_string("res://data/licenses.txt") + Engine.get_license_text() + "\n"
+	for c: Dictionary in Engine.get_copyright_info():
+		var who: Array[String] = []
+		var lic: Array[String] = []
+		for p: Dictionary in c.parts:
+			for w: String in p.copyright:
+				if not w in who:
+					who.append(w)
+			if not p.license in lic:
+				lic.append(p.license)
+		t += "\n%s (%s)\n  (c) %s\n" % [c.name, ", ".join(lic), "\n  (c) ".join(who)]
+	var full := Engine.get_license_info()
+	for k: String in full:
+		t += "\n\n== %s ==\n\n%s\n" % [k, full[k]]
+	# in Abschnitten setzen, damit kein einzelner Riesentext entsteht
+	for part in t.split("\n\n"):
+		if part.strip_edges() != "":
+			_view.add_child(Ui.para(part.strip_edges(), 15, Ui.DIM))

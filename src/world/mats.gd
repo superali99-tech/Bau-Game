@@ -14,6 +14,7 @@ var noise: Texture2D
 var water_tex: Texture2D
 var quality := "hi"
 var _meshes := {}
+var _own := {}
 
 func _enter_tree() -> void:
 	var want_lo := OS.has_feature("mobile")
@@ -44,6 +45,18 @@ func apply_quality(q: String) -> void:
 	building.set_shader_parameter("tex_albedo", tex("building_albedo"))
 	building.set_shader_parameter("tex_normal", tex("building_normal"))
 	foliage.set_shader_parameter("tex_leaf", tex("foliage"))
+	_own.clear()
+
+## Nur OpenGL: eigenes Material je Bannerfarbe statt Instanzwerten; row = Ruderschlag.
+func own(base: ShaderMaterial, team: Color, row := 0.7) -> ShaderMaterial:
+	var k := [base, team, row]
+	if not _own.has(k):
+		var m: ShaderMaterial = base.duplicate()
+		m.set_shader_parameter("own", 1.0)
+		m.set_shader_parameter("own_team", team)
+		m.set_shader_parameter("own_state", Vector4(1000.0, 0.0, row, 0.5))
+		_own[k] = m
+	return _own[k]
 
 ## Liefert das Netz eines Modells mit den gemeinsamen Materialien.
 func mesh(model: String) -> Mesh:

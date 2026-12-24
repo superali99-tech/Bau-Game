@@ -13,6 +13,7 @@ var _busy := false
 var _menu_t := 0.0
 var _mus_t := 0.0
 var _cam: SubViewport
+var _shown := 0.0
 var flat := false                ## nur fuer Oberflaechentests: Welt nicht zeichnen
 
 func _ready() -> void:
@@ -110,6 +111,9 @@ func to_menu(msg := "") -> void:
 	ui.move_child(menu, 0)
 	Sfx.playlist(["theme"])
 	await _end_load()
+	if msg == "" and Cfg.rescued:
+		Cfg.rescued = false
+		msg = "ui.rescued"
 	if msg != "":
 		menu.add_child(Dialogs.Ask.new(Loc.t(msg), Callable(), Callable(), Loc.t("ui.ok"), "-"))
 
@@ -238,6 +242,12 @@ func _process(dt: float) -> void:
 	elif hud:
 		var typing := get_viewport().gui_get_focus_owner() is LineEdit
 		view.update(dt, Game.sim_time(), not typing and hud.win == null)
+	if not _busy:
+		_shown += dt
+		if _shown > 3.0:
+			Cfg.safe()
+			if Cfg.pace(dt) and hud:
+				hud.toast(Loc.t("ui.lowered"), Ui.WARN)
 	_sound(dt)
 
 func _sound(dt: float) -> void:
@@ -330,6 +340,10 @@ func _notification(what: int) -> void:
 		quit()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_back()
+	elif what == NOTIFICATION_APPLICATION_PAUSED:
+		# Android darf das Spiel im Hintergrund jederzeit beenden
+		_keep_progress()
+		Cfg.save()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and hud and not Net.active and not Game.paused:
 		Game.set_pace(Game.speed, true)
 

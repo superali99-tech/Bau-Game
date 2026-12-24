@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Setzt aus dem gerenderten Emblem (emblem.py) App-Symbole und Startbild zusammen.
 
-Aufruf: python brand.py emblem.png
+Aufruf: python brand.py emblem.png [spielbild.png]     (das Spielbild wird zum Ladebild)
 """
 import os
 import sys
@@ -116,4 +116,14 @@ s = place(s, 540, -.10)
 s = gold_text(s, (W / 2, 626), "PAX ROMANA", 104, "Bold", 10)
 s = gold_text(s, (W / 2, 756), "EMPIRE OF ROME", 40, "Regular", 16, (222, 188, 120), (160, 112, 52))
 s.convert("RGB").save(os.path.join(UI, "splash.png"), optimize=True)
+if len(sys.argv) > 2:
+    # Ladebild: Spielszene, unten abgedunkelt fuer Titel, Tipp und Balken
+    im = Image.open(sys.argv[2]).convert("RGB").resize((1600, 900), Image.LANCZOS)
+    a = np.asarray(im).astype(float)
+    yy = np.linspace(0, 1, 900)[:, None, None]
+    xx = np.linspace(-1, 1, 1600)[None, :, None]
+    k = np.clip((yy - .52) / .34, 0, 1) ** 1.3 * .84
+    k = np.maximum(k, np.clip((np.hypot(xx * .9, (yy - .5) * 1.7) - .75) / .9, 0, 1) * .55)
+    a = a * (1 - k) + np.array([13, 9, 6]) * k
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(UI, "loading.webp"), quality=90, method=6)
 print("Symbole und Startbild geschrieben")

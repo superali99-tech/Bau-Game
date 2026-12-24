@@ -33,6 +33,7 @@ var _busy := {}                 ## im Bau oder in Bewegung
 var _vent := {}                 ## Modell -> Rauchaustritt (lokal)
 var _tops := {}
 var _scen: RID
+var _gl: GlState                ## nur bei OpenGL
 var _time := 0.0
 var _tint := [Color(1, 1, 1), Color(1.0, 0.94, 0.84), Color(0.98, 0.88, 0.74), Color(0.96, 0.82, 0.70), Color(1.0, 0.97, 0.90), Color(0.92, 0.84, 0.78), Color(0.97, 0.90, 0.66), Color(0.90, 0.72, 0.60)]
 
@@ -41,6 +42,8 @@ func setup(world: GameWorld, terrain: TerrainView, effects: FxView) -> void:
 	ter = terrain
 	fx = effects
 	_scen = get_world_3d().scenario
+	if Inst.gl:
+		_gl = GlState.new()
 	for b: Building in w.buildings.values():
 		_add(b)
 	w.building_added.connect(_on_added)
@@ -78,6 +81,8 @@ func _drop(it: Item) -> void:
 		RenderingServer.free_rid(it.rid)
 		it.rid = RID()
 	Inst.free_all(it.extra)
+	if _gl:
+		_gl.drop(it.b.id)
 	fx.stop(it.b.id)
 	fx.stop(-it.b.id)
 
@@ -107,8 +112,12 @@ func _refresh(it: Item) -> void:
 		if b.ruin:
 			xf = Transform3D(Basis(Vector3.UP, (b.id % 4) * PI * 0.5).scaled(Vector3(b.w / 3.0, clampf((b.w + b.d) / 7.0, 0.8, 2.2), b.d / 3.0)), b.pos3())
 		it.rid = Inst.make(it.mesh, xf, _scen)
-		Inst.param(it.rid, "inst_team", w.factions[b.fid].color)
-		Inst.param(it.rid, "inst_tint", _tint[(b.id * 5 + b.cx) % _tint.size()])
+		var tint: Color = _tint[(b.id * 5 + b.cx) % _tint.size()]
+		if _gl:
+			_gl.put(b.id, b.pos3(), tint, w.factions[b.fid].color)
+		else:
+			Inst.param(it.rid, "inst_team", w.factions[b.fid].color)
+			Inst.param(it.rid, "inst_tint", tint)
 		if b.w * b.d <= 4 and b.def.passive:
 			Inst.far(it.rid, 1100.0)
 	_stage(it)
@@ -142,12 +151,17 @@ func _stage(it: Item) -> void:
 		var hd: float = b.def.d * 2.0 - 0.7
 		for k in stage - 1:
 			var r := Inst.make(Mats.mesh("pennant"), Transform3D(bs, b.pos3() + bs * Vector3(hw if k == 0 else -hw, 0, hd)), _scen)
-			Inst.param(r, "inst_team", w.factions[b.fid].color)
+			if _gl:
+				RenderingServer.instance_geometry_set_material_override(r, Mats.own(Mats.building, w.factions[b.fid].color).get_rid())
+			else:
+				Inst.param(r, "inst_team", w.factions[b.fid].color)
 			Inst.far(r, 600.0)
 			it.extra.append(r)
 
 func _scaffold(it: Item, m: Mesh, p: Vector3, rot: int) -> void:
 	var r := Inst.make(m, Transform3D(Basis(Vector3.UP, rot * PI * 0.5), p), _scen)
+	if _gl:
+		RenderingServer.instance_geometry_set_material_override(r, Mats.own(Mats.building, Color(0.55, 0.06, 0.05)).get_rid())
 	Inst.far(r, 900.0)
 	it.extra.append(r)
 
@@ -168,7 +182,10 @@ func _state(it: Item) -> void:
 	var st := Vector4(cut, snappedf(hurt, 0.05), snappedf(lit, 0.1), fposmod(b.id * 0.6180339, 1.0))
 	if st != it.state:
 		it.state = st
-		Inst.param(it.rid, "inst_state", st)
+		if _gl:
+			_gl.state(b.id, st)
+		else:
+			Inst.param(it.rid, "inst_state", st)
 	# Rauch und Feuer
 	var sm: bool = b.done and not b.ruin and b.fire <= 0.0 and not b.paused and _smokes(b)
 	if sm != it.smoke:
@@ -228,6 +245,8 @@ func vent(model: String, mesh: Mesh) -> Vector3:
 	return p
 
 func update(dt: float, time: float) -> void:
+	if _gl:
+		_gl.flush()
 	_time = time
 	for id in _busy.keys():
 		var it: Item = items.get(id)
