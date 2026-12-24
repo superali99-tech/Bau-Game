@@ -14,7 +14,7 @@ var cities := {}
 var campaign := {}
 
 const TIERS := 5
-const CATS := ["infra", "housing", "food", "materials", "crafts", "public", "military"]
+const CATS := ["infra", "housing", "food", "materials", "crafts", "public"]
 const COLORS := [Color(0.72, 0.10, 0.10), Color(0.13, 0.32, 0.68), Color(0.12, 0.50, 0.24), Color(0.52, 0.18, 0.56),
 	Color(0.86, 0.52, 0.10), Color(0.10, 0.55, 0.58), Color(0.42, 0.28, 0.16), Color(0.82, 0.72, 0.20), Color(0.15, 0.15, 0.17)]
 
@@ -68,13 +68,7 @@ func reload() -> void:
 	for id in units:
 		var u: Dictionary = units[id]
 		u.id = id
-		u.men = int(u.men)
-		u.cols = int(u.cols)
-		u.ship = u.get("ship", false)
-		u.civil = u.get("civil", false)
-		u.ranged = u.get("ranged", false)
-		if u.has("pop"):
-			u.pop = [int(u.pop[0]), int(u.pop[1])]
+		u.pop = [int(u.pop[0]), int(u.pop[1])]
 	research = _json("res://data/research.json")
 	for id in research:
 		research[id].id = id

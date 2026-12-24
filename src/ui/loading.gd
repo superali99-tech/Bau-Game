@@ -30,7 +30,7 @@ func _init(text := "") -> void:
 	var t1 := Ui.ring_text(Ui.title(text if text != "" else "PAX ROMANA", 40), Color(0, 0, 0, 0.8), 10)
 	t1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t1)
-	var tip := Ui.para(Loc.t("tip.%d" % (randi() % 12)), 22, Color("f6ead0"))
+	var tip := Ui.para(Loc.t("tip.%d" % (randi() % 13)), 22, Color("f6ead0"))
 	Ui.ring_text(tip, Color(0, 0, 0, 0.8), 7)
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(tip)

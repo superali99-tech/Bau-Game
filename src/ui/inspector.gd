@@ -29,7 +29,7 @@ func show_item(what: Variant) -> void:
 
 func _state_key() -> String:
 	if b:
-		return "%d/%d/%d/%s/%s/%s/%d/%s" % [b.id, b.level, b.tier, b.done, b.paused, b.ruin, b.queue.size(), b.hp < Game.w.max_hp(b) * 0.98]
+		return "%d/%d/%d/%s/%s/%s/%d/%s" % [b.id, b.level, b.tier, b.done, b.paused, b.ruin, b.queue.size(), b.hp < b.def.hp * 0.98]
 	return "p%d" % p.seed_
 
 func refresh() -> void:
@@ -68,8 +68,8 @@ func _build() -> void:
 			_house()
 		else:
 			_work()
-		if b.def.has("trains") or b.def.has("ships"):
-			_train()
+		if b.def.has("ships"):
+			_shipyard()
 	_buttons(root)
 
 func _header(root: VBoxContainer) -> void:
@@ -114,7 +114,7 @@ func _status() -> void:
 		pb.visible = false
 		if b.ruin:
 			txt = Loc.t("st.ruin")
-			sym = "skull"
+			sym = "demolish"
 			col = Ui.BAD
 		elif not b.done:
 			txt = Loc.t("st.build", [int(b.progress * 100.0)])
@@ -139,13 +139,13 @@ func _status() -> void:
 		l.add_theme_color_override("font_color", col if col != Ui.GOOD else Ui.TEXT)
 		ic.texture = Icons.sym(sym)
 		ic.modulate = col)
-	if b.hp < Game.w.max_hp(b) * 0.98:
+	if b.hp < b.def.hp * 0.98:
 		var hh := Ui.hbox(8)
 		_body.add_child(hh)
 		hh.add_child(Ui.icon(Icons.sym("heart"), 22, Ui.BAD))
 		var hb := Ui.bar(Ui.BAD, 14)
 		hh.add_child(hb)
-		live(func() -> void: hb.value = clampf(b.hp / Game.w.max_hp(b), 0.0, 1.0))
+		live(func() -> void: hb.value = clampf(b.hp / b.def.hp, 0.0, 1.0))
 		if b.fid == Game.me:
 			hh.add_child(Ui.btn(Loc.t("ui.repair"), func() -> void: Game.send({"do": "repair", "id": b.id}), {"icon": "repair", "min": Vector2(0, 44), "fs": 18, "isize": 22}))
 
@@ -242,7 +242,7 @@ func _house() -> void:
 			hint.add_theme_color_override("font_color", Ui.GOOD if b.can_up else Ui.DIM))
 
 static func service_sym(s: String) -> String:
-	return {"market": "store", "water": "water", "religion": "cat_public", "tavern": "cat_crafts", "safety": "cat_military", "bath": "water", "education": "research", "culture": "music", "health": "heart", "entertainment": "star", "justice": "trade"}.get(s, "info")
+	return {"market": "store", "water": "water", "religion": "cat_public", "tavern": "cat_crafts", "safety": "fire", "bath": "water", "education": "research", "culture": "music", "health": "heart", "entertainment": "star", "justice": "trade"}.get(s, "info")
 
 ## Bedarfskachel mit kleinem Balken darunter.
 static func need_tile(tex: Texture2D, name_: String, get_: Callable, sym: bool, live_: Callable) -> Control:
@@ -264,14 +264,14 @@ static func need_tile(tex: Texture2D, name_: String, get_: Callable, sym: bool, 
 		ic.self_modulate.a = 1.0 if x > 0.3 else 0.5)
 	return v
 
-func _train() -> void:
+func _shipyard() -> void:
 	var w := Game.w
 	var f := Game.f()
-	_body.add_child(Ui.label(Loc.t("ui.ships" if b.def.has("ships") else "ui.train"), 18, Ui.GOLD, Ui.bold))
-	var units: Array = b.def.get("trains", []) + b.def.get("ships", [])
-	for u: String in units:
-		var on := w.mil.unit_unlocked(f, u)
-		var t := Ui.tile(Vector2(0, 74), func() -> void: Game.send({"do": "train", "b": b.id, "unit": u}), "card", 6, {"tip": Loc.t("ud." + u)})
+	_body.add_child(Ui.label(Loc.t("ui.ships"), 18, Ui.GOLD, Ui.bold))
+	for u: String in b.def.ships:
+		var on := w.market.ship_unlocked(f, u)
+		var d: Dictionary = DB.units[u]
+		var t := Ui.tile(Vector2(0, 74), func() -> void: Game.send({"do": "ship_build", "b": b.id, "type": u}), "card", 6, {"tip": Loc.t("ud." + u)})
 		t.disabled = not on
 		var h := Ui.hbox(8)
 		t.get_child(0).add_child(h)
@@ -280,19 +280,17 @@ func _train() -> void:
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		h.add_child(v)
-		var d: Dictionary = DB.units[u]
-		v.add_child(Ui.label(Loc.t("u." + u) + (" (%d)" % d.men if d.men > 1 else ""), 19, Ui.TEXT if on else Ui.DIM, Ui.bold))
+		v.add_child(Ui.label(Loc.t("u." + u), 19, Ui.TEXT if on else Ui.DIM, Ui.bold))
 		if on:
 			var slot := Ui.hbox(0)
 			v.add_child(slot)
 			var last := [""]
 			live(func() -> void:
-				var c := w.mil.train_cost(f, u)
-				var key := str(f.missing(c))
+				var key := str(f.missing(d.cost))
 				if key != last[0]:
 					last[0] = key
 					Ui.clear(slot)
-					var r := Ui.cost_row(c, f, 21, 16)
+					var r := Ui.cost_row(d.cost, f, 21, 16)
 					r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 					slot.add_child(r)
 					Ui.passive(slot))
@@ -307,12 +305,10 @@ func _train() -> void:
 		var pb := Ui.bar(Ui.GOLD, 14)
 		h.add_child(pb)
 		h.add_child(Ui.label("×%d" % b.queue.size(), 19))
-		h.add_child(Ui.btn("", func() -> void: Game.send({"do": "untrain", "b": b.id}), {"icon": "close", "min": Vector2(44, 44), "isize": 20}))
+		h.add_child(Ui.btn("", func() -> void: Game.send({"do": "ship_cancel", "b": b.id}), {"icon": "close", "min": Vector2(44, 44), "isize": 20}))
 		live(func() -> void:
 			if b.queue.size() > 0:
 				pb.value = 1.0 - b.queue[0][1] / maxf(b.queue[0][2], 0.1))
-	if b.def.has("trains"):
-		_body.add_child(Ui.btn(Loc.t("tool.rally"), func() -> void: hud.tools.start("rally", b), {"icon": "goal", "min": Vector2(0, 46), "fs": 18}))
 
 func _buttons(root: VBoxContainer) -> void:
 	root.add_child(Ui.rule())
@@ -356,8 +352,7 @@ func _buttons(root: VBoxContainer) -> void:
 func _foreign() -> void:
 	var f := Game.w.factions[b.fid]
 	_body.add_child(Ui.para(Loc.t("bd." + b.type), 18, Ui.DIM))
-	if not f.npc:
-		_body.add_child(Ui.btn(Loc.t("ui.diplomacy"), func() -> void: hud.open("diplomacy", b.fid), {"icon": "diplomacy"}))
+	_body.add_child(Ui.btn(Loc.t("ui.diplomacy"), func() -> void: hud.open("diplomacy", b.fid), {"icon": "diplomacy"}))
 
 # ---------------------------------------------------------------- Buerger
 

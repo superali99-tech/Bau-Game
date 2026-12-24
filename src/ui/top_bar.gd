@@ -103,9 +103,8 @@ func wanted() -> Array:
 				for g in DB.tiers[t][part].goods:
 					if not r.has(g):
 						r.append(g)
-	for g in ["wood", "weapons", "armor"]:
-		if f.amount(g) > 0.5 and not r.has(g):
-			r.append(g)
+	if f.amount("wood") > 0.5 and not r.has("wood"):
+		r.append("wood")
 	return r
 
 func refresh() -> void:

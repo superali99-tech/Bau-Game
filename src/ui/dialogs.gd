@@ -170,7 +170,7 @@ class Talk:
 class Finale:
 	extends Control
 
-	func _init(hud: Hud, won: bool, text: String, stats: Array) -> void:
+	func _init(hud: Hud, text: String, stats: Array) -> void:
 		theme = Ui.theme()
 		Ui.fill(self)
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -188,8 +188,8 @@ class Finale:
 		var v := Ui.vbox(14)
 		v.custom_minimum_size.x = 640
 		p.add_child(v)
-		v.add_child(Ui.icon(Icons.sym("wreath" if won else "skull"), 104, Ui.GOLD if won else Ui.BAD))
-		var t := Ui.title(Loc.t("ui.victory" if won else "ui.defeat"), 46)
+		v.add_child(Ui.icon(Icons.sym("wreath"), 104, Ui.GOLD))
+		var t := Ui.title(Loc.t("ui.victory"), 46)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(t)
 		v.add_child(Ui.meander(14))

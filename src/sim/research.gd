@@ -1,6 +1,6 @@
 class_name Research
 extends RefCounted
-## Forschungsbaum: Schulen, Bibliotheken und Skriptorien liefern Punkte.
+## Forschungsbaum: Schulen, Bibliotheken, Skriptorien und befreundete Statthalter liefern Punkte.
 
 const RATE := 4.0
 var w: GameWorld
@@ -20,7 +20,7 @@ func step(f: Faction, dt: float) -> void:
 	var a := w.eco.agg(f.id)
 	if a.is_empty() or f.ai:
 		return
-	f.tech_rate = a.research * RATE + (2.0 if f.total_pop() >= 40 else 0.0)
+	f.tech_rate = a.research * RATE + (2.0 if f.total_pop() >= 40 else 0.0) + w.dip.knowledge(f)
 	if f.tech_now == "":
 		return
 	f.tech_pts += f.tech_rate * dt / 60.0
@@ -43,17 +43,22 @@ func step(f: Faction, dt: float) -> void:
 
 func grant(f: Faction, id: String) -> void:
 	f.techs[id] = true
+	sum(f.eff, id)
 	var e: Dictionary = DB.research[id].eff
-	for k in e:
-		if k == "level":
-			f.eff[k] = maxf(f.eff.get(k, 1.0), e[k])
-		else:
-			f.eff[k] = f.eff.get(k, 0.0) + e[k]
 	if e.has("radius") or e.has("water"):
 		w.ppl.water_dirty = true
 		for b in w.own(f.id):
 			if b.is_house():
 				w.ppl.mark_house(b)
+
+## Zaehlt die Wirkung einer Entdeckung zu den bisherigen Boni.
+static func sum(eff: Dictionary, id: String) -> void:
+	var e: Dictionary = DB.research[id].eff
+	for k in e:
+		if k == "level":
+			eff[k] = maxf(eff.get(k, 1.0), e[k])
+		else:
+			eff[k] = eff.get(k, 0.0) + e[k]
 
 func command(f: Faction, c: Dictionary) -> String:
 	var id: String = c.tech

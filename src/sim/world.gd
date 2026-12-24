@@ -25,10 +25,7 @@ signal land_changed(corners: PackedInt32Array)
 signal cleared(rect: Rect2i)
 signal note(fid: int, kind: String, key: String, args: Dictionary, pos: Vector2)
 signal fx(kind: String, a: Vector3, b: Vector3)
-signal squad_added(s: Squad)
-signal squad_removed(s: Squad)
 signal visit_started(fid: int, v: Dictionary)
-signal ended(fid: int, won: bool)
 
 var map: MapData
 var cfg := {}
@@ -54,7 +51,7 @@ var ppl: Population
 var market: Market
 var sci: Research
 var dip: Diplomacy
-var mil: Military
+var nav: NavGrid
 var ev: Events
 var ai: AIGovernor
 var story: Story
@@ -74,7 +71,7 @@ func _init() -> void:
 	market = Market.new(self)
 	sci = Research.new(self)
 	dip = Diplomacy.new(self)
-	mil = Military.new(self)
+	nav = NavGrid.new(self)
 	ev = Events.new(self)
 	ai = AIGovernor.new(self)
 	story = Story.new(self)
@@ -84,14 +81,12 @@ func dispose() -> void:
 	for sg: Dictionary in get_signal_list():
 		for c: Dictionary in get_signal_connection_list(sg.name):
 			c.signal.disconnect(c.callable)
-	for s in [net, eco, ppl, market, sci, dip, mil, ev, ai, story]:
+	for s in [net, eco, ppl, market, sci, dip, nav, ev, ai, story]:
 		if s:
 			for sg: Dictionary in s.get_signal_list():
 				for c: Dictionary in s.get_signal_connection_list(sg.name):
 					c.signal.disconnect(c.callable)
 			s.w = null
-	if mil and mil.nav:
-		mil.nav.w = null
 	for a in [blist, dlist, factions]:
 		a.clear()
 	for d in [buildings, _own, hubs, owner]:
@@ -138,13 +133,11 @@ func tick() -> void:
 		eco.recount()
 	for f in factions:
 		if f.alive and (n + f.id) % 5 == 0:
-			if not f.npc:
-				eco.faction_step(f, 1.0)
-				ppl.faction_step(f, 1.0)
-				sci.step(f, 1.0)
-				market.faction_step(f, 1.0)
+			eco.faction_step(f, 1.0)
+			ppl.faction_step(f, 1.0)
+			sci.step(f, 1.0)
+			market.faction_step(f, 1.0)
 	ppl.update_services()
-	mil.tick(DT)
 	if n % 5 == 2:
 		market.step(1.0)
 		ev.step(1.0)
@@ -185,7 +178,6 @@ func _register(b: Building) -> void:
 		ppl.mark_house(b)
 	eco.refresh_site(b)
 	eco.mark_capacity(b.fid)
-	mil.watch(b, true)
 
 func _unregister(b: Building) -> void:
 	if b.def.get("hub", false) and hubs.has(b.fid):
@@ -194,7 +186,6 @@ func _unregister(b: Building) -> void:
 	if b.def.has("service") or b.def.has("beauty") or b.def.has("water_dist") or b.def.has("water_src"):
 		ppl.mark_area(b)
 	eco.mark_capacity(b.fid)
-	mil.watch(b, false)
 
 # ---------------------------------------------------------------- Abfragen
 
@@ -232,12 +223,6 @@ func enlist(b: Building) -> void:
 	else:
 		blist.append(b)
 		own(b.fid).append(b)
-
-func change_owner(b: Building, fid: int) -> void:
-	if b.def.kind != "wall" and not b.def.passive:
-		own(b.fid).erase(b)
-		own(fid).append(b)
-	b.fid = fid
 
 func count(fid: int, type: String, only_done := false) -> int:
 	var c := 0
@@ -411,7 +396,7 @@ func add_building(f: Faction, type: String, cx: int, cz: int, rot: int, variant 
 	b.rot = rot
 	b.variant = variant
 	b.fit()
-	b.hp = b.def.hp * (1.0 + (f.bonus("wall") if b.def.kind in ["wall", "gate"] or b.def.get("wallish", false) else 0.0))
+	b.hp = b.def.hp
 	if b.is_house():
 		b.tier = tier
 	_insert(b)
@@ -522,27 +507,6 @@ func remove_building(b: Building) -> void:
 		_unregister(b)
 	building_removed.emit(b)
 
-## Feindbeschuss oder Feuer.
-func damage(b: Building, v: float, by := -1) -> void:
-	if not buildings.has(b.id):
-		return
-	b.hp -= v
-	if b.type == "harbor":
-		# Haefen werden besetzt, nicht zerstoert
-		b.hp = maxf(b.hp, max_hp(b) * 0.08)
-	if b.hp <= 0.0:
-		fx.emit("collapse", b.pos3(), Vector3(b.w * 4.0, 6.0, b.d * 4.0))
-		var fid := b.fid
-		var f := factions[fid]
-		if not f.ai:
-			note.emit(fid, "alert", "n.lost", {"b": "b." + b.type}, b.center())
-		remove_building(b)
-		story.on_event("destroyed", by, b.type)
-
-func max_hp(b: Building) -> float:
-	var f := factions[b.fid]
-	return b.def.hp * (1.0 + (f.bonus("wall") if b.def.kind in ["wall", "gate"] or b.def.get("wallish", false) else 0.0))
-
 # ---------------------------------------------------------------- Befehle
 
 func execute(fid: int, c: Dictionary) -> String:
@@ -567,10 +531,9 @@ func execute(fid: int, c: Dictionary) -> String:
 			return ""
 		"fest": return ev.cmd_fest(f)
 		"quest": return ev.cmd_quest(f, c)
-		"rule", "buy_now", "sell_now", "route", "route_del": return market.command(f, c)
+		"rule", "buy_now", "sell_now", "ship_build", "ship_cancel", "route", "route_del": return market.command(f, c)
 		"research": return sci.command(f, c)
-		"train", "untrain", "order", "stop", "disband", "rally", "merge": return mil.command(f, c)
-		"offer", "answer", "declare", "gift", "cancel": return dip.command(f, c)
+		"offer", "answer", "gift", "cancel": return dip.command(f, c)
 		"story": return story.command(f, c)
 		"cheat": return _cmd_cheat(f, c)
 	return "err.unknown"
@@ -578,7 +541,7 @@ func execute(fid: int, c: Dictionary) -> String:
 ## Eingriffe der Spielleitung (Mehrspieler): Statthalter an die KI geben oder zuruecknehmen.
 func execute_system(c: Dictionary) -> void:
 	var f := faction(int(c.get("fid", -1)))
-	if f == null or f.npc:
+	if f == null:
 		return
 	match c.get("do", ""):
 		"ai":
@@ -911,7 +874,7 @@ func _cmd_repair(f: Faction, c: Dictionary) -> String:
 	var b: Building = buildings.get(c.id)
 	if b == null or b.fid != f.id:
 		return "err.unknown"
-	var frac := 1.0 - clampf(b.hp / max_hp(b), 0.0, 1.0)
+	var frac := 1.0 - clampf(b.hp / b.def.hp, 0.0, 1.0)
 	if b.ruin:
 		frac = 1.0
 	var cost := {}
@@ -920,7 +883,7 @@ func _cmd_repair(f: Faction, c: Dictionary) -> String:
 	if not f.can_pay(cost):
 		return "err.cost"
 	f.pay(cost)
-	b.hp = max_hp(b)
+	b.hp = b.def.hp
 	b.fire = 0.0
 	if b.ruin:
 		b.ruin = false

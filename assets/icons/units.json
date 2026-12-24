@@ -1,1 +1,1 @@
-{"size": [144, 144], "pitch": [148, 148], "off": 2, "cols": 5, "names": ["archer", "ballista", "cavalry", "legionary", "ship_cog", "ship_pirate", "ship_trader", "ship_transport", "ship_trireme", "swordsman"]}
+{"size": [144, 144], "pitch": [148, 148], "off": 2, "cols": 2, "names": ["ship_cog", "ship_trader"]}

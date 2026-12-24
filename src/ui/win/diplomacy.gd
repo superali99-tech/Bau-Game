@@ -2,7 +2,8 @@ class_name WinDiplomacy
 extends Win
 ## Verhandlungen mit den anderen Statthaltern.
 
-const SYM := {"trade": "trade", "nap": "hand", "ally": "wreath", "peace": "heart", "tribute": "crown"}
+const KINDS := ["trade", "friend", "ally"]
+const SYM := {"trade": "trade", "friend": "heart", "ally": "wreath"}
 
 var who := -1
 var _side: VBoxContainer
@@ -36,7 +37,7 @@ func build() -> void:
 	_main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	msc.add_child(_main)
 	for g in Game.w.factions:
-		if g.id != f.id and not g.npc:
+		if g.id != f.id:
 			if who < 0 or f.offers.size() > 0 and f.offers[0].from == g.id:
 				who = g.id
 			_side.add_child(_card(g))
@@ -94,16 +95,13 @@ func _card(g: Faction) -> Control:
 		pb.value = (r + 100.0) / 200.0
 		Ui.bar_color(pb, Ui.BAD if r < -20.0 else (Ui.WARN if r < 20.0 else Ui.GOOD))
 		b.modulate.a = 1.0 if g.alive else 0.45
-		st.text = Loc.t("dip.gone") if not g.alive else _status(g)
-		st.add_theme_color_override("font_color", Ui.BAD if f.at_war(g.id) else Ui.DIM))
+		st.text = Loc.t("dip.gone") if not g.alive else _status(g))
 	return b
 
 func _status(g: Faction) -> String:
 	var t: Dictionary = Game.f().treaty.get(g.id, {})
-	if t.get("war", false):
-		return Loc.t("tr.war")
 	var o := PackedStringArray()
-	for k in ["ally", "nap", "trade"]:
+	for k in ["ally", "friend", "trade"]:
 		if t.get(k, false):
 			o.append(Loc.t("tr." + k))
 	return ", ".join(o) if o.size() > 0 else Loc.t("tr.none")
@@ -135,8 +133,8 @@ func _show(id: int) -> void:
 	# Vergleich
 	var gr := Ui.grid(4, 18, 2)
 	v.add_child(gr)
-	for q in [["people", "ui.inhabitants", func() -> String: return Loc.num(g.total_pop())], ["wreath", "ui.fame", func() -> String: return Loc.num(g.fame)],
-			["military", "ui.power", func() -> String: return "%s (%s)" % [Loc.num(w.dip.strength(g)), Loc.t("ui.you", [Loc.num(w.dip.strength(f))])]], ["home", "ui.islands", func() -> String: return str(g.islands.size())]]:
+	for q in [["people", "ui.inhabitants", func() -> String: return _against(g.total_pop(), f.total_pop())], ["wreath", "ui.fame", func() -> String: return _against(g.fame, f.fame)],
+			["home", "ui.islands", func() -> String: return _against(g.islands.size(), f.islands.size())]]:
 		var a := Ui.hbox(6)
 		a.add_child(Ui.icon(Icons.sym(q[0]), 22, Ui.GOLD))
 		a.add_child(Ui.label(Loc.t(q[1]), 18, Ui.DIM))
@@ -182,17 +180,12 @@ func _show(id: int) -> void:
 	live(func() -> void:
 		gl.text = Loc.t("ui.add_gold", [Loc.num(_gold)])
 		gift.disabled = _gold < 50.0 or f.money < _gold)
-	var war := f.at_war(id)
-	var fl := Ui.grid(2, 10, 8)
-	_main.add_child(fl)
-	for k in (["peace", "tribute"] if war else ["trade", "nap", "ally", "tribute"]):
-		fl.add_child(_treaty(g, k))
-	if not war:
-		var wb := Ui.btn(Loc.t("ui.declare_war"), func() -> void:
-			hud.confirm(Loc.t("ui.war_ask", [g.name]), func() -> void: Game.send({"do": "declare", "to": id})), {"style": "red", "pad": [18, 8, 18, 8], "icon": "military", "icol": Color("ffe0c0")})
-		wb.size_flags_horizontal = Control.SIZE_SHRINK_END
-		_main.add_child(wb)
+	for k: String in KINDS:
+		_main.add_child(_treaty(g, k))
 	_key = _state()
+
+func _against(his: float, mine: float) -> String:
+	return "%s (%s)" % [Loc.num(his), Loc.t("ui.you", [Loc.num(mine)])]
 
 func _treaty(g: Faction, k: String) -> Control:
 	var f := Game.f()
@@ -206,9 +199,14 @@ func _treaty(g: Faction, k: String) -> Control:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_child(v)
 	v.add_child(Ui.label(Loc.t("tr." + k), 19, Ui.TEXT, Ui.bold))
+	var d := Ui.para(Loc.t("tr.%s.d" % k), 16, Ui.DIM)
+	d.add_theme_constant_override("line_spacing", -3)
+	v.add_child(d)
 	var s := Ui.label("", 16, Ui.DIM)
-	s.clip_text = true
-	v.add_child(s)
+	s.custom_minimum_size.x = 170
+	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	h.add_child(s)
 	var on: bool = f.treaty.get(g.id, {}).get(k, false)
 	if on:
 		s.text = Loc.t("tr.active")
@@ -216,13 +214,13 @@ func _treaty(g: Faction, k: String) -> Control:
 		h.add_child(Ui.btn(Loc.t("ui.cancel_treaty"), func() -> void:
 			hud.confirm(Loc.t("ui.cancel_ask", [Loc.t("tr." + k)]), func() -> void: Game.send({"do": "cancel", "to": g.id, "kind": k})), {"min": Vector2(120, 48), "fs": 18, "pad": [10, 6, 10, 6]}))
 		return p
-	var b := Ui.btn(Loc.t("ui.demand" if k == "tribute" else "ui.propose"), func() -> void: Game.send({"do": "offer", "to": g.id, "kind": k, "gold": _gold if k != "tribute" else 0.0}), {"style": "green", "min": Vector2(120, 48), "fs": 18, "pad": [10, 6, 10, 6]})
+	var b := Ui.btn(Loc.t("ui.propose"), func() -> void: Game.send({"do": "offer", "to": g.id, "kind": k, "gold": _gold}), {"style": "green", "min": Vector2(120, 48), "fs": 18, "pad": [10, 6, 10, 6]})
 	h.add_child(b)
 	live(func() -> void:
 		if not g.ai:
 			s.text = Loc.t("dip.human")
 			return
-		var x := Game.w.dip.willingness(g, f, k, _gold if k != "tribute" else 0.0)
+		var x := Game.w.dip.willingness(g, f, k, _gold)
 		s.text = Loc.t("dip.likely" if x >= 0.0 else ("dip.maybe" if x > -12.0 else "dip.unlikely"))
 		s.add_theme_color_override("font_color", Ui.GOOD if x >= 0.0 else (Ui.WARN if x > -12.0 else Ui.BAD))
 		b.disabled = f.brain.get("ask%d" % g.id, 0.0) > Game.w.time)
@@ -239,18 +237,13 @@ func _offer(o: Dictionary, g: Faction) -> Control:
 	return p
 
 static func offer_text(o: Dictionary, g: Faction) -> String:
-	var t := ""
-	if int(o.get("target", -1)) >= 0:
-		t = Game.w.factions[int(o.target)].name
-	var s := Loc.t("offer." + o.kind, {"f": g.name, "v": Loc.num(o.gold), "t": t})
-	if o.gold > 0.0 and o.kind != "tribute":
+	var s := Loc.t("offer." + o.kind, {"f": g.name})
+	if o.gold > 0.0:
 		s += " " + Loc.t("offer.gold", [Loc.num(o.gold)])
 	return s
 
 func _greet(g: Faction) -> String:
 	var r := Game.w.dip.rel(Game.me, g.id)
-	if Game.f().at_war(g.id):
-		return "greet.war"
 	return "greet.good" if r > 35.0 else ("greet.ok" if r > -10.0 else "greet.bad")
 
 func _state() -> String:

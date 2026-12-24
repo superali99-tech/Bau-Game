@@ -1,13 +1,12 @@
 class_name Overlay
 extends Control
-## Zeichen ueber der Stadt: Stoerungen, Braende, Truppenfahnen, Namen der Statthalter.
+## Zeichen ueber der Stadt: Stoerungen, Braende, Namen der Statthalter.
 
 var hud: Hud
 var w: GameWorld
 var _marks: Array = []            ## [Vector3, Texture2D, Color, Groesse]
 var _names: Array = []            ## [Vector3, Text, Color]
 var _t := 0.0
-var _pulse := 0.0
 
 func _init(h: Hud) -> void:
 	hud = h
@@ -17,7 +16,6 @@ func _init(h: Hud) -> void:
 
 func _process(dt: float) -> void:
 	_t -= dt
-	_pulse += dt
 	if _t <= 0.0:
 		_t = 0.5
 		_collect()
@@ -84,7 +82,7 @@ func _collect() -> void:
 					_marks.append([Vector3(b.center().x, b.y + 11.0, b.center().y), Icons.sym("home"), Ui.GOOD, 22.0])
 	else:
 		for o in w.factions:
-			if o.alive and not o.npc and o.id < w.map.starts.size():
+			if o.alive and o.id < w.map.starts.size():
 				var hb := w.market.main_harbor(o)
 				if hb:
 					_names.append([Vector3(hb.center().x, 20, hb.center().y), o.name, o.color.lightened(0.45)])
@@ -110,32 +108,3 @@ func _draw() -> void:
 			var sz := Ui.head_bold.get_string_size(m[1], HORIZONTAL_ALIGNMENT_CENTER, -1, 22)
 			draw_string_outline(Ui.head_bold, p - Vector2(sz.x * 0.5, 0), m[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 7, Color(0, 0, 0, 0.8))
 			draw_string(Ui.head_bold, p - Vector2(sz.x * 0.5, 0), m[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, m[2])
-	_squads(cam, vr)
-	if hud.tools.box.size != Vector2.ZERO:
-		draw_rect(hud.tools.box, Color(1.0, 0.88, 0.5, 0.13))
-		draw_rect(hud.tools.box, Color(1.0, 0.88, 0.5, 0.9), false, 1.6)
-
-func _squads(cam: Camera3D, vr: Rect2) -> void:
-	for s in w.mil.list:
-		var g := Vector3(s.x, maxf(w.map.height(s.x, s.z), 0.0) + (12.0 if s.on_water() else 5.5), s.z)
-		if cam.is_position_behind(g):
-			continue
-		var p := cam.unproject_position(g)
-		if not vr.has_point(p):
-			continue
-		var f := w.factions[s.fid]
-		var sel := hud.tools.squads.has(s.id)
-		var foe := s.fid != Game.me and w.mil.hostile(Game.me, s.fid)
-		var k := 1.0 if hud.view.rig.dist < 240.0 else 0.8
-		var r := Rect2(p - Vector2(17, 44) * k, Vector2(34, 40) * k)
-		if sel:
-			draw_rect(r.grow(3.0), Color(1.0, 0.92, 0.55, 0.65 + 0.3 * sin(_pulse * 5.0)))
-		draw_rect(r, f.color.darkened(0.25))
-		draw_rect(r, Ui.BAD if foe else Ui.GOLD, false, 1.6)
-		draw_colored_polygon(PackedVector2Array([Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.end.y), Vector2(p.x, r.end.y + 8.0 * k)]), f.color.darkened(0.25))
-		var sym: String = "anchor" if s.def.ship else {"archers": "bow", "cavalry": "horse", "ballista": "ram"}.get(s.type, "cat_military")
-		draw_texture_rect(Icons.sym(sym), Rect2(r.position + Vector2(5, 3) * k, Vector2(24, 24) * k), false, Color("fff3d0"))
-		var hp := clampf(s.hp / s.hp_max, 0.0, 1.0)
-		var b := Rect2(r.position.x + 3 * k, r.end.y - 9 * k, r.size.x - 6 * k, 5 * k)
-		draw_rect(b, Color(0, 0, 0, 0.75))
-		draw_rect(Rect2(b.position, Vector2(b.size.x * hp, b.size.y)), Ui.happy_color(hp * 80.0))

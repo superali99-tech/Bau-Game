@@ -209,7 +209,7 @@ func _build_tool() -> void:
 		name_ = Loc.building(m)
 		text = Loc.t("tool.path_touch" if tools.touch else "tool.path_mouse")
 	else:
-		pic = Icons.sym({"raze": "demolish", "upgrade": "upgrade", "grab": "move", "rally": "goal"}.get(m, "info"))
+		pic = Icons.sym({"raze": "demolish", "upgrade": "upgrade", "grab": "move"}.get(m, "info"))
 		name_ = Loc.t("tool." + m)
 		text = Loc.t("tool.%s_hint" % m)
 	var ic := Ui.icon(pic, 76, Color.WHITE if m in ["place", "move"] else Ui.GOLD)

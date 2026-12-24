@@ -1,4 +1,4 @@
-"""Werkstaetten, oeffentliche Bauten, Monumente, Militaer und Zierbauten."""
+"""Werkstaetten, oeffentliche Bauten, Monumente und Zierbauten."""
 import math
 
 import numpy as np
@@ -56,7 +56,7 @@ def anvil(m, x, z, ry=0):
         m.cbox(0, .71, .05, .30, .14, .66, "metal", IRON)
 
 
-def rack(m, x, z, ry=0, w=2.0, h=1.7, kind="swords"):
+def rack(m, x, z, ry=0, w=2.0, h=1.7, kind="tools"):
     with m.at(x, 0, z, ry):
         for s in (-1, 1):
             m.beam((s * w / 2, 0, .1), (s * w / 2, h, -.1), .09)
@@ -65,16 +65,16 @@ def rack(m, x, z, ry=0, w=2.0, h=1.7, kind="swords"):
         n = int(w / .38)
         for k in range(n):
             xx = -w / 2 + w * (k + .5) / n
-            if kind == "swords":
-                m.cbox(xx, h * .30, .08, .07, h * .52, .03, "metal", (.80, .82, .86))
-                m.cbox(xx, h * .82, .08, .20, .05, .07, "metal", BRONZE)
-                m.cbox(xx, h * .85, .08, .06, .18, .06, "timber", DWOOD)
-            elif kind == "spears":
-                m.beam((xx, 0, .12), (xx, h * 1.35, -.05), .045)
-                m.lathe([(.06, h * 1.35), (0, h * 1.35 + .3)], 5, "metal", (.8, .82, .86), x=xx, z=-.05)
-            elif kind == "shields" and k % 2 == 0:
-                m.cbox(xx + .15, h * .15, .12, .62, h * .75, .07, "planks", (.80, .16, .12))
-                m.sphere(xx + .15, h * .52, .18, .12, 7, 5, "metal", GOLD)
+            if kind == "tools":
+                # Hacken, Schaufeln und Haemmer mit Holzstiel
+                m.beam((xx, 0, .12), (xx, h * 1.02, -.02), .05)
+                y = h * 1.0
+                if k % 3 == 0:
+                    m.cbox(xx, y, .10, .24, .05, .26, "metal", (.62, .64, .68))
+                elif k % 3 == 1:
+                    m.cbox(xx, y - .06, -.02, .24, .34, .04, "metal", (.62, .64, .68))
+                else:
+                    m.cbox(xx, y - .02, 0, .13, .14, .34, "metal", (.50, .52, .56))
             elif kind == "sausage":
                 m.lathe([(.05, h * .45), (.085, h * .55), (.085, h * .80), (.05, h * .90)], 6, "plaster", (.52, .20, .14), True, x=xx, z=.05)
             elif kind == "hides" and k % 2 == 0:
@@ -446,37 +446,9 @@ def f(m):
     for k in range(4):
         m.beam((1.8 + k * .6, .84, 1.3), (1.8 + k * .6, .84, 1.95), .05)
         m.cbox(1.8 + k * .6, .80, 1.3, .26, .10, .12, "metal", IRON)
-    rack(m, 3.2, 4.2, 0, 2.6, 1.5, "spears")
+    rack(m, 3.2, 4.2, 0, 2.6, 1.5)
     m.cyl(-4.6, 0, 4.4, .5, .7, 10, "planks", WOOD, cap=False)
     m.disc(-4.6, .6, 4.4, .46, 10, "water", WHITE, F_WATER)
-
-
-@b("weaponsmith", 3, 4)
-def f(m):
-    shop(m, 3, 4, (-.46, -.46, .46, -.12), 3.6, (.88, .82, .76), (.46, .12, .10), "ashlar", flag=0, shutter=RED)
-    forge(m, -3.8, 2.0)
-    anvil(m, -1.4, 2.6)
-    anvil(m, -1.0, 4.4, 40)
-    rack(m, 3.2, 1.6, 0, 3.4, 1.7, "swords")
-    rack(m, 3.2, 3.6, 0, 3.4, 1.7, "swords")
-    rack(m, 3.2, 5.6, 0, 3.4, 1.7, "spears")
-    m.banner(0, 2.4, -1.85, 0, .8, 1.3)
-    m.jar(-4.6, 5.8, 0, .5, .8)
-
-
-@b("armorer", 3, 4)
-def f(m):
-    shop(m, 3, 4, (-.46, -.46, .46, -.12), 3.6, (.86, .80, .74), (.46, .12, .10), "ashlar", flag=0, shutter=RED)
-    forge(m, 3.8, 2.0)
-    anvil(m, 1.4, 2.8)
-    rack(m, -2.6, 5.8, 0, 4.0, 1.7, "shields")
-    for k in range(4):
-        x = -4.4 + k * 1.25
-        m.cyl(x, 0, 2.8, .06, 1.0, 6, "timber", WOOD)
-        m.lathe([(.20, .85), (.27, 1.05), (.30, 1.4), (.12, 1.55)], 9, "metal", (.74, .76, .80), True, x=x, z=2.8)
-        m.sphere(x, 1.78, 2.8, .16, 8, 5, "metal", BRONZE, sy=1.1)
-        m.cbox(x, 1.92, 2.8, .05, .18, .34, "cloth", RED)
-    m.banner(0, 2.4, -1.85, 0, .8, 1.3)
 
 
 @b("jeweler", 3, 3)
@@ -1393,162 +1365,6 @@ def f(m):
         m.beam((-5.2, .5 + k * .45, .85 - k * .13), (-4.7, .5 + k * .45, .85 - k * .13), .05)
 
 
-# =================================================================== MILITAER
-def tent(m, x, z, ry=0, w=3.4, d=4.2, col=(.92, .84, .68)):
-    with m.at(x, 0, z, ry):
-        h = 2.5
-        for s in (-1, 1):
-            q = [(s * w / 2, .1, d / 2), (s * w / 2, .1, -d / 2), (0, h, -d / 2), (0, h, d / 2)]
-            m.quad(*(q if s > 0 else [q[1], q[0], q[3], q[2]]), "cloth", col)
-        m.tri((-w / 2, .1, d / 2), (w / 2, .1, d / 2), (0, h, d / 2), "cloth", [c * .92 for c in col])
-        m.tri((w / 2, .1, -d / 2), (-w / 2, .1, -d / 2), (0, h, -d / 2), "cloth", [c * .92 for c in col])
-        m.tri((-.5, .1, d / 2 + .02), (.5, .1, d / 2 + .02), (0, 1.9, d / 2 + .02), "plaster", DARK)
-
-
-@b("castra", 8, 8)
-def f(m):
-    m.plot(32, 32, "dirt", (.98, .92, .82))
-    a = 14.6
-    H = 3.8
-    # Palisade
-    for s in range(4):
-        with m.at(0, 0, 0, s * 90):
-            parts = [(-a, a)] if s else [(-a, -3.0), (3.0, a)]
-            for (xa, xb) in parts:
-                m.box(xa, 0, a - .5, xb, .9, a + .5, "rubble", WHITE, faces="NSEWT")
-                n = int((xb - xa) / .42)
-                for k in range(n):
-                    x = xa + (xb - xa) * (k + .5) / n
-                    hh = H + m.rng.uniform(-.12, .12)
-                    m.lathe([(.21, .9), (.20, hh), (0, hh + .35)], 5, "timber", WOOD, x=x, z=a)
-                m.box(xa, 2.3, a - 1.3, xb, 2.42, a - .2, "planks", WOOD, faces="NSTB")
-    # Ecktuerme
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            with m.at(sx * a, 0, sz * a):
-                for px in (-1, 1):
-                    for pz in (-1, 1):
-                        m.cyl(px * 1.3, 0, pz * 1.3, .2, 6.6, 7, "timber", WOOD)
-                m.box(-1.6, 4.6, -1.6, 1.6, 4.8, 1.6, "planks", WOOD, faces="NSEWTB")
-                m.box(-1.6, 4.8, -1.6, 1.6, 5.6, 1.6, "planks", WOOD, faces="NSEW")
-                m.hip_roof(-1.6, -1.6, 1.6, 1.6, 6.6, 1.3, .4)
-    # Tor
-    for s in (-1, 1):
-        m.box(s * 3.0 - 1.1, 0, a - 1.3, s * 3.0 + 1.1, 6.0, a + 1.3, "planks", WOOD, faces="NSEW", base=True)
-        m.hip_roof(s * 3.0 - 1.1, a - 1.3, s * 3.0 + 1.1, a + 1.3, 6.0, 1.2, .35)
-        m.banner(s * 3.0, 2.4, a + 1.36, 0, .9, 2.4)
-    m.box(-1.9, 4.2, a - .5, 1.9, 5.2, a + .5, "planks", WOOD, faces="NSEWTB")
-    # Principia
-    house(m, -5.0, -12.6, 5.0, -7.4, 4.2, 1, "x", 1.6, CREAM, POMPEI, shutter=RED, wn=5, wstyle="frame")
-    portico(m, -5.0, -7.4, 5.0, -5.4, 2.8, 5, "S", .18, "tuscan", wall_y=3.6)
-    m.flag(-6.2, 0, -5.0, 7.0, 1.8, 1.0)
-    m.flag(6.2, 0, -5.0, 7.0, 1.8, 1.0)
-    # Mannschaftsbaracken
-    for s in (-1, 1):
-        for k in range(2):
-            house(m, min(s * 13.2, s * 6.4), -3.6 + k * 5.4, max(s * 13.2, s * 6.4), -.2 + k * 5.4, 2.8, 1, "x", 1.1, (.94, .88, .76), RED, shutter=(.5, .4, .3), wn=3)
-        for k in range(2):
-            tent(m, s * (8.4 + k * 4.0), 9.6, 180 if False else 0)
-    for k in range(3):
-        m.lathe([(.10, 0), (.10, 1.2)], 6, "timber", WOOD, x=-2.4 + k * 2.4, z=6.4)
-        m.lathe([(.25, .8), (.28, 1.6), (.10, 1.75)], 8, "thatch", WHITE, True, x=-2.4 + k * 2.4, z=6.4)
-    rack(m, -3.4, 2.2, 90, 2.6, 1.7, "spears")
-    rack(m, 3.4, 2.2, -90, 2.6, 1.7, "shields")
-    m.brazier(0, 1.0, 0, 1.2, 1.2)
-
-
-@b("archery_range", 4, 6)
-def f(m):
-    m.plot(16, 24, "dirt", (.98, .95, .82))
-    house(m, -7.2, 5.6, 7.2, 10.4, 3.2, 1, "x", 1.4, CREAM, RED, door="N", shutter=RED, wn=4)
-    portico(m, -7.2, 3.6, 7.2, 5.6, 2.4, 6, "N", .13, "plain", base=False, wall_y=2.9)
-    for k in range(4):
-        x = -5.4 + k * 3.6
-        for s in (-1, 1):
-            m.beam((x + s * .6, 0, -9.6), (x, 2.2, -10.0), .1)
-        m.beam((x, 0, -10.8), (x, 2.2, -10.0), .1)
-        with m.at(x, 1.35, -9.72, rx=80):
-            m.cyl(0, 0, 0, .8, .22, 16, "thatch", WHITE)
-            for r, c in ((.68, RED), (.48, WHITE), (.30, RED), (.14, GOLD)):
-                m.disc(0, .225 + (.7 - r) * .02, 0, r, 14, "cloth", c)
-        for q in range(3):
-            m.beam((x + m.rng.uniform(-.4, .4), 1.5 + m.rng.uniform(-.3, .3), -9.5), (x + m.rng.uniform(-.4, .4), 1.55, -8.8), .03)
-    m.fence([(-7.4, 3.0), (-7.4, -11.4), (7.4, -11.4), (7.4, 3.0)], 1.2, 2.4)
-    rack(m, -5.4, 2.6, 0, 3.0, 1.6, "spears")
-    m.banner(0, 2.9, 5.5, 180, .9, 1.4) if False else None
-    m.flag(6.6, 0, 2.8, 6.0)
-
-
-@b("stables", 5, 5)
-def f(m):
-    m.plot(20, 20, "dirt", (.98, .92, .80))
-    m.box(-9.2, 0, -9.2, 9.2, 3.4, -4.8, "plaster", CREAM, F_TINT, faces="NSEW", base=True)
-    for k in range(6):
-        x = -7.7 + k * 3.08
-        m.quad((x - 1.1, .05, -4.77), (x + 1.1, .05, -4.77), (x + 1.1, 2.6, -4.77), (x - 1.1, 2.6, -4.77), "plaster", DARK, F_WINDOW)
-        m.box(x - 1.1, 0, -4.8, x + 1.1, 1.2, -4.7, "planks", (.72, .30, .22), faces="SEWT")
-        if k % 2 == 0:
-            animal(m, x, -5.4, "horse", 0)
-    m.gable_roof(-9.2, -9.2, 9.2, -4.8, 3.4, 1.7, .9, "x", "roof", WHITE, ("plaster", CREAM, F_TINT))
-    m.ground(-9.0, -2.4, 9.0, 9.0, "dirt", (1.0, .90, .72), .10)
-    m.fence([(-9.0, 9.0), (-9.0, -2.4), (9.0, -2.4), (9.0, 9.0), (2.0, 9.0)], 1.2, 2.2)
-    m.fence([(-9.0, 9.0), (-2.0, 9.0)], 1.2, 2.2)
-    for x, z, r in ((-4.4, 2.0, 30), (3.6, 4.0, 200), (5.6, .4, 120)):
-        animal(m, x, z, "horse", r)
-    m.sphere(-7.6, .1, 7.4, 1.0, 9, 4, "thatch", WHITE, sy=.8)
-    m.box(-1.4, 0, 6.8, 1.6, .55, 7.5, "timber", DWOOD)
-    m.quad((-1.3, .48, 7.4), (1.5, .48, 7.4), (1.5, .48, 6.9), (-1.3, .48, 6.9), "water", WHITE, F_WATER)
-    m.banner(0, 1.2, -4.66, 0, .01, .01) if False else None
-    m.flag(8.6, 0, 8.6, 6.0)
-
-
-@b("ballista_tower", 2, 2)
-def f(m):
-    m.box(-3.4, -2, -3.4, 3.4, 1.2, 3.4, "ashlar", (.92, .9, .85), faces="NSEWT")
-    m.box(-3.1, 1.2, -3.1, 3.1, 8.6, 3.1, "ashlar", WHITE, faces="NSEW", base=True)
-    m.cornice(-3.1, -3.1, 3.1, 3.1, 8.6, .45, .40)
-    for s in range(4):
-        with m.at(0, 0, 0, s * 90):
-            merlons(m, -3.4, 3.4, 3.3, 9.05, .4)
-            m.window(0, 4.8, 3.1, 0, .5, 1.3, "frame")
-    m.door(0, 1.2, 3.12, 0, 1.2, 2.1, step=False)
-    m.steps(0, 3.4, 1.8, 4, .3, .28)
-    with m.at(0, 9.05, 0):
-        m.beam((0, 0, 0), (0, 1.0, 0), .4)
-        m.beam((0, 1.1, -1.5), (0, 1.4, 1.5), .3)
-        for s in (-1, 1):
-            m.cbox(s * .42, 1.0, 1.0, .26, .8, .26, "metal", BRONZE)
-            m.beam((s * .42, 1.4, 1.1), (s * 1.8, 1.4, .4), .10)
-            m.beam((s * 1.8, 1.4, .4), (0, 1.35, -1.0), .03, .03, "cloth", (.8, .7, .5))
-        m.beam((0, 1.45, -1.0), (0, 1.6, 2.0), .06)
-    m.flag(-2.6, 9.0, -2.6, 4.0)
-
-
-@b("naval_base", 5, 7)
-def f(m):
-    """Schiffshaeuser fuer Kriegsschiffe."""
-    m.box(-9.7, -5, -13.6, 9.7, .9, 1.0, "ashlar", WHITE, faces="NSEW", seg=4)
-    m.quad((-9.7, .9, 1.0), (9.7, .9, 1.0), (9.7, .9, -13.6), (-9.7, .9, -13.6), "slabs", WHITE)
-    for k in range(4):
-        x = -9.0 + k * 6.0
-        m.box(x - .55, -5, 1.0, x + .55, .9, 13.4, "ashlar", WHITE, faces="NSEWT", seg=4)
-        for q in range(5):
-            m.column(x, .9, 2.0 + q * 2.7, 4.2, .28, "tuscan", seg=8)
-        m.box(x - .35, 5.1, 1.0, x + .35, 5.5, 13.4, "ashlar", WHITE, faces="NSEWTB", seg=4)
-    for k in range(3):
-        x = -9.0 + k * 6.0
-        m.gable_roof(x, 1.0, x + 6.0, 13.4, 5.5, 1.7, .1, "z", "roof", WHITE, ("ashlar", WHITE, 0), gover=.25)
-    with m.at(0, .9, 0):
-        house(m, -8.8, -13.0, 8.8, -7.6, 5.8, 2, "x", 1.6, CREAM, RED, shutter=RED, wn=6, wstyle="frame")
-        portico(m, -8.8, -7.6, 8.8, -5.4, 2.8, 8, "S", .2, "tuscan")
-        for s in (-1, 1):
-            m.flag(s * 9.0, 0, -4.4, 8.0, 2.0, 1.1)
-            rack(m, s * 5.6, -3.0, 0, 3.0, 1.7, "shields")
-        for k in range(5):
-            m.beam((-2.2, .2 + k * .16, -3.4 + k * .1), (3.4, .2 + k * .16, -3.4 + k * .1), .09)
-        m.statue(0, -1.4, 0, 2.2, BRONZE, "metal", pose="adlocutio")
-
-
 # ================================================================= ZIERBAUTEN
 @b("garden", 3, 3)
 def f(m):
@@ -1633,7 +1449,7 @@ def f(m):
 
 @b("victory_column", 2, 2)
 def f(m):
-    """Siegessaeule mit umlaufendem Reliefband."""
+    """Ehrensaeule mit umlaufendem Reliefband."""
     m.plot(8, 8, "slabs", WHITE, m=.1)
     m.cbox(0, 0, 0, 5.6, .5, 5.6, "marble", WHITE)
     m.cbox(0, .5, 0, 4.0, 3.6, 4.0, "marble", WHITE)

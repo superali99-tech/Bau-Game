@@ -82,7 +82,7 @@ func mesh(model: String) -> Mesh:
 			if id.begins_with("fol"):
 				found.surface_set_material(i, foliage)
 			elif id.begins_with("unit"):
-				var tall := model.begins_with("cart") or model.begins_with("cavalry") or model.begins_with("ballista")
+				var tall := model.begins_with("cart")
 				found.surface_set_material(i, unit_slope if tall else unit)
 			else:
 				found.surface_set_material(i, building)

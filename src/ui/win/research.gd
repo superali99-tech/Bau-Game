@@ -1,9 +1,10 @@
 class_name WinResearch
 extends Win
-## Forschungsbaum: fuenf Zweige, sechs Stufen.
+## Forschungsbaum: vier Zweige, sechs Stufen.
 
-const CARD := Vector2(158, 78)
-const SYMS := ["cat_food", "cat_crafts", "cat_infra", "trade", "cat_military"]
+const CARD := Vector2(158, 84)
+const GAP := 24.0
+const SYMS := ["cat_food", "cat_crafts", "cat_infra", "trade"]
 const PCT := ["store", "diplomacy", "level"]
 
 var sel := ""
@@ -32,13 +33,13 @@ func build() -> void:
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(sc)
 	_tree = Control.new()
-	_tree.custom_minimum_size = Vector2(116 + 6 * (CARD.x + 16), 5 * (CARD.y + 11))
+	_tree.custom_minimum_size = Vector2(116 + 6 * (CARD.x + 16), SYMS.size() * (CARD.y + GAP))
 	_tree.mouse_filter = Control.MOUSE_FILTER_PASS
 	_tree.draw.connect(_lines)
 	sc.add_child(_tree)
-	for b in 5:
+	for b in SYMS.size():
 		var v := Ui.vbox(-3)
-		v.position = Vector2(0, b * (CARD.y + 11) + 1)
+		v.position = Vector2(0, b * (CARD.y + GAP) + 1)
 		v.size = Vector2(108, CARD.y)
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(Ui.icon(Icons.sym(SYMS[b]), 34, Ui.GOLD))
@@ -59,7 +60,7 @@ func build() -> void:
 
 func _at(id: String) -> Vector2:
 	var d: Dictionary = DB.research[id]
-	return Vector2(116 + int(d.t) * (CARD.x + 16), int(d.b) * (CARD.y + 11) + 2)
+	return Vector2(116 + int(d.t) * (CARD.x + 16), int(d.b) * (CARD.y + GAP) + 2)
 
 func _card(id: String) -> void:
 	var f := Game.f()

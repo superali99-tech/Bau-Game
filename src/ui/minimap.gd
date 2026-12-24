@@ -1,6 +1,6 @@
 class_name Minimap
 extends Control
-## Uebersichtskarte mit Gebaeuden, Truppen und Blickfeld. Tippen oder Ziehen bewegt die Kamera.
+## Uebersichtskarte mit Gebaeuden und Blickfeld. Tippen oder Ziehen bewegt die Kamera.
 
 const PX := 512                   ## Aufloesung der Gebaeudeebene (2 Zellen je Pixel)
 
@@ -85,12 +85,6 @@ func _draw() -> void:
 	var full := Rect2(Vector2.ZERO, size)
 	draw_texture_rect_region(_base, full, Rect2(r.position * _base.get_size(), r.size * _base.get_size()))
 	draw_texture_rect_region(_tex, full, Rect2(r.position * PX, r.size * PX))
-	for s in w.mil.list:
-		var p := _to(Vector2(s.x, s.z), r)
-		if full.has_point(p):
-			var c := w.factions[s.fid].color.lightened(0.35)
-			draw_circle(p, 3.4, Color(0, 0, 0, 0.8))
-			draw_circle(p, 2.4, c if not w.factions[s.fid].npc else Color(1.0, 0.15, 0.1))
 	var kind := hud.tools.deposit_kind()
 	if kind != "":
 		for d: Dictionary in hud.tools.free_deposits(kind):

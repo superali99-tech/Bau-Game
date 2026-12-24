@@ -6,7 +6,7 @@
 "iron":{"cat":"raw","price":38},"bronze":{"cat":"raw","price":56},"gold":{"cat":"raw","price":130},"salt":{"cat":"raw","price":9},
 "resin":{"cat":"raw","price":12},"wool":{"cat":"raw","price":10},"flax":{"cat":"raw","price":9},"hides":{"cat":"raw","price":11},
 "leather":{"cat":"raw","price":26},"herbs":{"cat":"raw","price":12},"murex":{"cat":"raw","price":26},"purple_dye":{"cat":"raw","price":78},
-"papyrus":{"cat":"raw","price":15},"horses":{"cat":"war","price":70},"amphorae":{"cat":"raw","price":12},
+"papyrus":{"cat":"raw","price":15},"horses":{"cat":"raw","price":70},"amphorae":{"cat":"raw","price":12},
 "grain":{"cat":"food","price":6},"flour":{"cat":"food","price":9},"bread":{"cat":"food","price":16},"fish":{"cat":"food","price":8},
 "vegetables":{"cat":"food","price":7},"milk":{"cat":"food","price":7},"cheese":{"cat":"food","price":17},"meat":{"cat":"food","price":12},
 "sausage":{"cat":"food","price":31},"olives":{"cat":"food","price":8},"olive_oil":{"cat":"food","price":24},"grapes":{"cat":"food","price":8},
@@ -14,6 +14,6 @@
 "tunics":{"cat":"goods","price":22},"linen":{"cat":"goods","price":24},"sandals":{"cat":"goods","price":42},"ceramics":{"cat":"goods","price":34},
 "lamps":{"cat":"goods","price":45},"furniture":{"cat":"goods","price":74},"glass":{"cat":"goods","price":42},"scrolls":{"cat":"goods","price":58},
 "perfume":{"cat":"luxury","price":104},"togas":{"cat":"luxury","price":150},"jewelry":{"cat":"luxury","price":290},"mosaics":{"cat":"luxury","price":120},
-"statues":{"cat":"luxury","price":150},"weapons":{"cat":"war","price":95},"armor":{"cat":"war","price":120},
+"statues":{"cat":"luxury","price":150},
 "spices":{"cat":"import","price":90},"silk":{"cat":"import","price":150},"incense":{"cat":"import","price":70},"ivory":{"cat":"import","price":120}
 }

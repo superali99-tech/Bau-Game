@@ -235,7 +235,7 @@ func faction_step(f: Faction, dt: float) -> void:
 		return
 	if f.ai:
 		for t in 5:
-			f.happy[t] = lerpf(f.happy[t], 66.0 - f.war_weary, 0.02)
+			f.happy[t] = lerpf(f.happy[t], 66.0, 0.02)
 		return
 	# Verbrauch
 	var need := {}
@@ -266,7 +266,6 @@ func faction_step(f: Faction, dt: float) -> void:
 				s[g] = clampf(o + clampf(got[g] - o, -0.02, 0.12) * dt, 0.0, 1.0)
 	# Stimmung
 	f.shock = maxf(0.0, f.shock - dt * 0.06)
-	f.war_weary = maxf(0.0, f.war_weary - dt * 0.02)
 	f.fest = maxf(0.0, f.fest - dt)
 	f.fest_wait = maxf(0.0, f.fest_wait - dt)
 	for t in 5:
@@ -278,7 +277,7 @@ func faction_step(f: Faction, dt: float) -> void:
 		var idle: float = clampf(1.0 - a.need[t] / p, 0.0, 1.0) if p > 24 else 0.0
 		var m := {"base": 20.0, "basic": 42.0 * a.basic[t] / p, "comfort": 22.0 * a.comfort[t] / p, "tax": float(DB.tax_mood[f.tax[t]]),
 			"beauty": minf(10.0, a.beauty[t] / p), "glory": minf(16.0, a.happy), "idle": -clampf((idle - 0.4) * 18.0, 0.0, 8.0),
-			"fest": 10.0 if f.fest > 0.0 else 0.0, "events": -f.shock - f.war_weary}
+			"fest": 10.0 if f.fest > 0.0 else 0.0, "events": -f.shock}
 		f.mood[t] = m
 		var goal := 0.0
 		for k in m:

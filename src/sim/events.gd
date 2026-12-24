@@ -1,6 +1,6 @@
 class_name Events
 extends RefCounted
-## Wetter, Braende, Seuchen, Piraten, Auftraege aus Rom und Feste.
+## Wetter, Braende, Seuchen, Auftraege aus Rom und Feste.
 
 const WEATHER := {
 	"clear": {"cloud": 0.35, "rain": 0.0, "snow": 0.0, "fog": 0.0, "storm": 0.0, "wind": 0.35},
@@ -20,14 +20,12 @@ const ODDS := [
 const RANKS := [0, 40, 120, 260, 480, 800, 1300, 2000]
 
 var w: GameWorld
-var raid_t := 900.0
 var _burn: Array[Building] = []
 
 func _init(world: GameWorld) -> void:
 	w = world
 
 func setup() -> void:
-	raid_t = float(w.cfg.get("raid_first", 900.0))
 	set_weather("clear", 150.0)
 
 func set_weather(kind: String, dur: float) -> void:
@@ -49,9 +47,8 @@ func step(dt: float) -> void:
 				set_weather(k, w.rng.randf_range(70.0, 190.0))
 				break
 	_fires(dt)
-	_pirates(dt)
 	for f in w.factions:
-		if f.ai or f.npc or not f.alive:
+		if f.ai or not f.alive:
 			continue
 		_quests(f, dt)
 		_plague(f, dt)
@@ -75,7 +72,7 @@ func ignite(b: Building) -> void:
 func _fires(dt: float) -> void:
 	if cfg_on("fire"):
 		for f in w.factions:
-			if f.ai or f.npc or not f.alive or f.total_pop() < 160 or not w.is_unlocked(f, "vigiles"):
+			if f.ai or not f.alive or f.total_pop() < 160 or not w.is_unlocked(f, "vigiles"):
 				continue
 			var risk := clampf(f.total_pop() / 260000.0, 0.0006, 0.0055) * (1.35 if int(w.season()) == 1 else 1.0)
 			if f.avg_happy() < 28.0:
@@ -96,8 +93,7 @@ func _fires(dt: float) -> void:
 			_burn.remove_at(i)
 			continue
 		i += 1
-		var guard := _vigiles(b)
-		if guard and b.fire > 0.3 or w.weather.rain > 0.5:
+		if b.fire > 0.3 and _near(b, "vigiles") or w.weather.rain > 0.5:
 			b.brain_fire(-0.055 * dt)
 			if b.fire <= 0.0:
 				b.fire = 0.0
@@ -107,9 +103,9 @@ func _fires(dt: float) -> void:
 				continue
 		else:
 			b.brain_fire(0.035 * dt)
-		b.hp -= w.max_hp(b) * 0.013 * b.fire * dt
-		if b.hp < w.max_hp(b) * 0.14:
-			b.hp = w.max_hp(b) * 0.14
+		b.hp -= b.def.hp * 0.013 * b.fire * dt
+		if b.hp < b.def.hp * 0.14:
+			b.hp = b.def.hp * 0.14
 			b.fire = 0.0
 			b.ruin = true
 			b.pop = 0
@@ -123,15 +119,16 @@ func _fires(dt: float) -> void:
 			w.building_changed.emit(b)
 			if not w.factions[b.fid].ai:
 				w.note.emit(b.fid, "alert", "n.burned", {"b": "b." + b.type}, b.center())
-		elif b.fire > 0.7 and w.rng.randf() < 0.012 * dt:
+		elif b.fire > 0.7 and w.rng.randf() < 0.012 * dt and not _near(b, "tower"):
 			for o in w.own(b.fid):
 				if o != b and o.fire <= 0.0 and o.def.place == "land" and absi(o.cx - b.cx) < 7 and absi(o.cz - b.cz) < 7 and w.rng.randf() < 0.3:
 					ignite(o)
 					break
 
-func _vigiles(b: Building) -> bool:
+## Steht das Gebaeude im Umkreis einer besetzten Wache oder eines Wachturms?
+func _near(b: Building, type: String) -> bool:
 	for p: Building in w.ppl.providers(b.fid):
-		if p.type == "vigiles" and p.active:
+		if p.type == type and p.active:
 			var r := w.ppl.radius_of(p)
 			var dx := p.cx - b.cx
 			var dz := p.cz - b.cz
@@ -158,100 +155,6 @@ func _plague(f: Faction, dt: float) -> void:
 		f.plague = 90.0
 		f.shock = minf(30.0, f.shock + 9.0)
 		w.note.emit(f.id, "alert", "n.plague", {}, Vector2.ZERO)
-
-# ---------------------------------------------------------------- Piraten
-
-func pirate_faction() -> Faction:
-	for f in w.factions:
-		if f.npc:
-			return f
-	return null
-
-func pirate_risk(f: Faction) -> float:
-	if pirate_faction() == null or not cfg_on("pirates") or w.time < raid_t * 0.5:
-		return 0.0
-	var ships := 0
-	for s in w.mil.list:
-		if s.fid == f.id and s.def.ship and not s.def.civil:
-			ships += 1
-	return 0.022 / (1.0 + ships * 1.5)
-
-func _pirates(dt: float) -> void:
-	var p := pirate_faction()
-	if p == null:
-		return
-	for s in w.mil.list.duplicate():
-		if s.fid != p.id:
-			continue
-		if s.tag == "leave":
-			s.tag = "gone"
-			var q := _edge(s.x, s.z)
-			s.attack = false
-			s.tq = 0
-			s.tb = 0
-			if s.def.ship:
-				w.mil.go(s, q)
-			else:
-				s.wait = 0.5
-				s.goal = q
-				var from := w.island_of(int(s.x / 4.0), int(s.z / 4.0))
-				var e := w.mil.nav.landing(from, s.x, s.z)
-				var lp := w.mil.nav.land_path(from, NavGrid.FOE, s.x, s.z, e.x, e.y)
-				var sp := w.mil.nav.sea_path(e.x, e.y, q.x, q.y)
-				s.legs = [[0, lp], [1, sp]]
-				s.pi = 0
-				s.state = Squad.MOVE
-		elif s.tag == "gone" and s.state == Squad.IDLE:
-			w.mil.remove(s)
-		elif s.tag.begins_with("raid") and w.time > float(s.tag.substr(4)):
-			s.tag = "leave"
-	if not cfg_on("pirates") or (w.cfg.get("mode", "") == "campaign" and w.story.on and not w.story.finished.has("c5")):
-		return
-	raid_t -= dt
-	if raid_t > 0.0:
-		return
-	raid_t = w.rng.randf_range(520.0, 820.0) / float(w.cfg.get("raid_rate", 1.0))
-	var t: Array[Faction] = []
-	for f in w.factions:
-		if not f.ai and not f.npc and f.alive and w.market.main_harbor(f):
-			t.append(f)
-	if t.size() > 0:
-		raid(t[w.rng.randi() % t.size()], 1.0)
-
-func _edge(x: float, z: float) -> Vector2:
-	var m := MapData.EXTENT
-	var d := [x, m - x, z, m - z]
-	var k := 0
-	for i in 4:
-		if d[i] < d[k]:
-			k = i
-	return [Vector2(30, z), Vector2(m - 30, z), Vector2(x, 30), Vector2(x, m - 30)][k]
-
-func raid(f: Faction, scale: float) -> void:
-	var p := pirate_faction()
-	var h := w.market.main_harbor(f)
-	if p == null or h == null:
-		return
-	var minutes := w.time / 60.0
-	var strength: float = (1.0 + minutes / 22.0) * scale * float(w.cfg.get("raid_size", 1.0))
-	var landers := clampi(int(strength), 1, 6)
-	var ships := clampi(int(strength * 0.6), 1 if minutes > 20.0 else 0, 4)
-	var c := h.center()
-	var e := _edge(c.x, c.y)
-	var tag := "raid%.0f" % (w.time + 330.0)
-	for i in landers:
-		var s := w.mil.spawn(p.id, "pirates", e.x + i * 14.0, e.y + i * 9.0)
-		s.at_sea = true
-		s.tag = tag
-		s.attack = true
-		var q := w.mil.nav.front(h, -10.0)
-		if not w.mil.go(s, q):
-			w.mil.remove(s)
-	for i in ships:
-		var s := w.mil.spawn(p.id, "pirate_ship", e.x - i * 16.0, e.y - i * 10.0)
-		s.tag = tag
-		w.mil.go(s, w.mil.nav.front(h, 40.0))
-	w.note.emit(f.id, "alert", "n.raid", {}, c)
 
 # ---------------------------------------------------------------- Auftraege
 
@@ -350,10 +253,9 @@ func save() -> Dictionary:
 	var ids := []
 	for b in _burn:
 		ids.append(b.id)
-	return {"raid": raid_t, "burn": ids}
+	return {"burn": ids}
 
 func restore(o: Dictionary) -> void:
-	raid_t = o.raid
 	for id in o.burn:
 		if w.buildings.has(id):
 			_burn.append(w.buildings[id])

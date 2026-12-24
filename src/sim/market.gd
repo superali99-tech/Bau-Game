@@ -1,6 +1,6 @@
 class_name Market
 extends RefCounted
-## Dynamische Warenpreise, fremde Kaufleute, Handelsschiffe und Soforthandel.
+## Dynamische Warenpreise, fremde Kaufleute, Werft, Handelsschiffe und Soforthandel.
 
 const SELL_CUT := 0.72        ## Kaufleute zahlen unter Marktpreis
 const BUY_CUT := 1.28
@@ -62,6 +62,7 @@ func step(dt: float) -> void:
 	_t += dt
 	_h += dt
 	_news -= dt
+	_shipyards(dt)
 	var k := dt * 0.0055
 	for g in DB.good_ids:
 		mult[g] += (trend[g] * _season(g) - mult[g]) * k
@@ -177,6 +178,60 @@ func _buy(f: Faction, g: String, q: float, p: float) -> float:
 	f.money -= avg * q
 	return avg * q
 
+# ---------------------------------------------------------------- Werft
+
+func ship_unlocked(f: Faction, type: String) -> bool:
+	var u: Array = DB.units[type].unlock
+	return f.all_unlocked or f.brain.get("peak", [0, 0, 0, 0, 0])[int(u[0]) - 1] >= int(u[1])
+
+## "" = Schiff darf gebaut werden, sonst Textschluessel.
+func ship_err(f: Faction, b: Building, type: String) -> String:
+	if b == null or b.fid != f.id or not b.done or b.fire > 0.0 or b.ruin or not (type in b.def.get("ships", [])):
+		return "err.unknown"
+	if not ship_unlocked(f, type):
+		return "err.locked"
+	if b.queue.size() >= 5:
+		return "err.queue"
+	if not f.can_pay(DB.units[type].cost):
+		return "err.cost"
+	var p: Array = DB.units[type].pop
+	if not f.free_build and f.pop[p[0] - 1] < p[1] + 4:
+		return "err.nopop"
+	return ""
+
+## Mannschaft aus den Haeusern einer Stufe anheuern.
+func _crew(f: Faction, tier: int, count: int) -> void:
+	var left := count
+	while left > 0:
+		var any := false
+		for b in w.own(f.id):
+			if left > 0 and b.tier == tier and b.pop > 1:
+				b.pop -= 1
+				left -= 1
+				any = true
+		if not any:
+			break
+
+func _shipyards(dt: float) -> void:
+	for b in w.blist:
+		if b.queue.is_empty() or not b.done:
+			continue
+		var q: Array = b.queue[0]
+		q[1] -= dt
+		if q[1] <= 0.0:
+			b.queue.pop_front()
+			add_ship(w.factions[b.fid], q[0])
+			w.note.emit(b.fid, "trade", "n.shipready", {"u": "u." + q[0]}, b.center())
+			w.story.on_event("ship", b.fid, q[0])
+			w.building_changed.emit(b)
+
+## Unterhalt der Handelsflotte je Minute.
+func upkeep(f: Faction) -> float:
+	var u := 0.0
+	for r: Dictionary in f.routes:
+		u += DB.units[r.type].up
+	return u
+
 # ---------------------------------------------------------------- Routen
 
 func add_ship(f: Faction, type: String) -> void:
@@ -259,12 +314,9 @@ func _route_step(f: Faction, r: Dictionary, dt: float) -> void:
 			w.note.emit(f.id, "trade", "n.route", {"city": "city." + r.city, "sum": roundf(r.earned)}, Vector2.ZERO)
 			w.story.on_event("route", f.id, r.city)
 
+## Im Sturm kann ein Schiff untergehen; ein Leuchtturm schuetzt davor.
 func _lost(f: Faction, r: Dictionary) -> bool:
-	var risk := 0.0
-	if w.weather.storm > 0.5 and not f.brain.get("light", false):
-		risk += 0.10
-	risk += w.ev.pirate_risk(f)
-	if w.rng.randf() >= risk:
+	if w.weather.storm <= 0.5 or f.brain.get("light", false) or w.rng.randf() >= 0.10:
 		return false
 	w.note.emit(f.id, "alert", "n.shiplost", {"city": "city." + r.city}, Vector2.ZERO)
 	f.routes.erase(r)
@@ -310,6 +362,26 @@ func command(f: Faction, c: Dictionary) -> String:
 			if q < 1.0:
 				return "err.cost"
 			f.trade_flow += _sell(f, g, q, sell_price(f, g) * 0.75)
+			return ""
+		"ship_build":
+			var b: Building = w.buildings.get(c.b)
+			var e := ship_err(f, b, c.type)
+			if e != "":
+				return e
+			var u: Dictionary = DB.units[c.type]
+			f.pay(u.cost)
+			if not f.free_build:
+				_crew(f, u.pop[0], u.pop[1])
+			var t: float = 4.0 if f.free_build else u.time
+			b.queue.append([c.type, t, t])
+			w.building_changed.emit(b)
+			return ""
+		"ship_cancel":
+			var b: Building = w.buildings.get(c.b)
+			if b == null or b.fid != f.id or b.queue.is_empty():
+				return "err.unknown"
+			f.refund(DB.units[b.queue.pop_back()[0]].cost, 1.0)
+			w.building_changed.emit(b)
 			return ""
 		"route":
 			for r: Dictionary in f.routes:

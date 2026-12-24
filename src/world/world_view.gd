@@ -17,7 +17,6 @@ var modules: ModuleView
 var builds: BuildingView
 var people: PeopleView
 var ships: ShipView
-var army: ArmyView
 var time := 0.0                 ## Echtzeit
 var sim := 0.0                  ## geglaettete Spielzeit
 var fixed_day := -1.0           ## >= 0: Tageszeit festhalten (Menue, Bilder)
@@ -72,9 +71,6 @@ func setup(world: GameWorld, player: int, preset: Dictionary, step := Callable()
 	ships = ShipView.new()
 	add_child(ships)
 	ships.setup(w, fx)
-	army = ArmyView.new()
-	add_child(army)
-	army.setup(w, fx)
 	rig = CameraRig.new()
 	add_child(rig)
 	rig.map = w.map
@@ -125,7 +121,6 @@ func update(dt: float, sim_time: float, keys := true) -> void:
 	deposits.update(dt)
 	people.update(dt, sim, rig._focus, h)
 	ships.update(dt, sim, rig._focus, h)
-	army.update(dt, sim, h)
 	fx.update(cam, dt, atm._t)
 	if audible:
 		sound.update(dt, rig._focus, h)
@@ -139,7 +134,7 @@ func pick_building(screen: Vector2) -> Building:
 
 func _on_fx(kind: String, a: Vector3, b: Vector3) -> void:
 	if kind != "fest":
-		sound.event(kind, a if a.y > 2.5 else surf(a), b)
+		sound.event(kind, a if a.y > 2.5 else surf(a))
 	match kind:
 		"fest":
 			var n := 0
@@ -147,7 +142,7 @@ func _on_fx(kind: String, a: Vector3, b: Vector3) -> void:
 				if n < 8 and o.def.has("service"):
 					n += 1
 					fx.burst(FxView.CONFETTI, o.pos3() + Vector3(0, 9, 0), 5.0, 34, 14.0)
-					sound.event(kind, o.pos3(), b)
+					sound.event(kind, o.pos3())
 		"place":
 			fx.burst(FxView.DUST, a, 2.4, 10 + int(b.x * b.z * 0.3), minf(b.x, b.z) * 1.6)
 		"upgrade":
@@ -156,17 +151,3 @@ func _on_fx(kind: String, a: Vector3, b: Vector3) -> void:
 		"collapse":
 			fx.burst(FxView.DUST, a, 4.5, 26, minf(b.x, b.z) * 0.4)
 			fx.burst(FxView.SPARK, a + Vector3(0, 2, 0), 1.0, 12, 2.0)
-		"embark":
-			fx.burst(FxView.SPRAY, surf(a), 2.2, 14, 3.0)
-		"arrows":
-			var p := surf(a) + Vector3(0, maxf(a.y, 1.6), 0) if a.y < 5.0 else a
-			fx.volley(p, surf(b) + Vector3(0, 1.0, 0), 9, sim)
-		"bolt":
-			var p := surf(a) + Vector3(0, 2.0, 0) if a.y < 5.0 else a
-			fx.volley(p, surf(b) + Vector3(0, 1.2, 0), 1, sim, true)
-		"hit":
-			fx.burst(FxView.DUST, surf(a) + Vector3(0, 1.5, 0), 1.6, 5, 1.5)
-		"clash":
-			fx.burst(FxView.DUST, surf(a), 1.5, 3, 5.0)
-		"death":
-			fx.burst(FxView.SPRAY if b.x > 0.5 else FxView.DUST, surf(a), 2.5, 12, 4.0)

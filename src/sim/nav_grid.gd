@@ -1,23 +1,26 @@
 class_name NavGrid
 extends RefCounted
 ## Wegsuche: je Insel ein zellgenaues Landraster, dazu ein grobes Seeraster (16 m).
-## Fuer Feinde sind Gebaeude und Mauern begehbar, aber teuer; dort muessen sie sich durchschlagen.
 
 const N := MapData.SIZE
 const SC := 4
-const FRIEND := 0
-const FOE := 1
 
 var w: GameWorld
 var land := {}
-var mode := {}
 var sea: AStarGrid2D
-var beaches := {}
 var rivers := {}
 var _routes := {}
 
 func _init(world: GameWorld) -> void:
 	w = world
+
+func setup() -> void:
+	w.building_added.connect(func(b: Building) -> void: on_building(b, true))
+	w.building_removed.connect(func(b: Building) -> void:
+		on_building(b, false)
+		if b.def.place == "coast":
+			forget_routes())
+	w.roads_changed.connect(on_roads)
 
 func grid(rid: int) -> AStarGrid2D:
 	if land.has(rid):
@@ -36,7 +39,6 @@ func grid(rid: int) -> AStarGrid2D:
 	g.update()
 	var type := w.map.type
 	var region := w.map.region
-	var bl := PackedVector2Array()
 	var rv: Array[Vector2i] = []
 	for z in range(r.position.y, r.end.y):
 		var run := -1
@@ -52,8 +54,6 @@ func grid(rid: int) -> AStarGrid2D:
 					rv.append(Vector2i(x, z))
 				elif t == MapData.ROCK:
 					solid = w.map.cell_slope(x, z) > 3.0
-				elif t == MapData.BEACH and (x + z * 3) % 7 == 0 and (type[i + 1] <= 1 or type[i - 1] <= 1 or type[i + N] <= 1 or type[i - N] <= 1):
-					bl.append(Vector2(x, z))
 			if solid:
 				if run < 0:
 					run = x
@@ -62,41 +62,27 @@ func grid(rid: int) -> AStarGrid2D:
 				run = -1
 			i += 1
 	land[rid] = g
-	mode[rid] = FRIEND
-	beaches[rid] = bl
 	rivers[rid] = rv
 	for b: Building in w.buildings.values():
 		if w.island_of(b.cx + b.w / 2, b.cz + b.d / 2) == rid or w.island_of(b.cx, b.cz) == rid:
-			_stamp(g, b, FRIEND, true)
+			_stamp(g, b, true)
 	return g
 
-func _stamp(g: AStarGrid2D, b: Building, m: int, on: bool) -> void:
+## Gebaeude sperren ihre Zellen; durch die Mitte eines Tores fuehrt der Weg.
+func _stamp(g: AStarGrid2D, b: Building, on: bool) -> void:
 	var gate: bool = b.def.kind == "gate"
 	var mid := b.door_axis_cell()
-	var weight := 26.0
-	if b.def.kind == "wall":
-		weight = 30.0
-	elif gate:
-		weight = 20.0
 	for z in range(b.cz, b.cz + b.d):
 		for x in range(b.cx, b.cx + b.w):
 			var c := Vector2i(x, z)
-			if not g.is_in_boundsv(c):
-				continue
-			if w.map.type[z * N + x] <= MapData.SHALLOW:
-				continue
-			if on:
-				g.set_point_solid(c, m == FRIEND and not (gate and c == mid))
-				g.set_point_weight_scale(c, weight if not (gate and c == mid and m == FRIEND) else 1.0)
-			else:
-				g.set_point_solid(c, false)
-				g.set_point_weight_scale(c, 1.0)
+			if g.is_in_boundsv(c) and w.map.type[z * N + x] > MapData.SHALLOW:
+				g.set_point_solid(c, on and not (gate and c == mid))
 
 func on_building(b: Building, on: bool) -> void:
 	for rid: int in land:
 		var g: AStarGrid2D = land[rid]
 		if g.region.intersects(b.rect()):
-			_stamp(g, b, mode[rid], on)
+			_stamp(g, b, on)
 
 func on_roads(r: Rect2i) -> void:
 	# neue Bruecken oeffnen Fluesse
@@ -109,15 +95,6 @@ func on_roads(r: Rect2i) -> void:
 				if w.map.type[i] == MapData.RIVER:
 					g.set_point_solid(Vector2i(x, z), w.road[i] == 0)
 
-func set_mode(rid: int, m: int) -> void:
-	var g := grid(rid)
-	if g == null or mode[rid] == m:
-		return
-	mode[rid] = m
-	for b: Building in w.buildings.values():
-		if g.region.intersects(b.rect()):
-			_stamp(g, b, m, true)
-
 func nearest_free(g: AStarGrid2D, c: Vector2i, radius := 14) -> Vector2i:
 	if g.is_in_boundsv(c) and not g.is_point_solid(c):
 		return c
@@ -129,20 +106,6 @@ func nearest_free(g: AStarGrid2D, c: Vector2i, radius := 14) -> Vector2i:
 					if g.is_in_boundsv(q) and not g.is_point_solid(q):
 						return q
 	return Vector2i(-1, -1)
-
-## Landweg in Weltkoordinaten; leer, wenn unerreichbar.
-func land_path(rid: int, m: int, ax: float, az: float, bx: float, bz: float) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	var g := grid(rid)
-	if g == null:
-		return out
-	set_mode(rid, m)
-	var a := nearest_free(g, Vector2i(int(ax / 4.0), int(az / 4.0)))
-	var b := nearest_free(g, Vector2i(int(bx / 4.0), int(bz / 4.0)), 24)
-	if a.x < 0 or b.x < 0:
-		return out
-	var ids := g.get_id_path(a, b, true)
-	return _smooth(g, ids, 4.0, m == FRIEND)
 
 ## Bauzug fuer Strassen und Aquaedukte: erst gerade Winkel, sonst Umweg um Hindernisse.
 ## Fluesse duerfen ueberbrueckt werden, kosten aber.
@@ -178,7 +141,6 @@ func draft(a: Vector2i, b: Vector2i, allowed: Callable) -> PackedInt32Array:
 	var g := grid(rid)
 	if g == null or not g.is_in_boundsv(a) or not g.is_in_boundsv(b):
 		return out
-	set_mode(rid, FRIEND)
 	var rv: Array[Vector2i] = rivers[rid]
 	for c in rv:
 		g.set_point_solid(c, false)
@@ -193,7 +155,7 @@ func draft(a: Vector2i, b: Vector2i, allowed: Callable) -> PackedInt32Array:
 		out.append(q.y * N + q.x)
 	return out
 
-func _smooth(g: AStarGrid2D, ids: Array[Vector2i], scale: float, los: bool) -> PackedVector2Array:
+func _smooth(g: AStarGrid2D, ids: Array[Vector2i], scale: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var k := ids.size()
 	if k == 0:
@@ -202,14 +164,10 @@ func _smooth(g: AStarGrid2D, ids: Array[Vector2i], scale: float, los: bool) -> P
 	out.append(Vector2((ids[0].x + 0.5) * scale, (ids[0].y + 0.5) * scale))
 	while i < k - 1:
 		var j := i + 1
-		if los:
-			for q in [24, 12, 6, 3]:
-				if i + q < k and _clear(g, ids[i], ids[i + q]):
-					j = i + q
-					break
-		else:
-			while j + 1 < k and ids[j + 1] - ids[j] == ids[i + 1] - ids[i]:
-				j += 1
+		for q in [24, 12, 6, 3]:
+			if i + q < k and _clear(g, ids[i], ids[i + q]):
+				j = i + q
+				break
 		out.append(Vector2((ids[j].x + 0.5) * scale, (ids[j].y + 0.5) * scale))
 		i = j
 	return out
@@ -260,25 +218,7 @@ func sea_path(ax: float, az: float, bx: float, bz: float) -> PackedVector2Array:
 	var b := nearest_free(g, Vector2i(int(bx / 16.0), int(bz / 16.0)), 16)
 	if a.x < 0 or b.x < 0:
 		return out
-	return _smooth(g, g.get_id_path(a, b, true), 16.0, true)
-
-## Kuestenpunkt einer Insel, der dem Ziel am naechsten liegt (Weltkoordinaten).
-func landing(rid: int, x: float, z: float) -> Vector2:
-	var g := grid(rid)
-	if g == null:
-		return Vector2(-1, -1)
-	var best := Vector2(-1, -1)
-	var bd := INF
-	for p: Vector2 in beaches[rid]:
-		if g.is_point_solid(Vector2i(p)):
-			continue
-		var dx := p.x * 4.0 - x
-		var dz := p.y * 4.0 - z
-		var d := dx * dx + dz * dz
-		if d < bd:
-			bd = d
-			best = Vector2(p.x * 4.0 + 2.0, p.y * 4.0 + 2.0)
-	return best
+	return _smooth(g, g.get_id_path(a, b, true), 16.0)
 
 ## Seeweg vom Hafen zum Kartenrand in Richtung einer fremden Stadt (fuer Haendler).
 func exit_route(hb: Building, city: String) -> PackedVector2Array:

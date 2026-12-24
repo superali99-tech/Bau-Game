@@ -3,8 +3,8 @@ extends RefCounted
 ## Erzeugt neue Welten fuer alle Spielmodi.
 
 const GOVERNORS := [
-	["Lucius Cassius Varro", "general"], ["Julia Terentia", "merchant"], ["Publius Ovidius Crassus", "builder"], ["Servius Nerva Galba", "schemer"],
-	["Claudia Philippa", "scholar"], ["Titus Aurelius Drusus", "general"], ["Decimus Valerius Flaccus", "merchant"], ["Octavia Serena", "builder"]]
+	["Lucius Cassius Varro", "noble"], ["Julia Terentia", "merchant"], ["Publius Ovidius Crassus", "builder"], ["Servius Nerva Galba", "schemer"],
+	["Claudia Philippa", "scholar"], ["Titus Aurelius Drusus", "noble"], ["Decimus Valerius Flaccus", "merchant"], ["Octavia Serena", "builder"]]
 
 const START := [
 	{"money": 16000.0, "goods": {"wood": 50, "planks": 70, "stone": 30, "tools": 30, "grain": 35, "fish": 25, "bricks": 20}},
@@ -12,7 +12,7 @@ const START := [
 	{"money": 7500.0, "goods": {"wood": 30, "planks": 40, "stone": 12, "tools": 12, "grain": 15, "fish": 12}},
 ]
 
-## cfg: mode, map, difficulty, seed, ai, players [{name, color, start}], pirates, events, fire, plague, peaceful, money ...
+## cfg: mode, map, difficulty, seed, ai, players [{name, color, start}], events, fire, plague, quests, money ...
 static func create(cfg: Dictionary) -> GameWorld:
 	var w := GameWorld.new()
 	w.cfg = cfg
@@ -43,22 +43,12 @@ static func create(cfg: Dictionary) -> GameWorld:
 		used[c] = true
 		f.color = DB.COLORS[c % DB.COLORS.size()]
 		w.factions.append(f)
-	if cfg.get("pirates", true) and mode != "creative":
-		var f := Faction.new()
-		f.id = w.factions.size()
-		f.npc = true
-		f.ai = true
-		f.name = "Pirata"
-		f.color = Color(0.08, 0.08, 0.09)
-		w.factions.append(f)
 	w.market.setup()
 	w.dip.setup()
-	w.mil.setup()
+	w.nav.setup()
 	w.ev.setup()
 	var diff := clampi(int(cfg.get("difficulty", 1)), 0, 2)
 	for f in w.factions:
-		if f.npc:
-			continue
 		var s0: Dictionary = START[diff]
 		f.money = float(cfg.get("money", s0.money)) if not f.ai else 6000.0
 		for d in DB.build_ids:
@@ -77,10 +67,7 @@ static func create(cfg: Dictionary) -> GameWorld:
 				f.free_build = true
 				for id in DB.research:
 					f.techs[id] = true
-				for id in DB.research:
-					var e: Dictionary = DB.research[id].eff
-					for k in e:
-						f.eff[k] = maxf(f.eff.get(k, 1.0), e[k]) if k == "level" else f.eff.get(k, 0.0) + e[k]
+					Research.sum(f.eff, id)
 		if f.id < starts.size():
 			var st: Dictionary = starts[f.id]
 			var p := TownPlanner.of(w, f)
@@ -109,7 +96,7 @@ static func create(cfg: Dictionary) -> GameWorld:
 
 ## Kulissenstadt fuer das Hauptmenue.
 static func showcase(seed_: int) -> GameWorld:
-	var cfg := {"mode": "creative", "map": "hesperia", "seed": seed_, "ai": 0, "pirates": false, "events": false, "players": [{"name": "Roma", "color": 0}]}
+	var cfg := {"mode": "creative", "map": "hesperia", "seed": seed_, "ai": 0, "events": false, "players": [{"name": "Roma", "color": 0}]}
 	var w := create(cfg)
 	var f := w.factions[0]
 	var p := TownPlanner.of(w, f)
@@ -123,7 +110,7 @@ static func showcase(seed_: int) -> GameWorld:
 		TownPlanner.of(w, f).put("house", tier, true)
 		if i % 14 == 7:
 			TownPlanner.of(w, f).put(["garden", "temple", "market", "bath_small", "tavern", "school", "theater", "garden", "library", "temple"][(i / 14) % 10], 1, true)
-	for t in ["shipyard", "lighthouse", "fishery", "vineyard", "olive_grove", "grain_farm", "vineyard", "orchard", "grain_farm", "naval_base"]:
+	for t in ["shipyard", "lighthouse", "fishery", "vineyard", "olive_grove", "grain_farm", "vineyard", "orchard", "grain_farm"]:
 		TownPlanner.of(w, f).put(t, 1, true)
 	for b in w.blist:
 		if b.is_house():

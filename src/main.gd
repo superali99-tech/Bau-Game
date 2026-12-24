@@ -134,7 +134,7 @@ func load_slot(slot: String) -> void:
 		if w:
 			# Mehrspielerstand allein fortsetzen: andere Menschen uebernimmt die KI
 			for f in w.factions:
-				if not f.ai and not f.npc and f.id != me and f.alive:
+				if not f.ai and f.id != me and f.alive:
 					w.execute_system({"do": "ai", "fid": f.id, "on": true})
 		return w, me)
 
@@ -235,7 +235,7 @@ func _net_closed(reason: String) -> void:
 # ---------------------------------------------------------------- Laufend
 
 func _process(dt: float) -> void:
-	if view == null or view.rig == null or view.army == null or Game.w == null or _busy and hud == null and menu == null:
+	if view == null or view.rig == null or Game.w == null or _busy and hud == null and menu == null:
 		return
 	if menu:
 		_menu_t += dt
@@ -283,15 +283,7 @@ func _sound(dt: float) -> void:
 	_mus_t -= dt
 	if hud and _mus_t <= 0.0:
 		_mus_t = 6.0
-		var fight := false
-		for s in w.mil.list:
-			if s.state == Squad.FIGHT and (s.fid == Game.me or w.mil.hostile(Game.me, s.fid)):
-				fight = true
-				break
-		if fight:
-			_mus_t = 40.0
-			Sfx.playlist(["war"])
-		elif w.is_night():
+		if w.is_night():
 			Sfx.playlist(["night", "day2"])
 		else:
 			Sfx.playlist(["day1", "day2", "day3"])

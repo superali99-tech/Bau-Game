@@ -1,6 +1,6 @@
 """Eigene Kompositionen fuer PAX ROMANA.
 
-Aufruf: python music.py [theme day1 day2 day3 night war fanfare defeat unlock alarm trailer] [--check]
+Aufruf: python music.py [theme day1 day2 day3 night fanfare unlock alarm trailer] [--check]
 Schreibt nach assets/audio/music bzw. assets/audio/sfx, den Trailer nach builds/trailer.
 """
 import os, sys
@@ -387,87 +387,6 @@ def night():
 	s.gains.update({"solovl": -2.0})
 	return s, dict(lufs=-20.0, tail=4.0, rt=3.4, wet=1.2, fade_out=2.5, fade_in=0.4), "solovc fl solovl cel"
 
-# ------------------------------------------------------------------ Legio
-def war():
-	s = Song(130, 4, seed=13)
-	h1 = "Dm:4 Dm:4 Bb:4 C:4 Dm:4 Dm:4 Gm:4 A:4"
-	m1 = "D4:1.5 D4:.5 A4:2 | A4:1 G4:1 F4:1 E4:1 | D4:1 F4:1 Bb4:2 | C5:2 G4:1 E4:1 | F4:1.5 F4:.5 D5:2 | C5:1 A4:1 F4:1 A4:1 | Bb4:1 A4:1 G4:2 | A4:3 r:1"
-	h2 = "F:4 C:4 Dm:4 Am:4 Bb:4 F/A:4 Gm:4 A:4"
-	m2 = "C5:1.5 C5:.5 F5:2 | E5:1 D5:1 C5:1 G4:1 | A4:1 D5:2 F5:1 | E5:2 C5:1 r:1 | D5:1.5 D5:.5 F5:2 | C5:1 A4:1 F4:1 A4:1 | Bb4:1 D5:1 G5:2 | E5:3 r:1"
-	ost = ["0", "0", "1", "0", "2", "0", "1", "0"]
-	def drive(at, har, v=78, hi=True):
-		s.ostinato("vcf", at, har, ost, 0.5, v, 38, 0.5)
-		s.ostinato("cbf", at, har, ["0", None, None, "0", None, None, "0", None], 0.5, v, 31, 0.6)
-		if hi:
-			s.ostinato("vaf", at, har, ["0", "2", "3", "2"], 0.25, v - 12, 50, 0.6)
-		s.mark(at, har)
-	def drums(at, bars, v=86, sn=60):
-		s.hits("taiko", at, "X..x..X.x.X.x.xx X..x..X.x.xxX.x.", 52, bars, 0.25, v)
-		s.hits("bdrum", at, "X.......x..x....", 45, bars, 0.25, v)
-		if sn:
-			s.hits("kit", at, "..x...x.x.x...xx ..x...x.xxx.x.xx", SNARE, bars, 0.25, sn)
-	def timps(at, har, v=88):
-		from orchestra import chord
-		b = at * 4
-		for d, n in s.prog(har):
-			r, iv, bs = chord(n)
-			p = 36 + bs if bs < 10 else 24 + bs
-			p = p if p >= 38 else p
-			s.note("timp", b, 1, p, v); s.note("timp", b + 1.5, 1, p, v - 20); s.note("timp", b + 3, .5, p, v - 26); s.note("timp", b + 3.5, .5, p, v - 14)
-			b += d
-	# Anmarsch
-	drums(0, 8, 70, 0)
-	s.ostinato("vcf", 2, "Dm:24", ost, 0.5, 66, 38, 0.5)
-	s.ostinato("cbf", 4, "Dm:16", ["0", None, None, "0", None, None, "0", None], 0.5, 70, 31, 0.6)
-	s.play("tb hn", 4, "D3:4 | F3:2 E3:2 | D3:4 | A2:2 C#3:2", vel=80)
-	s.roll("kit", 7, 4, SWELL, 6, 96, 16); s.roll("timp", 7, 4, "A2", 30, 100)
-	# Thema 1
-	s.note("kit", 32, 4, CRASH, 100)
-	drive(8, h1); drums(8, 8); timps(8, h1)
-	s.play("hn tb_", 8, m1, vel=96); s.pads(8, h1, "va vl2 vl1", 70)
-	s.note("kit", 64, 4, CRASH, 84)
-	drive(16, h1, 84); drums(16, 8, 90, 66); timps(16, h1, 92)
-	s.play("hn tp", 16, m1, vel=98); s.play("vl1^", 16, m1, vel=84)
-	s.pads(16, h1, "tu tb tb", 80, near=[34, 46, 53]); s.pads(16, h1, "choir_ choir choir", 74, near=[50, 62, 69])
-	# Thema 2
-	s.note("kit", 96, 4, CRASH, 104)
-	drive(24, h2, 84); drums(24, 8, 90, 66); timps(24, h2, 92)
-	s.play("tp vl1", 24, m2, vel=98); s.play("hn", 24, "F4:4 | E4:2 G4:2 | F4:2 A4:2 | E4:3 r:1 | F4:4 | F4:2 C4:2 | D4:2 G4:2 | E4:3 r:1", vel=88)
-	s.pads(24, h2, "tu tb tb", 80, near=[34, 46, 53]); s.pads(24, h2, "choir_ choir choir", 78, near=[53, 62, 69])
-	# Atemholen: Pauken, dunkler Chor, Tremolo
-	h3 = "Dm:8 Bb:8 Gm:8 A:8"
-	s.hits("taiko", 32, "X.....x.X...x...", 50, 8, 0.25, 78); s.hits("bdrum", 32, "X...............", 45, 8, 0.25, 90)
-	s.pads(32, h3, "vatr vltr", 70, near=[62, 69]); s.pads(32, h3, "choir_ choir_ choir", 80, near=[50, 57, 62]); s.pads(32, h3, "cb vc", 78); s.mark(32, h3)
-	s.play("solovc", 32, "F3:3 E3:1 | D3:4 | D3:2 F3:1 A3:1 | Bb3:4 | Bb3:3 A3:1 | G3:4 | A3:2 C#4:2 | E4:4", vel=90)
-	s.roll("timp", 38, 8, "A2", 24, 104); s.roll("kit", 38, 8, SWELL, 6, 104, 16)
-	s.hits("kit", 38, "x.x.x.x.x.x.x.x.xxxxxxxxxxxxxxxx", SNARE, 2, 0.25, 72)
-	# Wiederkehr
-	s.note("kit", 160, 4, CRASH, 112)
-	drive(40, h1, 90); drums(40, 8, 96, 72); timps(40, h1, 98)
-	s.play("hn tp vl1^", 40, m1, vel=106); s.pads(40, h1, "tu tb tb", 90, near=[34, 46, 53]); s.pads(40, h1, "choir_ choir choir", 88, near=[50, 62, 69])
-	s.note("kit", 192, 4, CRASH, 112)
-	drive(48, h2, 90); drums(48, 8, 96, 72); timps(48, h2, 98)
-	s.play("tp vl1 fl", 48, m2, vel=108); s.play("hn", 48, "F4:4 | E4:2 G4:2 | F4:2 A4:2 | E4:3 r:1 | F4:4 | F4:2 C4:2 | D4:2 G4:2 | E4:3 r:1", vel=96)
-	s.pads(48, h2, "tu tb tb", 92, near=[34, 46, 53]); s.pads(48, h2, "choir_ choir choir", 92, near=[53, 62, 69])
-	# Schluss, leitet in den Anfang zurueck
-	h4 = "Dm:4 C:4 Bb:4 A:4 Dm:8"
-	drive(56, "Dm:4 C:4 Bb:4 A:4", 86); drums(56, 4, 92, 66); timps(56, "Dm:4 C:4 Bb:4 A:4", 96)
-	s.play("hn tp", 56, "D5:2 A4:2 | G4:2 E4:2 | F4:2 D4:2 | E4:3 C#4:1 | D4:4", vel=104)
-	s.pads(56, h4, "tu tb tb", 90, near=[34, 46, 53]); s.pads(56, h4, "choir_ choir choir", 90, near=[50, 62, 69]); s.pads(56, h4, "cb vc va vl2 vl1", 96); s.mark(56, h4)
-	s.note("kit", 240, 4, CRASH, 118); s.note("bdrum", 240, 4, 45, 118); s.note("taiko", 240, 4, 50, 112); s.roll("timp", 60, 6, "D2", 108, 24)
-	s.dyn("vcf cbf vaf", [(0, 50), (8, 84), (32, 84), (40, 96), (60, 100)])
-	s.dyn("hn", [(4, 60), (8, 92), (16, 94), (24, 80), (40, 104), (48, 92), (56, 106), (60, 112), (60.9, 60)])
-	s.dyn("tb tu", [(4, 62), (8, 88), (16, 76), (24, 78), (40, 90), (48, 92), (56, 98), (60, 112), (60.9, 60)])
-	s.dyn("tp", [(16, 84), (24, 96), (40, 100), (48, 108), (56, 108), (60, 116), (60.9, 60)])
-	s.dyn("vl1", [(8, 50), (16, 86), (24, 92), (40, 104), (48, 108), (56, 106), (60, 116), (61, 50)])
-	s.dyn("va vl2 vc cb", [(8, 56), (32, 60), (40, 76), (56, 104), (60, 114), (61, 50)])
-	s.dyn("choir", [(16, 66), (24, 78), (32, 60), (37, 84), (39.8, 100), (40, 92), (48, 98), (56, 100), (60, 116), (61, 50)])
-	s.dyn("vatr vltr", [(32, 36), (40, 100)])
-	s.dyn("solovc", [(32, 80), (36, 96), (39, 110)])
-	s.dyn("fl", [(48, 90)])
-	s.gains.update({"taiko": -2.0, "bdrum": -3.0})
-	return s, dict(lufs=-15.5, tail=3.0, rt=2.2, wet=0.85, fade_out=1.0), "hn tp vl1 solovc"
-
 # ------------------------------------------------------------------ Kurze Zeichen
 def fanfare():
 	s = Song(112, 4, seed=15)
@@ -483,16 +402,6 @@ def fanfare():
 	s.dyn("tp hn tb tu", [(0, 100), (0.5, 110), (1.0, 90), (1.6, 10)])
 	s.dyn("cb vc va vl2 vl1", [(0, 100), (0.9, 90), (1.5, 10)])
 	return s, dict(lufs=-14.5, tail=0.5, length=5.2, fade_out=2.0, rt=2.2), ""
-
-def defeat():
-	s = Song(64, 4, seed=17)
-	s.play("tb hn", 0, "D4:1 C4:.5 A3:.5 Bb3:1.5 A3:.5 | D3:4", vel=88, check=False)
-	s.pads(0, "Dm:2 Gm:2 Dm:4", "cb vc va", 80)
-	s.pads(0, "Dm:2 Gm:2 Dm:4", "choir_ choir", 70, near=[50, 57])
-	s.note("timp", 0, 1, 38, 80); s.note("timp", 2, 1, 43, 74); s.note("timp", 4, 3, 38, 96); s.note("bdrum", 4, 3, 45, 90)
-	s.dyn("tb hn", [(0, 70), (0.8, 84), (1.1, 76), (1.9, 20)])
-	s.dyn("cb vc va choir", [(0, 60), (1, 80), (1.9, 16)])
-	return s, dict(lufs=-16.0, tail=1.0, length=9.0, fade_out=2.6), ""
 
 def unlock():
 	s = Song(120, 4, seed=19)
@@ -566,8 +475,8 @@ def trailer():
 	s.dyn("vaf vl2f vcf", [(1, 40), (1.95, 80), (2, 86), (5, 94), (7, 96)])
 	return s, dict(lufs=-14.0, length=25.0, fade_out=1.6, rt=2.4), "hn tp vl1 fl"
 
-MUSIC = ["theme", "day1", "day2", "day3", "night", "war"]
-STING = ["fanfare", "defeat", "unlock", "alarm"]
+MUSIC = ["theme", "day1", "day2", "day3", "night"]
+STING = ["fanfare", "unlock", "alarm"]
 
 if __name__ == "__main__":
 	a = [x for x in sys.argv[1:] if not x.startswith("--")] or MUSIC + STING

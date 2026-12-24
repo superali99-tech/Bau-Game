@@ -22,11 +22,5 @@
 "census":{"b":3,"t":2,"cost":210,"req":["weights"],"eff":{"tax":0.08}},
 "cartography":{"b":3,"t":3,"cost":380,"req":["horrea"],"eff":{"ship":0.20,"sell":0.05}},
 "banking":{"b":3,"t":4,"cost":680,"req":["census"],"eff":{"tax":0.10,"buy":-0.08}},
-"cursus":{"b":3,"t":5,"cost":1050,"req":["cartography","banking"],"eff":{"sell":0.10,"diplomacy":15,"store":40}},
-"drill":{"b":4,"t":0,"cost":45,"eff":{"unit_atk":0.10}},
-"camp":{"b":4,"t":1,"cost":120,"req":["drill"],"eff":{"train":0.25,"unit_cost":-0.10}},
-"steel":{"b":4,"t":2,"cost":230,"req":["drill"],"eff":{"unit_def":0.15}},
-"siege":{"b":4,"t":3,"cost":420,"req":["camp"],"eff":{"siege":0.40,"wall":0.30}},
-"testudo":{"b":4,"t":4,"cost":720,"req":["steel"],"eff":{"unit_def":0.15,"unit_atk":0.10}},
-"marians":{"b":4,"t":5,"cost":1150,"req":["testudo","siege"],"eff":{"unit_atk":0.15,"unit_hp":0.20,"navy":0.25}}
+"cursus":{"b":3,"t":5,"cost":1050,"req":["cartography","banking"],"eff":{"sell":0.10,"diplomacy":15,"store":40}}
 }

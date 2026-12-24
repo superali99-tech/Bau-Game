@@ -263,8 +263,7 @@ func _fill_opts() -> void:
 	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h.add_child(a)
 	h.add_child(Ui.round_btn("plus", func() -> void: Net.set_opts({"ai": mini(int(o.ai) + 1, maxi(free, 0))}), 48))
-	_opts.add_child(Ui.check(Loc.t("ui.opt_pirates"), o.pirates, func(on: bool) -> void: Net.set_opts({"pirates": on})))
-	_opts.add_child(Ui.check(Loc.t("ui.opt_peace"), o.peaceful, func(on: bool) -> void: Net.set_opts({"peaceful": on})))
+	_opts.add_child(Ui.check(Loc.t("ui.opt_events"), o.events, func(on: bool) -> void: Net.set_opts({"events": on})))
 	var saves := SaveGame.list().filter(func(m: Dictionary) -> bool: return m.mode in ["multi", "coop"])
 	if saves.size() > 0:
 		_opts.add_child(Ui.check(Loc.t("net.resume", [saves[0].get("title", ""), int(saves[0].year)]), _save != "", func(on: bool) -> void: _save = saves[0].slot if on else ""))

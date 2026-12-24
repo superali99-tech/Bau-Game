@@ -4,7 +4,7 @@ extends Node3D
 
 ## Rauchquelle: [Art, Groesse, Teilchen]
 const SMOKE := {"bakery": [0, 1.0, 8], "charcoal_kiln": [0, 1.7, 12], "brickworks": [0, 1.5, 11], "iron_smelter": [1, 1.4, 11], "pottery": [0, 0.9, 8], "glassworks": [0, 0.9, 8],
-	"bronze_foundry": [1, 1.2, 10], "weaponsmith": [0, 0.9, 8], "armorer": [0, 0.9, 8], "toolmaker": [0, 0.9, 8], "concrete_works": [0, 1.3, 10], "bath_small": [7, 1.4, 8],
+	"bronze_foundry": [1, 1.2, 10], "toolmaker": [0, 0.9, 8], "concrete_works": [0, 1.3, 10], "bath_small": [7, 1.4, 8],
 	"thermae": [7, 2.2, 12], "gold_smelter": [0, 1.3, 10], "mint": [0, 0.8, 7], "butcher": [0, 0.7, 6], "tavern": [0, 0.7, 6], "resin_camp": [0, 0.8, 7], "ceramics": [0, 0.9, 8],
 	"lampmaker": [0, 0.7, 6], "dyer": [7, 0.9, 6], "lighthouse": [1, 0.9, 8]}
 const GROUND := ["wall"]
@@ -211,7 +211,7 @@ func _state(it: Item) -> void:
 		lit = 0.0
 	elif b.def.wn > 0:
 		lit = 0.2 + 0.6 * b.eff
-	var hurt := 0.0 if b.ruin else clampf(1.0 - b.hp / w.max_hp(b), 0.0, 1.0)
+	var hurt := 0.0 if b.ruin else clampf(1.0 - b.hp / b.def.hp, 0.0, 1.0)
 	hurt = maxf(hurt, b.fire * 0.8)
 	var st := Vector4(cut, snappedf(hurt, 0.05), snappedf(lit, 0.1), fposmod(b.id * 0.6180339, 1.0))
 	if st != it.state:

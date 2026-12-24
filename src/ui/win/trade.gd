@@ -2,7 +2,7 @@ class_name WinTrade
 extends Win
 ## Handel: Warenbestand mit Preisen und Regeln, dazu Handelsschiffe mit Routenkarte.
 
-const CATS := ["", "build", "raw", "food", "goods", "luxury", "war", "import"]
+const CATS := ["", "build", "raw", "food", "goods", "luxury", "import"]
 
 var tab := 0
 var good := "wood"

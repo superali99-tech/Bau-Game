@@ -6,7 +6,7 @@ extends Node
 
 const PORT := 24117
 const LAN_PORT := 24118
-const PROTO := 1
+const PROTO := 2
 const MAX_PLAYERS := 8
 const CHECK := 50
 
@@ -24,7 +24,7 @@ var hosting := false
 var playing := false
 var joining := false
 var players: Array = []            ## [{id, name, color, ready, fid}]
-var opts := {"map": "cyclades", "difficulty": 1, "ai": 2, "coop": false, "pirates": true, "peaceful": false}
+var opts := {"map": "cyclades", "difficulty": 1, "ai": 2, "coop": false, "events": true}
 var cfg := {}
 var found := {}                    ## Adresse -> Angaben eines Spiels im lokalen Netz
 var speed := 1
@@ -310,7 +310,7 @@ func start(save := PackedByteArray()) -> void:
 			names.append(p.name)
 		pl[0].name = " & ".join(names).left(40)
 	cfg = {"mode": "coop" if opts.coop else "multi", "map": opts.map, "difficulty": opts.difficulty, "ai": opts.ai, "seed": randi() % 1000000 + 1,
-		"players": pl, "pirates": opts.pirates, "peaceful": opts.peaceful, "story": opts.coop}
+		"players": pl, "events": opts.events, "story": opts.coop}
 	_load_bytes = save
 	_start.rpc(cfg, players, save)
 	_begin(cfg, players, save)
@@ -373,13 +373,13 @@ func _join_running(p: Dictionary) -> void:
 	var w := Game.w
 	var fid := -1
 	for f in w.factions:
-		if f.name == p.name and f.ai and f.alive and not f.npc:
+		if f.name == p.name and f.ai and f.alive:
 			fid = f.id
 	if opts.coop:
 		fid = 0
 	if fid < 0:
 		for f in w.factions:
-			if f.ai and f.alive and not f.npc:
+			if f.ai and f.alive:
 				fid = f.id
 				break
 	if fid < 0:

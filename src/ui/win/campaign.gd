@@ -56,4 +56,4 @@ func build() -> void:
 	if last != "":
 		l.add_child(Ui.btn(Loc.t("camp.continue"), func() -> void: get_meta("main").load_slot(last), {"icon": "load", "min": Vector2(0, 56)}))
 	body.add_child(WinNew.foot_row(self, func(p: Dictionary) -> void:
-		get_meta("main").new_game({"mode": "campaign", "map": "hesperia", "difficulty": _diff, "ai": 3, "pirates": true, "seed": randi() % 1000000 + 1, "players": [p]})))
+		get_meta("main").new_game({"mode": "campaign", "map": "hesperia", "difficulty": _diff, "ai": 3, "seed": randi() % 1000000 + 1, "players": [p]})))

@@ -46,12 +46,12 @@ func start(id: String) -> void:
 func _players() -> Array[Faction]:
 	var r: Array[Faction] = []
 	for f in w.factions:
-		if not f.ai and not f.npc:
+		if not f.ai:
 			r.append(f)
 	return r
 
 func on_event(kind: String, fid: int, what: String, n := 1.0) -> void:
-	if fid < 0 or fid >= w.factions.size() or w.factions[fid].ai or w.factions[fid].npc:
+	if fid < 0 or fid >= w.factions.size() or w.factions[fid].ai:
 		return
 	for k in [kind, kind + "/" + what]:
 		count[k] = count.get(k, 0.0) + n
@@ -94,16 +94,11 @@ func _value(g: Dictionary) -> float:
 		"islands":
 			return f.islands.size()
 		"resolve":
-			# Rivale ausgeschaltet oder vertraglich gebunden
+			# Rivale als Freund oder Verbuendeter gewonnen
 			var o := w.faction(int(g.get("who", 1)))
-			if o == null or not o.alive or o.npc:
+			if o == null or not o.alive:
 				return 1.0
-			return 1.0 if f.allied(o.id) or f.treaty.get(o.id, {}).get("nap", false) else 0.0
-		"norai":
-			for s in w.mil.list:
-				if w.factions[s.fid].npc:
-					return 0.0
-			return 1.0 if count.get("raidstart", 0.0) > 0.0 else 0.0
+			return 1.0 if f.allied(o.id) or f.befriended(o.id) else 0.0
 	return 0.0
 
 func _measure() -> bool:
@@ -159,13 +154,6 @@ func step(dt: float) -> void:
 
 func _action(a: Dictionary) -> void:
 	match a.do:
-		"raid":
-			count["raidstart"] = count.get("raidstart", 0.0) + 1.0
-			w.ev.raid(_players()[0], a.get("scale", 1.0))
-		"war":
-			var o := w.faction(int(a.get("who", 1)))
-			if o and o.alive and not o.npc and not o.at_war(0):
-				w.dip.declare(o.id, 0)
 		"mood":
 			w.dip.change(0, int(a.get("who", 1)), a.v)
 		"note":

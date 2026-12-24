@@ -73,12 +73,6 @@ def temple(c):
     c.rect(7, 50, 57, 56)
 
 
-def shield(c, x=32, y=6, w=44, h=52, f=255):
-    p = [(x - w / 2, y + 4), (x, y), (x + w / 2, y + 4)]
-    for k in range(9):
-        a = k / 8 * math.pi
-        p.append((x + w / 2 * math.cos(a), y + h * .45 + h * .55 * math.sin(a) ** .8))
-    c.poly(*p, f=f)
 
 
 def person(c, x, y, s, f=255):
@@ -86,12 +80,6 @@ def person(c, x, y, s, f=255):
     c.poly((x - 12 * s, y + 28 * s), (x - 11 * s, y + 14 * s), (x - 6 * s, y + 9 * s), (x + 6 * s, y + 9 * s), (x + 11 * s, y + 14 * s), (x + 12 * s, y + 28 * s), f=f)
 
 
-def sword(c, x0, y0, x1, y1, w=6):
-    a = math.atan2(y1 - y0, x1 - x0); u, v = math.cos(a), math.sin(a)
-    q = lambda l, s: (x0 + u * l - v * s, y0 + v * l + u * s)
-    L = math.hypot(x1 - x0, y1 - y0)
-    c.poly(q(L * .30, -w / 2), q(L * .88, -w / 2), q(L, 0), q(L * .88, w / 2), q(L * .30, w / 2))
-    c.line(q(L * .28, -w * 1.5), q(L * .28, w * 1.5), w=4.5).line(q(2, 0), q(L * .25, 0), w=4.5).circ(*q(1, 0), 4)
 
 
 def cloud(c, y=26):
@@ -185,9 +173,6 @@ def f(c):
     c.arc(23, 21, 9, 100, 290, 4).arc(41, 21, 9, -110, 80, 4)
 @i("cat_public")
 def f(c): temple(c)
-@i("cat_military")
-def f(c):
-    shield(c); shield(c, 32, 12, 32, 40, 0); c.circ(32, 31, 6).line((32, 14), (32, 49), w=3).line((18, 31), (46, 31), w=3)
 @i("people")
 def f(c): person(c, 14, 20, .82); person(c, 50, 20, .82); person(c, 32, 18, 1.42, 0); person(c, 32, 17, 1.18)
 @i("person")
@@ -206,8 +191,6 @@ def f(c):
             a = math.radians(-62 + k * 24)
             c.leaf(32 + s * 20 * math.cos(a), 32 + 20 * math.sin(a), (math.degrees(a) - 62) if s > 0 else (180 - math.degrees(a) + 62), 14, 4.2)
     c.circ(32, 54, 4).star(32, 31, 10)
-@i("military")
-def f(c): sword(c, 9, 55, 54, 10); sword(c, 55, 55, 10, 10)
 @i("stats")
 def f(c): c.rect(8, 36, 18, 54, 1).rect(23, 25, 33, 54, 1).rect(38, 30, 48, 54, 1).line((7, 26), (24, 14), (38, 19), (56, 6), w=4)
 @i("goal")
@@ -264,8 +247,6 @@ def f(c): c.poly((6, 40), (58, 40), (50, 54), (14, 54)).rect(30, 6, 34, 40).poly
 def f(c): c.circ(32, 40, 18).poly((32, 5), (47, 31), (17, 31)).arc(32, 40, 11, 95, 165, 4, 0)
 @i("fire")
 def f(c): c.poly((32, 4), (44, 20), (50, 34), (47, 48), (38, 58), (26, 58), (16, 49), (13, 36), (20, 24), (24, 32), (30, 22)).poly((33, 32), (40, 43), (37, 53), (28, 53), (24, 45), (29, 41), f=0)
-@i("skull")
-def f(c): c.circ(32, 27, 21).rect(21, 40, 43, 56, 3).circ(24, 27, 6, 0).circ(40, 27, 6, 0).poly((32, 33), (36, 41), (28, 41), f=0); [c.rect(26 + k * 5, 47, 28 + k * 5, 57, 0, 0) for k in range(3)]
 @i("beauty")
 def f(c): [c.leaf(32, 34, k * 60 - 90, 25, 8.5) for k in range(6)]; c.circ(32, 34, 7, 0).circ(32, 34, 4.5)
 @i("work")
@@ -294,18 +275,8 @@ def f(c): c.ring(26, 26, 19, 6).line((41, 41), (55, 55), w=8)
 def f(c): house(c, 32, 8, 52, 48); c.rect(27, 38, 37, 57, 0, 0)
 @i("target")
 def f(c): c.ring(32, 32, 23, 5).circ(32, 32, 6); [c.rect(*r) for r in ((30, 3, 34, 18), (30, 46, 34, 61), (3, 30, 18, 34), (46, 30, 61, 34))]
-@i("stop")
-def f(c): c.poly(*[(32 + 27 * math.cos(math.radians(22.5 + k * 45)), 32 + 27 * math.sin(math.radians(22.5 + k * 45))) for k in range(8)]).rect(16, 28, 48, 36, 1, 0)
-@i("merge")
-def f(c): c.arrow(6, 32, 28, 32, 6, 13).arrow(58, 32, 36, 32, 6, 13).rect(6, 10, 26, 15, 2).rect(38, 10, 58, 15, 2).rect(6, 49, 26, 54, 2).rect(38, 49, 58, 54, 2)
-@i("disband")
-def f(c): person(c, 26, 17, 1.25); c.line((40, 40), (58, 58), w=6).line((58, 40), (40, 58), w=6)
 @i("heart")
 def f(c): c.circ(21, 23, 13.5).circ(43, 23, 13.5).poly((9, 29), (55, 29), (32, 57)).poly((9.4, 29), (21, 12), (43, 12), (54.6, 29), (32, 40))
-@i("bow")
-def f(c): c.arc(20, 32, 26, -62, 62, 5).line((32, 9), (32, 55), w=2.2).line((10, 32), (50, 32), w=3.4).poly((58, 32), (47, 26), (47, 38))
-@i("horse")
-def f(c): c.poly((14, 58), (18, 36), (12, 34), (8, 28), (22, 12), (26, 5), (32, 12), (46, 20), (54, 36), (54, 58), (34, 58), (36, 44), (30, 34), (24, 32)).circ(24, 20, 2.4, 0)
 @i("chat")
 def f(c): c.rect(6, 9, 58, 45, 8).poly((16, 42), (32, 42), (16, 58)); [c.circ(20 + k * 12, 27, 3.6, 0) for k in range(3)]
 @i("globe")
@@ -338,17 +309,6 @@ def f(c):
         for k in range(8):
             a = math.radians(-66 + k * 21)
             c.leaf(32 + s * 21 * math.cos(a), 32 + 21 * math.sin(a), (math.degrees(a) - 60) if s > 0 else (240 - math.degrees(a)), 15, 4.6)
-@i("eagle")
-def f(c):
-    c.circ(32, 13, 6).poly((37, 11), (44, 14), (36, 17))
-    for s in (-1, 1):
-        for k in range(5):
-            a = math.radians(-30 + k * 21)
-            L = 28 - k * 2.4
-            c.leaf(32 + s * 4, 24 + k * 2.2, math.degrees(a) if s > 0 else 180 - math.degrees(a), L, 4.4)
-    c.ell(32, 32, 8, 14).poly((24, 42), (40, 42), (44, 58), (32, 53), (20, 58))
-@i("ram")
-def f(c): c.rect(4, 26, 46, 38, 2).poly((46, 22), (60, 32), (46, 42)).circ(14, 50, 7).circ(38, 50, 7).line((8, 14), (40, 14), w=4).line((12, 14), (12, 28), w=4).line((36, 14), (36, 28), w=4)
 
 
 names = list(ICONS)

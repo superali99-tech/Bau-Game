@@ -1,11 +1,11 @@
 class_name WinNew
 extends Win
-## Neue Partie: Modus, Karte, Schwierigkeit und Gegner.
+## Neue Partie: Modus, Karte, Schwierigkeit und Mitbewerber.
 
 const MODES := [["endless", "wreath"], ["creative", "cat_public"], ["sandbox", "store"]]
 const MAPS := ["hesperia", "cyclades", "magna"]
 
-var o := {"mode": "endless", "map": "hesperia", "difficulty": 1, "ai": 3, "pirates": true, "events": true, "peaceful": false}
+var o := {"mode": "endless", "map": "hesperia", "difficulty": 1, "ai": 3, "events": true}
 var _mode_btn := {}
 var _map_btn := {}
 var _desc: Label
@@ -79,8 +79,7 @@ func build() -> void:
 	_ai_row.add_child(Ui.round_btn("plus", func() -> void:
 		o.ai = mini(o.ai + 1, max_ai(o.map))
 		_sync(), 52))
-	for k in [["pirates", "ui.opt_pirates"], ["events", "ui.opt_events"], ["peaceful", "ui.opt_peace"]]:
-		_ai_row.add_child(Ui.check(Loc.t(k[1]), o[k[0]], func(on: bool) -> void: o[k[0]] = on))
+	_ai_row.add_child(Ui.check(Loc.t("ui.opt_events"), o.events, func(on: bool) -> void: o.events = on))
 	body.add_child(foot_row(self, func(p: Dictionary) -> void:
 		var c := o.duplicate()
 		c.players = [p]

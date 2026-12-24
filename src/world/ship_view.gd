@@ -96,7 +96,7 @@ func _get_ship(key: String, model: String, color: Color) -> Ship:
 func _track(hb: Building, city: String) -> Track:
 	var key := "%d/%s" % [hb.id, city]
 	if not _tracks.has(key):
-		_tracks[key] = Track.new(w.mil.nav.exit_route(hb, city))
+		_tracks[key] = Track.new(w.nav.exit_route(hb, city))
 	return _tracks[key]
 
 ## Kulissenschiff, das eine Strecke endlos abfaehrt.
@@ -108,7 +108,7 @@ func update(dt: float, sim: float, focus: Vector3, h: float) -> void:
 	for k in _ships:
 		_ships[k].seen = false
 	for f in w.factions:
-		if f.npc or not f.alive:
+		if not f.alive:
 			continue
 		var hb := w.market.main_harbor(f)
 		if hb == null:
@@ -128,8 +128,8 @@ func update(dt: float, sim: float, focus: Vector3, h: float) -> void:
 			var tr: Track = _track(hb, r.city) if r.city != "" else null
 			if int(r.state) == 0 or tr == null or tr.total < 30.0:
 				var side := Vector2(cos(hb.rot * PI * 0.5), -sin(hb.rot * PI * 0.5))
-				var p := w.mil.nav.front(hb, 25.0 + (k / 4) * 20.0) + side * (((k % 4) - 1.5) * 17.0)
-				place(s, s.pos.lerp(p, 1.0 - exp(-dt * 0.4)) if not s.fresh else p, w.mil.nav.front(hb, 400.0), 0.0, _t, dt)
+				var p := w.nav.front(hb, 25.0 + (k / 4) * 20.0) + side * (((k % 4) - 1.5) * 17.0)
+				place(s, s.pos.lerp(p, 1.0 - exp(-dt * 0.4)) if not s.fresh else p, w.nav.front(hb, 400.0), 0.0, _t, dt)
 				s.node.visible = true
 				k += 1
 			else:
@@ -183,11 +183,11 @@ func _fishing(b: Building, sim: float, dt: float) -> void:
 	for k in 2:
 		var key := "f%d_%d" % [b.id, k]
 		if not _tracks.has(key):
-			var a := w.mil.nav.front(b, 14.0)
+			var a := w.nav.front(b, 14.0)
 			var side := Vector2(cos(b.rot * PI * 0.5), -sin(b.rot * PI * 0.5))
 			var best := a
 			for tr in 8:
-				var e := w.mil.nav.front(b, 60.0 + ((b.id * 31 + k * 57 + tr * 23) % 110)) + side * float((b.id * 17 + k * 91 + tr * 41) % 160 - 80)
+				var e := w.nav.front(b, 60.0 + ((b.id * 31 + k * 57 + tr * 23) % 110)) + side * float((b.id * 17 + k * 91 + tr * 41) % 160 - 80)
 				if w.map.height(clampf(e.x, 8, 4080), clampf(e.y, 8, 4080)) < -1.2 and w.map.height((a.x + e.x) * 0.5, (a.y + e.y) * 0.5) < -0.8:
 					best = e
 					break

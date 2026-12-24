@@ -2,7 +2,7 @@ class_name Notes
 extends VBoxContainer
 ## Linke Spalte: Ziele des Kapitels, Auftrag und Meldungen.
 
-const SYM := {"alert": "fire", "trade": "trade", "diplomacy": "diplomacy", "research": "research", "quest": "goal", "build": "cat_public", "unlock": "lock", "military": "military", "rank": "wreath", "info": "info", "chat": "chat"}
+const SYM := {"alert": "fire", "trade": "trade", "diplomacy": "diplomacy", "research": "research", "quest": "goal", "build": "cat_public", "unlock": "lock", "rank": "wreath", "info": "info", "chat": "chat"}
 const LIFE := {"alert": 18.0, "quest": 16.0, "diplomacy": 16.0, "chat": 20.0}
 const MAX := 5
 
@@ -198,4 +198,3 @@ func _click(kind: String, pos: Vector2) -> void:
 		"diplomacy": hud.open("diplomacy")
 		"research": hud.open("research")
 		"quest", "rank": hud.open("goals")
-		"military": hud.open("army")

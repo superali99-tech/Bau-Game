@@ -1,11 +1,10 @@
 class_name Faction
 extends RefCounted
-## Ein Statthalter: Mensch, KI oder Piraten.
+## Ein Statthalter: Mensch oder KI.
 
 var id := 0
 var name := ""
 var ai := false
-var npc := false                  ## Piraten: kein Gebiet, keine Diplomatie
 var alive := true
 var color := Color.WHITE
 var persona := ""
@@ -26,7 +25,6 @@ var pop := [0, 0, 0, 0, 0]
 var pop_max := [0, 0, 0, 0, 0]
 var houses := [0, 0, 0, 0, 0]
 var need := [0, 0, 0, 0, 0]       ## benoetigte Arbeitskraefte
-var soldiers := [0, 0, 0, 0, 0]
 var ratio := [1.0, 1.0, 1.0, 1.0, 1.0]
 var happy := [55.0, 55.0, 55.0, 55.0, 55.0]
 var mood := [{}, {}, {}, {}, {}]  ## Aufschluesselung fuer die Anzeige
@@ -52,9 +50,8 @@ var visit := 12.0                 ## Sekunden bis zum naechsten fremden Kaufmann
 var visits: Array = []            ## laufende Besuche fuer die Darstellung
 
 var relation := {}                ## Fraktion -> -100..100
-var treaty := {}                  ## Fraktion -> {war, nap, trade, ally}
+var treaty := {}                  ## Fraktion -> {trade, friend, ally}
 var offers: Array = []            ## eingegangene Angebote
-var truce := {}
 
 var quest := {}
 var quest_wait := 260.0
@@ -63,14 +60,13 @@ var fest_wait := 0.0
 var shock := 0.0                  ## Stimmungsschock durch Ereignisse
 var plague := 0.0
 var emergency := 0
-var war_weary := 0.0
 var brain := {}                   ## Merkzettel der KI
 var hist: Array = []              ## Verlauf fuer Diagramme
 
-const SAVED := ["id", "name", "ai", "npc", "alive", "color", "persona", "home", "islands", "money", "income", "expense", "trade_flow", "stock", "capacity",
-	"flow", "made", "used", "pop", "pop_max", "houses", "need", "soldiers", "ratio", "happy", "tax", "sat", "auto_up", "free_build", "all_unlocked", "unlocked",
+const SAVED := ["id", "name", "ai", "alive", "color", "persona", "home", "islands", "money", "income", "expense", "trade_flow", "stock", "capacity",
+	"flow", "made", "used", "pop", "pop_max", "houses", "need", "ratio", "happy", "tax", "sat", "auto_up", "free_build", "all_unlocked", "unlocked",
 	"fame", "fame_extra", "rank", "techs", "tech_now", "tech_pts", "tech_rate", "eff", "rules", "routes", "visit", "visits", "relation", "treaty", "offers",
-	"truce", "quest", "quest_wait", "fest", "fest_wait", "shock", "plague", "emergency", "war_weary", "brain", "hist", "mood"]
+	"quest", "quest_wait", "fest", "fest_wait", "shock", "plague", "emergency", "brain", "hist", "mood"]
 
 func save() -> Dictionary:
 	var o := {}
@@ -92,11 +88,11 @@ func total_pop() -> int:
 func bonus(k: String) -> float:
 	return eff.get(k, 0.0)
 
-func at_war(o: int) -> bool:
-	return treaty.has(o) and treaty[o].get("war", false)
-
 func allied(o: int) -> bool:
 	return treaty.has(o) and treaty[o].get("ally", false)
+
+func befriended(o: int) -> bool:
+	return treaty.has(o) and treaty[o].get("friend", false)
 
 func has_trade(o: int) -> bool:
 	return treaty.has(o) and treaty[o].get("trade", false)

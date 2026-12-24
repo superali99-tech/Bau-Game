@@ -1,6 +1,6 @@
 class_name Building
 extends RefCounted
-## Zustand eines Gebaeudes. Verhalten steckt in den Systemen (Economy, Population, Military ...).
+## Zustand eines Gebaeudes. Verhalten steckt in den Systemen (Economy, Population, Market ...).
 
 var id := 0
 var type := ""
@@ -51,12 +51,8 @@ var comfort := 0.0
 var can_up := false
 var grow := 0.0
 
-# Militaer
-var queue: Array = []        ## [Einheit, Restzeit, Gesamtzeit]
-var cool := 0.0
-var rally := Vector2.ZERO
-var capture := 0.0
-var capture_by := -1
+# Werft
+var queue: Array = []        ## [Schiff, Restzeit, Gesamtzeit]
 
 func center() -> Vector2:
 	return Vector2((cx + w * 0.5) * MapData.CELL, (cz + d * 0.5) * MapData.CELL)
@@ -93,7 +89,7 @@ func door_axis_cell() -> Vector2i:
 
 const SAVED := ["id", "type", "fid", "cx", "cz", "rot", "y", "variant", "level", "progress", "done", "hp", "paused", "fire", "ruin",
 	"t", "eff", "site", "inv", "out", "cart", "cart_t", "cart_len", "load", "made", "active", "tier", "pop", "sv", "beauty", "basic", "comfort",
-	"can_up", "grow", "queue", "cool", "rally", "link", "dist", "why"]
+	"can_up", "grow", "queue", "link", "dist", "why"]
 
 func save() -> Array:
 	var a := []

@@ -1,13 +1,4 @@
 {
-"legion":{"model":"legionary","men":24,"cols":6,"gap":1.5,"hp":110,"atk":15,"def":9,"range":2.6,"speed":2.6,"rate":1.3,"wall":1.0,"cost":{"money":600,"weapons":4,"armor":3},"pop":[2,12],"up":26,"time":40,"unlock":[2,70],"from":"castra","anim":3},
-"auxilia":{"model":"swordsman","men":20,"cols":5,"gap":1.6,"hp":80,"atk":11,"def":5,"range":2.5,"speed":3.0,"rate":1.2,"wall":0.8,"cost":{"money":300,"weapons":3},"pop":[1,10],"up":14,"time":25,"unlock":[2,70],"from":"castra","anim":3},
-"archers":{"model":"archer","men":20,"cols":10,"gap":1.7,"hp":60,"atk":11,"def":2,"range":42.0,"speed":3.0,"rate":2.2,"wall":0.25,"cost":{"money":350,"weapons":2,"wood":6},"pop":[1,10],"up":16,"time":30,"unlock":[2,90],"from":"archery_range","anim":4,"ranged":true},
-"cavalry":{"model":"cavalry","men":12,"cols":4,"gap":3.0,"hp":170,"atk":26,"def":7,"range":3.4,"speed":6.4,"rate":1.4,"wall":0.5,"cost":{"money":900,"weapons":3,"horses":6},"pop":[2,8],"up":34,"time":45,"unlock":[2,180],"from":"stables","anim":3},
-"ballista":{"model":"ballista","men":3,"cols":3,"gap":5.5,"hp":260,"atk":120,"def":3,"range":70.0,"speed":1.7,"rate":6.0,"wall":6.0,"cost":{"money":1400,"planks":20,"rope":4,"bronze":4},"pop":[2,8],"up":36,"time":60,"unlock":[3,120],"from":"castra","anim":2,"ranged":true},
-"liburna":{"model":"ship_transport","ship":true,"men":1,"cols":1,"gap":20,"hp":2600,"atk":95,"def":8,"range":46.0,"speed":9.0,"rate":2.6,"wall":0.5,"cost":{"money":1800,"planks":30,"rope":5,"linen":4},"pop":[2,16],"up":40,"time":60,"unlock":[3,60],"from":"naval_base","ranged":true},
-"trireme":{"model":"ship_trireme","ship":true,"men":1,"cols":1,"gap":26,"hp":5200,"atk":210,"def":14,"range":52.0,"speed":10.5,"rate":2.8,"wall":1.0,"cost":{"money":4500,"planks":60,"rope":10,"linen":8,"bronze":8},"pop":[2,30],"up":90,"time":100,"unlock":[3,150],"from":"naval_base","ranged":true},
-"pirate_ship":{"model":"ship_pirate","ship":true,"men":1,"cols":1,"gap":20,"hp":2200,"atk":85,"def":5,"range":44.0,"speed":9.5,"rate":2.6,"wall":0.5,"cost":{"money":1500},"up":0,"time":60,"npc":true,"ranged":true},
-"pirates":{"model":"swordsman","men":16,"cols":4,"gap":1.8,"hp":70,"atk":11,"def":3,"range":2.5,"speed":3.2,"rate":1.2,"wall":0.9,"cost":{"money":300},"up":0,"time":25,"npc":true,"anim":3},
-"trader":{"model":"ship_trader","ship":true,"civil":true,"men":1,"cols":1,"gap":18,"hp":1200,"atk":0,"def":2,"range":0,"speed":8.0,"rate":9,"hold":40,"cost":{"money":900,"planks":25,"tools":2},"pop":[1,6],"up":14,"time":40,"unlock":[2,160],"from":"shipyard"},
-"cog":{"model":"ship_cog","ship":true,"civil":true,"men":1,"cols":1,"gap":22,"hp":2000,"atk":0,"def":4,"range":0,"speed":7.4,"rate":9,"hold":90,"cost":{"money":2600,"planks":50,"rope":6,"linen":5},"pop":[2,12],"up":30,"time":70,"unlock":[3,60],"from":"shipyard"}
+"trader":{"model":"ship_trader","speed":8.0,"hold":40,"cost":{"money":900,"planks":25,"tools":2},"pop":[1,6],"up":14,"time":40,"unlock":[2,160]},
+"cog":{"model":"ship_cog","speed":7.4,"hold":90,"cost":{"money":2600,"planks":50,"rope":6,"linen":5},"pop":[2,12],"up":30,"time":70,"unlock":[3,60]}
 }

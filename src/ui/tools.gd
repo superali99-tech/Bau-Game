@@ -1,11 +1,10 @@
 class_name Tools
 extends Node
-## Eingaben in der Spielwelt: Auswahl, Bauwerkzeuge, Truppenbefehle.
+## Eingaben in der Spielwelt: Auswahl und Bauwerkzeuge.
 ## Maus und Beruehrung teilen sich die Werkzeuge; bei Beruehrung wird mit Knoepfen bestaetigt.
 
 signal changed                       ## Werkzeug oder Vorschau geaendert
 signal picked(what: Variant)         ## Building, PeopleView.Walker oder null
-signal army_changed
 signal menu_wanted
 
 const N := MapData.SIZE
@@ -15,7 +14,7 @@ const DEPOSITS := ["stone", "clay", "iron", "copper", "tin", "gold", "marble"]
 var view: WorldView
 var w: GameWorld
 var ghost: Ghost
-var mode := ""                       ## "", place, move, raze, upgrade, rally, "road" ...
+var mode := ""                       ## "", place, move, raze, upgrade, grab, "road" ...
 var type := ""
 var rot := 0
 var auto_rot := true
@@ -29,14 +28,10 @@ var path := PackedInt32Array()
 var marks := {}                      ## Gebaeude-Id -> true
 var cells := {}                      ## markierte Weg-/Leitungszellen
 var moving: Building
-var rally_b: Building
 var touch := false
 var tap_ms := 700                    ## laenger gehalten ist kein Tippen mehr
 var sel: Building
 var sel_walker: PeopleView.Walker
-var squads := {}
-var box_mode := false
-var box := Rect2()                   ## Auswahlrahmen (Bildschirm)
 
 var _start := Vector2i(-1, -1)
 var _segs: Array = []
@@ -50,8 +45,6 @@ var _drag := false
 var _own_drag := false
 var _grab := Vector2.ZERO
 var _fingers := {}
-var _last_tap := 0
-var _last_id := 0
 var _snap_t := 0
 
 func setup(v: WorldView) -> void:
@@ -67,9 +60,6 @@ func setup(v: WorldView) -> void:
 		if moving == b:
 			cancel()
 		marks.erase(b.id))
-	w.squad_removed.connect(func(s: Squad) -> void:
-		if squads.erase(s.id):
-			_army())
 
 func f() -> Faction:
 	return Game.f()
@@ -95,10 +85,7 @@ func start(m: String, what: Variant = null) -> void:
 			variant = moving.variant
 			tier = maxi(moving.tier, 1)
 			cost = {"money": ceilf(moving.def.cost.get("money", 0.0) * 0.2) + 10.0}
-		"rally":
-			rally_b = what
 	select(null)
-	_army_clear()
 	if m == "place" and DB.buildings[type].place in DEPOSITS:
 		_to_deposit()
 	elif m in ["place", "move"] and touch:
@@ -141,7 +128,6 @@ func deposit_kind() -> String:
 func cancel(emit := true) -> void:
 	mode = ""
 	moving = null
-	rally_b = null
 	path = PackedInt32Array()
 	_segs = []
 	_start = Vector2i(-1, -1)
@@ -151,7 +137,6 @@ func cancel(emit := true) -> void:
 	cost = {}
 	info = {}
 	cell = Vector2i(-1, -1)
-	box = Rect2()
 	if ghost:
 		ghost.clear()
 	view.ter.show_ring()
@@ -394,7 +379,7 @@ func _draw_to(c: Vector2i) -> void:
 		return
 	var base: int = _segs[-1] if _segs.size() > 0 else 0
 	path.resize(base)
-	var seg := w.mil.nav.draft(_start, c, _cell_ok)
+	var seg := w.nav.draft(_start, c, _cell_ok)
 	if seg.is_empty():
 		err = "err.path"
 		seg.append(_start.y * N + _start.x)
@@ -511,7 +496,7 @@ func _commit_upgrade() -> void:
 	view.ter.select_rect()
 	_sum_marks()
 
-# ---------------------------------------------------------------- Auswahl und Truppen
+# ---------------------------------------------------------------- Auswahl
 
 func select(b: Variant) -> void:
 	sel = b if b is Building else null
@@ -526,70 +511,10 @@ func select(b: Variant) -> void:
 			view.ter.show_ring()
 	picked.emit(b)
 
-func _army() -> void:
-	view.army.selected = squads
-	army_changed.emit()
-
-func _army_clear() -> void:
-	if squads.size() > 0:
-		squads.clear()
-		_army()
-
-func select_squads(ids: Array, add := false) -> void:
-	if not add:
-		squads.clear()
-	for id: int in ids:
-		squads[id] = true
-	if squads.size() > 0:
-		sel = null
-		sel_walker = null
-		view.ter.select_rect()
-		view.ter.show_ring()
-		picked.emit(null)
-		Sfx.play("select", -8.0)
-	_army()
-
-func _select_at(screen: Vector2, add := false) -> void:
-	var r := view.rig.ray(screen)
-	var id := view.army.pick(r[0], r[1])
-	var now := Time.get_ticks_msec()
-	if id != 0:
-		var s: Squad = w.mil.squads.get(id)
-		if s and s.fid == f().id:
-			if _last_id == id and now - _last_tap < 420:
-				# Doppeltipp: alle gleichen Typs im Bild
-				var l := []
-				var vr := view.get_viewport().get_visible_rect()
-				for q in w.mil.of(f().id):
-					var p3 := Vector3(q.x, w.map.height(q.x, q.z), q.z)
-					if q.type == s.type and not view.rig.cam.is_position_behind(p3) and vr.has_point(view.rig.cam.unproject_position(p3)):
-						l.append(q.id)
-				select_squads(l)
-			elif squads.has(id) and squads.size() > 1 and add:
-				squads.erase(id)
-				_army()
-			else:
-				select_squads([id], add)
-			_last_id = id
-			_last_tap = now
-			return
-		if s and squads.size() > 0 and w.mil.hostile(f().id, s.fid):
-			_order(Vector2(s.x, s.z), id, 0)
-			return
-	_last_tap = now
-	_last_id = 0
+func _select_at(screen: Vector2) -> void:
 	var b := view.pick_building(screen)
-	if squads.size() > 0:
-		if b and w.mil.hostile(f().id, b.fid):
-			_order(b.center(), 0, b.id)
-			return
-		if b == null or b.fid != f().id:
-			var g: Variant = view.rig.pick(screen)
-			if g != null:
-				_order(Vector2(g.x, g.z))
-			return
-		_army_clear()
 	if view.rig.dist < 130.0:
+		var r := view.rig.ray(screen)
 		var p := view.people.pick(r[0], r[1])
 		if p:
 			select(p)
@@ -600,34 +525,6 @@ func _select_at(screen: Vector2, add := false) -> void:
 	select(b)
 	if b:
 		Sfx.play("select", -8.0)
-
-func _order(p: Vector2, tq := 0, tb := 0) -> void:
-	var ids := PackedInt32Array(squads.keys())
-	if ids.is_empty():
-		return
-	Game.send({"do": "order", "ids": ids, "x": p.x, "z": p.y, "attack": true, "tq": tq, "tb": tb})
-	Sfx.play("order", -6.0)
-	_pulse(p, Color(1.0, 0.35, 0.25) if tq != 0 or tb != 0 else Color(0.55, 1.0, 0.5))
-
-func _pulse(p: Vector2, c: Color) -> void:
-	var t := create_tween()
-	t.tween_method(func(r: float) -> void: view.ter.show_ring(p, r, c), 13.0, 2.5, 0.45)
-	t.tween_callback(func() -> void:
-		if sel == null and mode == "":
-			view.ter.show_ring())
-
-func _box_select(a: Vector2, b: Vector2) -> void:
-	var r := Rect2(a, Vector2.ZERO).expand(b)
-	var l := []
-	for s in w.mil.of(f().id):
-		var p := Vector3(s.x, maxf(w.map.height(s.x, s.z), 0.0) + 1.0, s.z)
-		if not view.rig.cam.is_position_behind(p) and r.has_point(view.rig.cam.unproject_position(p)):
-			l.append(s.id)
-	if l.size() > 0:
-		select_squads(l)
-
-func set_box_mode(on: bool) -> void:
-	box_mode = on
 
 # ---------------------------------------------------------------- Eingaben
 
@@ -665,8 +562,10 @@ func _mouse(e: InputEventMouse) -> void:
 				view.rig.drag_to(e.position - e.relative, e.position)
 			if _rdrag:
 				return
+		var began := false
 		if _down and not _drag and e.position.distance_to(_press) > 7.0:
 			_drag = true
+			began = true
 		if mode in ["place", "move"]:
 			_aim(e.position)
 		elif mode in PATHS:
@@ -679,8 +578,9 @@ func _mouse(e: InputEventMouse) -> void:
 					_preview()
 		elif mode in ["raze", "upgrade"] and _drag:
 			_mark_box(_press, e.position)
-		elif mode == "" and _drag:
-			box = Rect2(_press, Vector2.ZERO).expand(e.position)
+		elif mode == "" and _drag and e.button_mask & MOUSE_BUTTON_MASK_LEFT != 0:
+			# ohne Werkzeug zieht auch die linke Taste die Karte
+			view.rig.drag_to(_press if began else e.position - e.relative, e.position)
 		return
 	if not e is InputEventMouseButton:
 		return
@@ -694,7 +594,6 @@ func _mouse(e: InputEventMouse) -> void:
 					_aim(e.position)
 					_commit_place()
 					return
-				"rally": _set_rally(e.position)
 				"grab": _grab_at(e.position)
 			if mode in PATHS:
 				var c := _cell_at(e.position)
@@ -720,12 +619,8 @@ func _mouse(e: InputEventMouse) -> void:
 						_commit_upgrade()
 					elif marks.size() > 0:
 						Game.refused.emit(err, {})
-			elif mode == "":
-				if _drag:
-					_box_select(_press, e.position)
-				else:
-					_select_at(e.position, e.shift_pressed)
-			box = Rect2()
+			elif mode == "" and not _drag:
+				_select_at(e.position)
 			_drag = false
 	elif e.button_index == MOUSE_BUTTON_RIGHT:
 		if e.pressed:
@@ -745,29 +640,8 @@ func _mouse(e: InputEventMouse) -> void:
 			_preview()
 		elif mode != "":
 			cancel()
-		elif squads.size() > 0:
-			var r := view.rig.ray(e.position)
-			var id := view.army.pick(r[0], r[1])
-			var s: Squad = w.mil.squads.get(id)
-			var b := view.pick_building(e.position)
-			var g: Variant = view.rig.pick(e.position)
-			if s and w.mil.hostile(f().id, s.fid):
-				_order(Vector2(s.x, s.z), id, 0)
-			elif b and w.mil.hostile(f().id, b.fid):
-				_order(b.center(), 0, b.id)
-			elif g != null:
-				_order(Vector2(g.x, g.z))
 		else:
 			select(null)
-
-func _set_rally(screen: Vector2) -> void:
-	var g: Variant = view.rig.pick(screen)
-	if g != null and rally_b:
-		Game.send({"do": "rally", "b": rally_b.id, "x": g.x, "z": g.z})
-		_pulse(Vector2(g.x, g.z), Color(0.6, 0.8, 1.0))
-		var b := rally_b
-		cancel()
-		select(b)
 
 func _touch(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
@@ -786,14 +660,13 @@ func _touch(e: InputEvent) -> void:
 					_drag = false
 				_own_drag = false
 				_press_t = 0
-				box = Rect2()
 				view.rig.one_finger = true
 		else:
 			_fingers.erase(e.index)
 			view.rig.handle_input(e)
 			if _fingers.is_empty():
 				if _own_drag and _drag:
-					_drag_end(e.position)
+					_drag_end()
 				elif not _drag and _press_t > 0 and Time.get_ticks_msec() - _press_t < tap_ms and e.position.distance_to(_press) < 22.0:
 					_tap(e.position)
 				_own_drag = false
@@ -821,9 +694,7 @@ func _wants_drag(p: Vector2) -> bool:
 		var e := view.rig.cam.unproject_position(Vector3(c.x, w.map.height(c.x, c.y) + 3.0, c.y) + view.rig.cam.global_basis.x * (_size().x * 2.6))
 		_grab = s - p
 		return p.distance_to(s) < maxf(e.distance_to(s), 80.0)
-	if mode in PATHS or mode in ["raze", "upgrade"]:
-		return true
-	return box_mode
+	return mode in PATHS or mode in ["raze", "upgrade"]
 
 func _drag_begin() -> void:
 	if mode in PATHS:
@@ -846,18 +717,11 @@ func _drag_move(p: Vector2) -> void:
 			_draw_to(c)
 	elif mode in ["raze", "upgrade"]:
 		_mark_box(_press, p)
-	else:
-		box = Rect2(_press, Vector2.ZERO).expand(p)
 
-func _drag_end(p: Vector2) -> void:
+func _drag_end() -> void:
 	if mode in PATHS and path.size() > 0:
 		_start = Vector2i(path[-1] % N, path[-1] / N)
 		_preview()
-	elif mode == "" and box_mode:
-		_box_select(_press, p)
-		box = Rect2()
-		box_mode = false
-		army_changed.emit()
 
 func _tap(p: Vector2) -> void:
 	if mode in ["place", "move"]:
@@ -874,12 +738,10 @@ func _tap(p: Vector2) -> void:
 			_draw_to(c)
 	elif mode in ["raze", "upgrade"]:
 		_mark_at(p)
-	elif mode == "rally":
-		_set_rally(p)
 	elif mode == "grab":
 		_grab_at(p)
 	else:
-		_select_at(p, false)
+		_select_at(p)
 
 func _grab_at(p: Vector2) -> void:
 	var b := view.pick_building(p)
@@ -891,9 +753,8 @@ func _key(e: InputEventKey) -> void:
 		KEY_ESCAPE:
 			if mode != "":
 				cancel()
-			elif sel or sel_walker or squads.size() > 0:
+			elif sel or sel_walker:
 				select(null)
-				_army_clear()
 			else:
 				menu_wanted.emit()
 		KEY_R, KEY_COMMA, KEY_PERIOD:

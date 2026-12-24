@@ -75,12 +75,6 @@ def open_():
 	x += bp(y, 700, 3800) * e
 	cr = (R.random(n) < .004) * R.normal(0, 3, n); x += bp(cr, 1200, 7000) * e * 1.4
 	return tail(room(x * .7, .06)), .42
-def order():
-	x = np.zeros(int(.5 * SR))
-	for i, a in enumerate((0, .11)):
-		d = .3; y = modal(d, [150, 236, 331, 402], [1, .5, .35, .2], [.09, .05, .04, .03], .01) + bp(noise(d), 200, 1800) * env(int(d * SR), .001, .02) * .5
-		put(x, y, a, 1 if i else .7)
-	return tail(room(x, .14)), .6
 def error():
 	x = np.zeros(int(.42 * SR))
 	for a, f in ((0, 190), (.12, 150)): put(x, modal(.25, [f, f * 1.5, f * 2.1], [1, .4, .25], [.07, .05, .03]) + lp(noise(.25), 700) * env(int(.25 * SR), .001, .02) * .4, a)
@@ -118,25 +112,6 @@ def chime():
 	x = np.zeros((int(1.7 * SR), 2))
 	for i, f in enumerate((880, 1318.5)): put(x, modal(1.6, [f, f * 2.0, f * 2.99, f * 4.17, f * 5.4], [1, .35, .25, .12, .07], [.55, .35, .22, .12, .08], .001), i * .13, .6, -.15 + .3 * i)
 	return tail(room(x, .22, 1.6), .3), .5
-def clash():
-	x = np.zeros((int(.9 * SR), 2))
-	for a in (0, R.uniform(.16, .24), R.uniform(.36, .46)):
-		f = R.uniform(1500, 2300)
-		put(x, metal(f, .45, 1.6, .45) + hp(noise(.45), 3500) * env(int(.45 * SR), .0004, .012) * 1.4, a, R.uniform(.5, 1), R.uniform(-.5, .5))
-		put(x, wood(260, .2, .6), a + .012, .6, 0)
-	return tail(room(x, .1)), .6
-def arrow():
-	x = np.zeros((int(.7 * SR), 2)); n = int(.32 * SR); t = np.arange(n) / SR
-	for i in range(4):
-		y = bp(noise(.32), 1800, 5200) * np.exp(-((t - .12) / .06) ** 2)
-		put(x, y, i * .045, .6, R.uniform(-.5, .5)); put(x, wood(330, .12, .8), .3 + i * .05, .35, R.uniform(-.5, .5))
-	return tail(room(x, .06)), .5
-def splash():
-	d = 1.4; n = int(d * SR); x = np.zeros((n, 2))
-	put(x, bp(noise(d), 350, 4500) * env(n, .03, .2), 0, 1); put(x, lp(noise(d), 260) * env(n, .01, .12), 0, 1.6)
-	for a in R.uniform(.1, .9, 26):
-		f = R.uniform(700, 1900); k = T(.06); put(x, np.sin(2 * np.pi * (f * k + f * 6 * k * k)) * np.exp(-k / .014), a, R.uniform(.05, .22), R.uniform(-.6, .6))
-	return tail(room(x, .08), .2), .6
 def fire():
 	d = 2.4; n = int(d * SR); x = np.zeros((n, 2))
 	for c in range(2):
@@ -181,12 +156,7 @@ def cheer():
 	x = x / np.abs(x).max() + nz * .8
 	for a in R.uniform(.2, 2.4, 150): put(x, bp(noise(.03), 900, 3400) * env(int(.03 * SR), .0005, .006), a, R.uniform(.1, .5), R.uniform(-.9, .9))
 	return room(x * e[:, None], .3, 1.6), .6
-def march():
-	x = np.zeros((int(1.5 * SR), 2))
-	for i in range(3):
-		for k in range(9): put(x, lp(noise(.12), 900) * env(int(.12 * SR), .002, .025) + bp(noise(.12), 2500, 6000) * env(int(.12 * SR), .001, .008) * .12, i * .48 + R.uniform(0, .035), R.uniform(.4, .9), R.uniform(-.7, .7))
-	return tail(room(x, .08)), .5
-SFX = {"click": click, "select": select, "open": open_, "order": order, "error": error, "build": build, "road": road, "raze": raze, "upgrade": upgrade, "coins": coins, "chime": chime, "clash": clash, "arrow": arrow, "splash": splash, "fire": fire, "hammer": hammer, "bell": bell, "cheer": cheer, "march": march}
+SFX = {"click": click, "select": select, "open": open_, "error": error, "build": build, "road": road, "raze": raze, "upgrade": upgrade, "coins": coins, "chime": chime, "fire": fire, "hammer": hammer, "bell": bell, "cheer": cheer}
 
 # --------------------------------------------------------------- Schleifen
 def loop(x, k=2.5):

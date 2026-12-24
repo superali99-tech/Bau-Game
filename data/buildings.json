@@ -13,6 +13,9 @@
 "trade_center":{"cat":"infra","size":[5,5],"cost":{"money":2400,"planks":25,"bricks":25,"tools":5},"up":30,"work":[2,16],"trade":true,"build":40,"unlock":[2,120]},
 "shipyard":{"cat":"infra","size":[5,7],"place":"coast","quay":0.45,"cost":{"money":2200,"planks":40,"bricks":10,"tools":6},"up":25,"work":[2,18],"ships":["trader","cog"],"build":40,"unlock":[2,160]},
 "lighthouse":{"cat":"infra","size":[3,3],"place":"near_water","cost":{"money":2800,"stone":50,"bricks":30},"up":15,"work":[2,6],"light":true,"build":40,"unlock":[3,40]},
+"wall":{"cat":"infra","size":[1,1],"kind":"wall","cost":{"money":14,"stone":1},"hp":400,"unlock":[1,100]},
+"gate":{"cat":"infra","size":[3,1],"kind":"gate","cost":{"money":220,"stone":10,"planks":4},"hp":900,"build":12,"unlock":[1,100]},
+"tower":{"cat":"infra","size":[2,2],"cost":{"money":320,"stone":14,"planks":4},"up":6,"work":[1,4],"service":["safety",1,10],"hp":1100,"wallish":true,"build":16,"unlock":[1,100]},
 
 "house":{"cat":"housing","size":[3,3],"kind":"house","cost":{"money":30,"planks":2},"build":8,"unlock":[1,0]},
 "garden":{"cat":"housing","size":[3,3],"cost":{"money":180},"up":2,"beauty":[8,9],"build":6,"unlock":[1,40]},
@@ -26,7 +29,7 @@
 "obelisk":{"cat":"housing","size":[1,1],"cost":{"money":900,"marble":6},"beauty":[9,10],"build":10,"unlock":[3,60]},
 "column_ruin":{"cat":"housing","size":[1,1],"cost":{"money":150,"stone":3},"beauty":[2.5,6],"build":3,"unlock":[2,1]},
 "gold_statue":{"cat":"housing","size":[1,1],"cost":{"money":8000,"gold":8,"statues":1},"beauty":[18,14],"build":20,"unlock":[5,1],"fame":20},
-"victory_column":{"cat":"housing","size":[2,2],"cost":{"money":15000,"marble":40,"statues":2},"beauty":[20,16],"build":50,"unlock":[4,150],"fame":45},
+"victory_column":{"cat":"housing","size":[2,2],"cost":{"money":15000,"marble":40,"statues":2,"bronze":10},"beauty":[20,16],"build":50,"unlock":[4,150],"fame":45},
 "triumphal_arch":{"cat":"housing","size":[4,2],"cost":{"money":25000,"marble":60,"concrete":40,"statues":3},"beauty":[24,18],"build":70,"unlock":[4,250],"fame":70},
 
 "fishery":{"cat":"food","size":[3,3],"place":"coast","quay":0.4,"cost":{"money":150,"planks":5},"up":5,"work":[1,8],"out":{"fish":1},"time":28,"build":12,"unlock":[1,0]},
@@ -59,6 +62,7 @@
 "toolmaker":{"cat":"materials","size":[3,3],"cost":{"money":650,"planks":10,"bricks":12},"up":16,"work":[2,10],"in":{"iron":1,"wood":1},"out":{"tools":1},"time":36,"build":20,"unlock":[2,60]},
 "saltworks":{"cat":"materials","size":[5,5],"place":"coast","quay":0.3,"cost":{"money":480,"planks":12},"up":10,"work":[1,12],"out":{"salt":1},"time":20,"build":16,"unlock":[2,120]},
 "cattle_farm":{"cat":"materials","size":[6,6],"cost":{"money":600,"planks":14},"up":12,"work":[1,14],"out":{"hides":1,"meat":0.5},"time":30,"pasture":true,"build":18,"unlock":[2,120]},
+"horse_farm":{"cat":"materials","size":[6,6],"cost":{"money":1000,"planks":25},"up":18,"work":[1,12],"in":{"grain":1},"out":{"horses":1},"time":60,"pasture":true,"build":22,"unlock":[2,180]},
 "resin_camp":{"cat":"materials","size":[3,3],"cost":{"money":350,"planks":6},"up":8,"work":[1,8],"out":{"resin":1},"time":30,"forest":9,"build":12,"unlock":[2,200]},
 "marble_quarry":{"cat":"materials","size":[5,5],"place":"marble","cost":{"money":1500,"planks":25,"tools":6},"up":28,"work":[1,24],"out":{"marble":1},"time":32,"build":30,"unlock":[3,1]},
 "stonemason":{"cat":"materials","size":[4,4],"cost":{"money":1300,"planks":10,"bricks":16,"tools":5},"up":26,"work":[2,16],"in":{"marble":1},"out":{"columns":1},"time":44,"build":26,"unlock":[3,1]},
@@ -103,21 +107,9 @@
 "amphitheater":{"cat":"public","size":[9,8],"cost":{"money":18000,"concrete":90,"stone":60,"tools":15},"up":150,"work":[3,36],"service":["entertainment",1,42],"beauty":[9,16],"build":100,"unlock":[4,1],"fame":35},
 "thermae":{"cat":"public","size":[8,8],"cost":{"money":24000,"concrete":100,"marble":50,"columns":25,"mosaics":6},"up":190,"work":[4,36],"piped":true,"service":["bath",2,46],"beauty":[14,18],"build":110,"unlock":[4,120],"fame":45},
 "forum":{"cat":"public","size":[8,8],"cost":{"money":20000,"concrete":70,"marble":50,"columns":28},"up":140,"work":[4,30],"service":["justice",1,46],"beauty":[16,20],"build":100,"unlock":[4,180],"fame":45,"unique":true,"happy":4},
-"circus":{"cat":"public","size":[8,22],"cost":{"money":45000,"concrete":140,"marble":60,"columns":30,"tools":30},"up":260,"work":[4,50],"service":["entertainment",2,60],"beauty":[12,20],"build":160,"unlock":[4,220],"fame":80},
-"senate":{"cat":"public","size":[5,6],"cost":{"money":35000,"marble":80,"columns":40,"statues":4},"up":160,"work":[5,20],"service":["justice",1,50],"beauty":[12,18],"build":120,"unlock":[5,1],"fame":70,"unique":true,"tax_bonus":0.10},
-"grand_temple":{"cat":"public","size":[8,9],"cost":{"money":40000,"marble":110,"columns":50,"statues":5},"up":180,"work":[5,20],"service":["religion",2,60],"beauty":[20,24],"build":140,"unlock":[5,40],"fame":90,"unique":true,"happy":5},
+"circus":{"cat":"public","size":[8,22],"cost":{"money":45000,"concrete":140,"marble":60,"columns":30,"tools":30,"horses":12},"up":260,"work":[4,50],"service":["entertainment",2,60],"beauty":[12,20],"build":160,"unlock":[4,220],"fame":80},
+"senate":{"cat":"public","size":[5,6],"cost":{"money":35000,"marble":80,"columns":40,"statues":4,"bronze":8},"up":160,"work":[5,20],"service":["justice",1,50],"beauty":[12,18],"build":120,"unlock":[5,1],"fame":70,"unique":true,"tax_bonus":0.10},
+"grand_temple":{"cat":"public","size":[8,9],"cost":{"money":40000,"marble":110,"columns":50,"statues":5,"bronze":12},"up":180,"work":[5,20],"service":["religion",2,60],"beauty":[20,24],"build":140,"unlock":[5,40],"fame":90,"unique":true,"happy":5},
 "palace":{"cat":"public","size":[8,8],"cost":{"money":55000,"marble":130,"columns":60,"mosaics":20,"statues":8},"up":240,"work":[5,30],"beauty":[24,26],"build":160,"unlock":[5,80],"fame":120,"unique":true,"tax_bonus":0.15},
-"colosseum":{"cat":"public","size":[14,12],"cost":{"money":90000,"concrete":200,"marble":140,"columns":70,"statues":8,"tools":40},"up":380,"work":[5,40],"service":["entertainment",2,90],"beauty":[26,30],"build":240,"unlock":[5,120],"fame":200,"unique":true,"happy":8},
-
-"wall":{"cat":"military","size":[1,1],"kind":"wall","cost":{"money":14,"stone":1},"hp":400,"unlock":[1,100]},
-"gate":{"cat":"military","size":[3,1],"kind":"gate","cost":{"money":220,"stone":10,"planks":4},"hp":900,"build":12,"unlock":[1,100]},
-"tower":{"cat":"military","size":[2,2],"cost":{"money":320,"stone":14,"planks":4},"up":4,"work":[1,4],"hp":1100,"guard":[26,14,2.0],"wallish":true,"build":16,"unlock":[1,100]},
-"castra":{"cat":"military","size":[8,8],"cost":{"money":3000,"planks":40,"stone":40,"tools":8},"up":60,"work":[2,20],"hp":2200,"trains":["legion","auxilia"],"guard":[20,18,2.0],"build":60,"unlock":[2,70],"fame":10},
-"weaponsmith":{"cat":"military","size":[3,4],"cost":{"money":1100,"bricks":18,"tools":5},"up":26,"work":[2,14],"in":{"iron":1,"charcoal":1},"out":{"weapons":1},"time":56,"build":24,"unlock":[2,90]},
-"archery_range":{"cat":"military","size":[4,6],"cost":{"money":1200,"planks":30,"tools":3},"up":24,"work":[1,8],"hp":900,"trains":["archers"],"build":26,"unlock":[2,90]},
-"horse_farm":{"cat":"military","size":[6,6],"cost":{"money":1000,"planks":25},"up":18,"work":[1,12],"in":{"grain":1},"out":{"horses":1},"time":60,"pasture":true,"build":22,"unlock":[2,180]},
-"stables":{"cat":"military","size":[5,5],"cost":{"money":1800,"planks":35,"bricks":15,"tools":5},"up":34,"work":[2,10],"hp":1100,"trains":["cavalry"],"build":34,"unlock":[2,180]},
-"armorer":{"cat":"military","size":[3,4],"cost":{"money":1900,"bricks":22,"concrete":6,"tools":8},"up":34,"work":[3,14],"in":{"iron":1,"leather":1},"out":{"armor":1},"time":66,"build":28,"unlock":[3,40]},
-"ballista_tower":{"cat":"military","size":[2,2],"cost":{"money":1600,"stone":25,"rope":4,"tools":5},"up":16,"work":[2,6],"hp":1600,"guard":[42,70,5.0],"wallish":true,"build":26,"unlock":[3,120]},
-"naval_base":{"cat":"military","size":[5,7],"place":"coast","quay":0.8,"cost":{"money":6000,"planks":60,"concrete":30,"tools":12},"up":80,"work":[2,24],"hp":2000,"ships":["liburna","trireme"],"build":60,"unlock":[3,60],"fame":10}
+"colosseum":{"cat":"public","size":[14,12],"cost":{"money":90000,"concrete":200,"marble":140,"columns":70,"statues":8,"tools":40},"up":380,"work":[5,40],"service":["entertainment",2,90],"beauty":[26,30],"build":240,"unlock":[5,120],"fame":200,"unique":true,"happy":8}
 }

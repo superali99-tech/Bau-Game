@@ -314,7 +314,7 @@ func faction_step(f: Faction, dt: float) -> void:
 	for t in 5:
 		inc += tax_income(f, t)
 	inc += w.dip.trade_income(f)
-	var up: float = a.up + w.mil.upkeep(f)
+	var up: float = a.up + w.market.upkeep(f)
 	if f.ai:
 		inc = inc * w.ai.income_factor(f) + 40.0
 	f.income = inc

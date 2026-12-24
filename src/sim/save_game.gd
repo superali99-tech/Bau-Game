@@ -4,7 +4,7 @@ extends RefCounted
 
 const DIR := "user://saves"
 const MAGIC := "PAXS"
-const VERSION := 1
+const VERSION := 2
 
 static func pack(w: GameWorld) -> Dictionary:
 	var idx := PackedInt32Array(w.map.height_delta.keys())
@@ -24,9 +24,10 @@ static func pack(w: GameWorld) -> Dictionary:
 	return {"v": VERSION, "cfg": w.cfg, "n": w.n, "time": w.time, "next": w.next_id, "seed": w.rng.seed, "rng": w.rng.state, "hi": idx, "hv": val,
 		"road": w.road, "aqua": w.aqua, "bare": w.bare, "owner": w.owner, "factions": fs, "buildings": bl, "walls": walls,
 		"weather": [w.weather_kind, w.weather, w.weather_t], "market": w.market.save(), "dip": w.dip.save(), "ev": w.ev.save(),
-		"squads": w.mil.save(), "story": w.story.save()}
+		"story": w.story.save()}
 
 static func unpack(o: Dictionary) -> GameWorld:
+	SaveUpgrade.run(o)
 	var w := GameWorld.new()
 	w.cfg = o.cfg
 	w.map = MapData.load_map(o.cfg.get("map", "hesperia"))
@@ -59,15 +60,12 @@ static func unpack(o: Dictionary) -> GameWorld:
 				if not w.hubs.has(b.fid):
 					w.hubs[b.fid] = []
 				w.hubs[b.fid].append(b)
-			if b.done:
-				w.mil.watch(b, true)
 	w.weather_kind = o.weather[0]
 	w.weather = o.weather[1]
 	w.weather_t = o.weather[2]
 	w.market.restore(o.market)
 	w.dip.restore(o.dip)
-	w.mil.restore(o.squads)
-	w.mil.setup()
+	w.nav.setup()
 	w.ev.restore(o.ev)
 	w.story.restore(o.story)
 	w.eco.recount()
@@ -83,10 +81,7 @@ static func checksum(w: GameWorld) -> int:
 		h = hash([h, roundi(f.money * 10.0), f.pop, f.islands.size(), roundi(f.fame * 10.0)])
 		for g in f.stock:
 			h = hash([h, roundi(f.stock[g] * 100.0)])
-	h = hash([h, w.buildings.size(), w.next_id, w.rng.state])
-	for s in w.mil.list:
-		h = hash([h, s.id, roundi(s.x * 10.0), roundi(s.z * 10.0), roundi(s.hp)])
-	return h
+	return hash([h, w.buildings.size(), w.next_id, w.rng.state])
 
 static func to_bytes(w: GameWorld) -> PackedByteArray:
 	return _squeeze(freeze(w))

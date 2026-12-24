@@ -13,7 +13,7 @@ KEYS = ["jaw", "age", "hair", "beard", "laurel", "helmet", "nose", "gaze", "turn
 BUSTS = {
     "hadrian": dict(jaw=1.04, age=.45, hair=1, beard=1.0, laurel=1, nose=1.05, gaze=.10, turn=24, wide=1.02, seed=1),
     "aelia": dict(jaw=.86, age=.0, hair=2, nose=.82, gaze=-.06, turn=-24, wide=.93, bun=1, seed=2),
-    "varro": dict(jaw=1.10, age=.55, hair=1, helmet=1, nose=1.12, gaze=.05, turn=20, wide=1.03, seed=3),
+    "varro": dict(jaw=1.10, age=.55, hair=1, laurel=1, nose=1.12, gaze=.05, turn=20, wide=1.03, seed=3),
     "terentia": dict(jaw=.87, age=.12, hair=2, nose=.86, gaze=.06, turn=26, wide=.95, bun=2, seed=4),
     "crassus": dict(jaw=1.08, age=.9, hair=4, nose=1.15, gaze=-.05, turn=-22, wide=1.08, seed=5),
     "galba": dict(jaw=.92, age=.8, hair=3, nose=1.22, gaze=.16, turn=28, wide=.92, seed=6),
@@ -22,8 +22,7 @@ BUSTS = {
     "flaccus": dict(jaw=1.18, age=.5, hair=3, beard=.8, nose=1.18, gaze=.04, turn=22, wide=1.16, seed=9),
     "serena": dict(jaw=.88, age=.25, hair=2, nose=.88, gaze=.08, turn=24, wide=.95, bun=2, veil=1, seed=10),
     "merula": dict(jaw=1.10, age=.35, hair=3, beard=.9, nose=1.0, gaze=-.08, turn=-26, wide=1.10, seed=12),
-    "corvus": dict(jaw=1.10, age=.6, hair=1, helmet=1, beard=.35, nose=1.15, gaze=-.05, turn=-20, wide=1.02, seed=13),
-    "pirate": dict(jaw=1.05, age=.6, hair=0, beard=1.25, nose=1.2, gaze=.0, turn=-18, wide=1.02, veil=2, seed=11),
+    "corvus": dict(jaw=1.10, age=.6, hair=3, beard=.35, nose=1.15, gaze=-.05, turn=-20, wide=1.02, seed=13),
 }
 
 

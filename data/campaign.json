@@ -1,6 +1,6 @@
 {
 "start":"c1","tutorial":"t1",
-"speakers":{"hadrian":["Kaiser Hadrian","Emperor Hadrian"],"aelia":["Aelia Corva, Baumeisterin","Aelia Corva, Master Builder"],"merula":["Gaius Merula, Händler","Gaius Merula, Merchant"],"corvus":["Marcus Corvus, Zenturio","Marcus Corvus, Centurion"],"varro":["Lucius Cassius Varro","Lucius Cassius Varro"]},
+"speakers":{"hadrian":["Kaiser Hadrian","Emperor Hadrian"],"aelia":["Aelia Corva, Baumeisterin","Aelia Corva, Master Builder"],"merula":["Gaius Merula, Händler","Gaius Merula, Merchant"],"corvus":["Marcus Corvus, Präfekt der Vigiles","Marcus Corvus, Prefect of the Vigiles"],"varro":["Lucius Cassius Varro","Lucius Cassius Varro"]},
 "chapters":{
 "c1":{"title":"st.c1.t","year":117,"talk":[["hadrian","st.c1.1"],["aelia","st.c1.2"],["aelia","st.c1.3"]],
  "goals":[{"type":"linked","what":"lumberjack","n":2,"text":"st.c1.g1"},{"type":"linked","what":"sawmill","n":1,"text":"st.c1.g2"},{"type":"count","what":"market","n":1,"text":"st.c1.g3"},{"type":"count","what":"house","n":8,"text":"st.c1.g4"},{"type":"count","what":"well","n":1,"text":"st.c1.g5"}],
@@ -15,13 +15,12 @@
  "goals":[{"type":"rule","n":1,"text":"st.c4.g1"},{"type":"event","kind":"sold","n":40,"text":"st.c4.g2"},{"type":"count","what":"shipyard","n":1,"text":"st.c4.g3"},{"type":"event","kind":"route","n":1,"text":"st.c4.g4"}],
  "end":[["merula","st.c4.e"]],"reward":{"money":4000,"fame":15},"next":"c5","unlock":["trade_center","shipyard"]},
 "c5":{"title":"st.c5.t","talk":[["corvus","st.c5.1"],["corvus","st.c5.2"]],
- "goals":[{"type":"count","what":"tower","n":2,"text":"st.c5.g1"},{"type":"count","what":"castra","n":1,"text":"st.c5.g2"},{"type":"event","kind":"train","n":2,"text":"st.c5.g3"},{"type":"norai","n":1,"text":"st.c5.g4"}],
- "events":[{"after":420,"do":"raid","scale":1.0}],
- "end":[["corvus","st.c5.e"]],"reward":{"money":3500,"weapons":10,"fame":25},"next":"c6","unlock":["wall","gate","tower","castra","archery_range"]},
+ "goals":[{"type":"count","what":"vigiles","n":1,"text":"st.c5.g1"},{"type":"count","what":"tower","n":2,"text":"st.c5.g2"},{"type":"pop","tier":2,"n":100,"text":"st.c5.g3"},{"type":"event","kind":"fest","n":1,"text":"st.c5.g4"}],
+ "end":[["corvus","st.c5.e"]],"reward":{"money":3500,"tools":10,"fame":25},"next":"c6","unlock":["vigiles","wall","gate","tower"]},
 "c6":{"title":"st.c6.t","talk":[["hadrian","st.c6.1"],["aelia","st.c6.2"]],
  "goals":[{"type":"linked","what":"marble_quarry","n":1,"text":"st.c6.g1"},{"type":"deliver","what":"marble","n":40,"text":"st.c6.g2"},{"type":"pop","tier":3,"n":120,"text":"st.c6.g3"},{"type":"count","what":"temple","n":1,"text":"st.c6.g4"}],
  "end":[["hadrian","st.c6.e"]],"reward":{"money":8000,"fame":40},"next":"c7","unlock":["marble_quarry","stonemason","temple"]},
-"c7":{"title":"st.c7.t","talk":[["varro","st.c7.1"],["corvus","st.c7.2"],["merula","st.c7.3"]],
+"c7":{"title":"st.c7.t","talk":[["varro","st.c7.1"],["aelia","st.c7.2"],["merula","st.c7.3"]],
  "goals":[{"type":"resolve","who":1,"n":1,"text":"st.c7.g1","keep":false},{"type":"pop","tier":3,"n":250,"text":"st.c7.g2"}],
  "events":[{"after":20,"do":"mood","who":1,"v":-15}],
  "end":[["aelia","st.c7.e"]],"reward":{"money":10000,"fame":60},"next":"c8"},
@@ -35,6 +34,6 @@
 "t1":{"title":"st.t1.t","goals":[{"type":"linked","what":"lumberjack","n":1,"text":"st.c1.g1"},{"type":"linked","what":"sawmill","n":1,"text":"st.c1.g2"},{"type":"count","what":"house","n":10,"text":"st.c1.g4"}],"reward":{"money":500,"planks":10},"next":"t2"},
 "t2":{"title":"st.t2.t","goals":[{"type":"linked","what":"fishery","n":1,"text":"st.c2.g1"},{"type":"linked","what":"grain_farm","n":1,"text":"st.c2.g2"},{"type":"pop","tier":1,"n":80,"text":"st.c2.g5"}],"reward":{"money":500,"stone":15},"next":"t3"},
 "t3":{"title":"st.t3.t","goals":[{"type":"count","what":"shrine","n":1,"text":"st.c2.g3"},{"type":"linked","what":"weaver","n":1,"text":"st.c2.g4"},{"type":"linked","what":"brickworks","n":1,"text":"st.c3.g3"},{"type":"pop","tier":2,"n":40,"text":"st.c3.g4"}],"reward":{"money":1000,"bricks":15},"next":"t4"},
-"t4":{"title":"st.t4.t","goals":[{"type":"rule","n":1,"text":"st.c4.g1"},{"type":"research","n":1,"text":"st.t4.g2"},{"type":"count","what":"castra","n":1,"text":"st.c5.g2"},{"type":"pop","tier":3,"n":40,"text":"st.c6.g3"}],"reward":{"money":3000,"fame":20},"next":""}
+"t4":{"title":"st.t4.t","goals":[{"type":"rule","n":1,"text":"st.c4.g1"},{"type":"research","n":1,"text":"st.t4.g2"},{"type":"count","what":"vigiles","n":1,"text":"st.c5.g1"},{"type":"pop","tier":3,"n":40,"text":"st.c6.g3"}],"reward":{"money":3000,"fame":20},"next":""}
 }
 }

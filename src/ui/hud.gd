@@ -2,7 +2,7 @@ class_name Hud
 extends Control
 ## Spieloberflaeche: setzt Leisten, Tafeln, Fenster und Gespraeche zusammen.
 
-const SIDE := [["people", "people"], ["trade", "trade"], ["research", "research"], ["diplomacy", "diplomacy"], ["army", "military"], ["goals", "wreath"], ["stats", "stats"]]
+const SIDE := [["people", "people"], ["trade", "trade"], ["research", "research"], ["diplomacy", "diplomacy"], ["goals", "wreath"], ["stats", "stats"]]
 
 const HOLDS := ["pause", "saves", "settings", "help"]     ## diese Fenster halten das Einzelspiel an
 
@@ -14,7 +14,6 @@ var top: TopBar
 var build: BuildBar
 var notes: Notes
 var inspector: Inspector
-var army: ArmyBar
 var mini: Minimap
 var win: Win
 var _switching := false
@@ -32,7 +31,6 @@ var _t := 0.0
 var _phase := 0
 var _talks: Array = []
 var _talking := false
-var _ended := false
 
 func _init(m: Node, v: WorldView) -> void:
 	main = m
@@ -52,8 +50,6 @@ func _ready() -> void:
 	add_child(notes)
 	build = BuildBar.new(self)
 	add_child(build)
-	army = ArmyBar.new(self)
-	add_child(army)
 	inspector = Inspector.new(self)
 	add_child(inspector)
 	_side = Ui.vbox(5)
@@ -103,14 +99,12 @@ func _ready() -> void:
 		inspector.show_item(x)
 		_place())
 	tools.menu_wanted.connect(pause_menu)
-	tools.army_changed.connect(_place)
 	Game.refused.connect(_on_refused)
 	Game.saved.connect(_on_saved)
 	Net.chat.connect(_on_chat)
 	var w := Game.w
 	w.story.chapter_started.connect(_on_chapter)
 	w.story.chapter_done.connect(_on_chapter_done)
-	w.ended.connect(_on_ended)
 	resized.connect(_place)
 	_place()
 	_refresh()
@@ -149,8 +143,6 @@ func _place() -> void:
 	build.set_gap(72 if ty + 6 + _side.get_combined_minimum_size().y > h - i.w - 250.0 else 0)
 	inspector.position = Vector2(w - i.z - 76 - 384, ty + 6)
 	inspector.size = Vector2(384, minf(h - ty - 92 - i.w, 640.0))
-	army.reset_size()
-	army.position = Vector2(i.x + ms + 60, h - i.w - 88 - army.get_combined_minimum_size().y)
 	_toast.position = Vector2(0, ty + 26)
 	_toast.size = Vector2(w, 40)
 	_net.position = Vector2(0, h * 0.42)
@@ -187,7 +179,6 @@ func open(id: String, arg: Variant = null) -> void:
 		"trade": x = WinTrade.new(arg)
 		"research": x = WinResearch.new()
 		"diplomacy": x = WinDiplomacy.new(arg)
-		"army": x = WinArmy.new()
 		"goals": x = WinGoals.new()
 		"stats": x = WinStats.new()
 		"help": x = WinHelp.new()
@@ -274,8 +265,7 @@ func _on_chapter_done(ch: Dictionary) -> void:
 	if ch.get("end", []).size() > 0:
 		talk(_lines(ch.end))
 	if ch.get("next", "") == "" and Game.w.cfg.get("mode", "") == "campaign":
-		_ended = true
-		talk([], "", func() -> void: finale(true, Loc.t("ui.campaign_won")))
+		talk([], "", func() -> void: finale(Loc.t("ui.campaign_won")))
 
 ## Gespraeche laufen nacheinander und halten das Einzelspiel an.
 func talk(lines: Array, title := "", after := Callable()) -> void:
@@ -303,17 +293,11 @@ func _next_talk() -> void:
 			t[2].call()
 		_next_talk(), t[1]))
 
-func _on_ended(fid: int, won: bool) -> void:
-	if _ended or fid != Game.me:
-		return
-	_ended = true
-	finale(won, Loc.t("ui.win_text" if won else "ui.lose_text"))
-
-func finale(won: bool, text: String) -> void:
+func finale(text: String) -> void:
 	var f := Game.f()
 	var w := Game.w
-	Sfx.stinger("fanfare" if won else "defeat")
-	_modal.add_child(Dialogs.Finale.new(self, won, text, [
+	Sfx.stinger("fanfare")
+	_modal.add_child(Dialogs.Finale.new(self, text, [
 		[Loc.t("ui.year"), str(w.year())], [Loc.t("ui.inhabitants"), Loc.num(f.total_pop())], [Loc.t("ui.money"), Loc.num(f.money)],
 		[Loc.t("ui.fame"), Loc.num(f.fame)], [Loc.t("ui.rank"), Loc.t("rank.%d" % f.rank)], [Loc.t("ui.playtime"), Ui.time(w.time)]]))
 
@@ -322,9 +306,9 @@ func finale(won: bool, text: String) -> void:
 func _process(dt: float) -> void:
 	_t += dt
 	# alle halbe Sekunde, die Leisten reihum in verschiedenen Bildern
-	if _t >= 0.5 / 6.0:
+	if _t >= 0.1:
 		_t = 0.0
-		_phase = (_phase + 1) % 6
+		_phase = (_phase + 1) % 5
 		_refresh(_phase)
 	if _toast_t > 0.0:
 		_toast_t -= dt
@@ -335,11 +319,11 @@ func _refresh(phase := -1) -> void:
 	var f := Game.f()
 	if f == null:
 		return
-	if phase >= 0 and phase < 5:
-		[top, notes, build, inspector, army][phase].refresh()
+	if phase >= 0 and phase < 4:
+		[top, notes, build, inspector][phase].refresh()
 		return
 	if phase < 0:
-		for x in [top, notes, build, inspector, army]:
+		for x in [top, notes, build, inspector]:
 			x.refresh()
 	_set_badge("diplomacy", str(f.offers.size()) if f.offers.size() > 0 else "")
 	_set_badge("research", "!" if f.tech_now == "" and f.tech_rate > 0.0 and f.techs.size() < DB.research.size() else "")
@@ -377,7 +361,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			_step_speed(1)
 		KEY_MINUS, KEY_KP_SUBTRACT:
 			_step_speed(-1)
-		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7:
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 			var c: String = DB.CATS[e.keycode - KEY_1]
 			build.show_cat("" if build.cat == c else c)
 		KEY_B:
@@ -389,7 +373,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_F3: open("trade")
 		KEY_F4: open("research")
 		KEY_F6: open("diplomacy")
-		KEY_F7: open("army")
+		KEY_F7: open("stats")
 		KEY_F8: open("goals")
 		KEY_F5:
 			main.take_thumb()

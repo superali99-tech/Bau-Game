@@ -2,7 +2,7 @@ class_name WinHelp
 extends Win
 ## Kurzanleitung und Mitwirkende.
 
-const PAGES := [["help.start", "home"], ["help.economy", "store"], ["help.people", "people"], ["help.war", "military"], ["help.control", "hand"], ["help.about", "info"]]
+const PAGES := [["help.start", "home"], ["help.economy", "store"], ["help.people", "people"], ["help.dip", "diplomacy"], ["help.control", "hand"], ["help.about", "info"]]
 
 var tab := 0
 var _view: VBoxContainer

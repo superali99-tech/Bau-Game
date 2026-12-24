@@ -111,7 +111,7 @@ func _finance() -> void:
 						by[b.type] = [0, 0.0]
 					by[b.type][0] += 1
 					by[b.type][1] += w.eco.upkeep_of(b)
-			_money_row(v, Icons.sym("military"), Loc.t("ui.soldiers"), func() -> float: return -w.mil.upkeep(f))
+			_money_row(v, Icons.sym("ship"), Loc.t("ui.ships"), func() -> float: return -w.market.upkeep(f))
 			var ks := by.keys()
 			ks.sort_custom(func(a: String, b: String) -> bool: return by[a][1] > by[b][1])
 			for k: String in ks:
@@ -138,12 +138,12 @@ func _compare() -> void:
 	var sc := Ui.scroll()
 	Ui.fill(sc)
 	_view.add_child(sc)
-	var g := Ui.grid(6, 18, 9)
+	var g := Ui.grid(5, 18, 9)
 	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(g)
-	for k in ["", "ui.governor", "ui.inhabitants", "ui.fame", "ui.power", "ui.islands"]:
+	for k in ["", "ui.governor", "ui.inhabitants", "ui.fame", "ui.islands"]:
 		g.add_child(Ui.label(Loc.t(k) if k != "" else "", 18, Ui.GOLD, Ui.bold))
-	var l := w.factions.filter(func(f: Faction) -> bool: return not f.npc)
+	var l := w.factions.duplicate()
 	l.sort_custom(func(a: Faction, b: Faction) -> bool: return a.fame > b.fame)
 	for f: Faction in l:
 		var fr := Ui.panel("slot", 2, f.color.lightened(0.4))
@@ -152,10 +152,10 @@ func _compare() -> void:
 		var n := Ui.label(f.name, 21, f.color.lightened(0.5), Ui.bold)
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		g.add_child(n)
-		for q in 4:
+		for q in 3:
 			var c := Ui.vbox(1)
 			c.alignment = BoxContainer.ALIGNMENT_CENTER
-			c.custom_minimum_size.x = 150
+			c.custom_minimum_size.x = 200
 			g.add_child(c)
 			var x := Ui.label("", 20, Ui.TEXT, Ui.bold)
 			c.add_child(x)
@@ -163,7 +163,7 @@ func _compare() -> void:
 			c.add_child(pb)
 			live(func() -> void:
 				var get_ := func(o: Faction) -> float:
-					return [float(o.total_pop()), o.fame, w.dip.strength(o), float(o.islands.size())][q]
+					return [float(o.total_pop()), o.fame, float(o.islands.size())][q]
 				var mx := 1.0
 				for o: Faction in l:
 					mx = maxf(mx, get_.call(o))

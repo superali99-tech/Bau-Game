@@ -423,8 +423,6 @@ static func portrait(who: String) -> Texture2D:
 
 ## Portraet zu einem Statthalter; Mitspieler ohne Portraet bekommen das Buergerzeichen.
 static func governor(f: Faction) -> Texture2D:
-	if f.npc:
-		return portrait("pirate")
 	if not f.ai and f.persona == "":
 		return portrait("hadrian")
 	return portrait(f.name.get_slice(" ", f.name.get_slice_count(" ") - 1).to_lower())

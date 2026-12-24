@@ -361,10 +361,9 @@ func _put_special(type: String, instant: bool) -> Building:
 	return b
 
 func connect_building(b: Building) -> bool:
-	var g := w.mil.nav.grid(rid)
+	var g := w.nav.grid(rid)
 	if g == null:
 		return false
-	w.mil.nav.set_mode(rid, NavGrid.FRIEND)
 	var start := Vector2i(-1, -1)
 	if b.def.place == "coast":
 		# Landseite
@@ -406,7 +405,7 @@ func nearest_road(c: Vector2i, except: Building = null) -> Vector2i:
 	return Vector2i(-1, -1)
 
 func road_between(a: Vector2i, b: Vector2i) -> bool:
-	var c := w.mil.nav.draft(a, b, func(i: int) -> bool: return w.road_ok(f, i) == "")
+	var c := w.nav.draft(a, b, func(i: int) -> bool: return w.road_ok(f, i) == "")
 	if c.is_empty():
 		return false
 	_lay(c)
