@@ -41,7 +41,7 @@ func _ready() -> void:
 
 func _idle() -> void:
 	await get_tree().process_frame
-	while main._busy or main.view == null:
+	while main._busy or (main.view == null and _arg("nomenu", "0") == "0"):
 		await get_tree().process_frame
 	await _frames(1)
 

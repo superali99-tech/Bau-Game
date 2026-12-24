@@ -72,10 +72,10 @@ void fragment() {
 	float foam = 0.0;
 	if (!river) {
 		float ph = depth * 2.1 + t * 0.62 + texture(tex_noise, p * 0.011).r * 6.0;
-		float line = smoothstep(0.62, 1.0, sin(ph)) * smoothstep(3.0, 0.35, depth);
+		float line = smoothstep(0.62, 1.0, sin(ph)) * smoothstep(1.9, 0.30, depth);
 		foam = line * smoothstep(0.28, 0.72, foam_tex + 0.12) * 0.85;
 		foam = max(foam, smoothstep(0.42, 0.05, depth) * smoothstep(0.22, 0.6, foam_tex + 0.15) * 0.9);
-		foam += smoothstep(1.0 - storm * 0.38, 1.32, foam_tex * 1.15 + (big - 0.5) * 0.8) * (0.02 + pax_wind.z * 0.14 + storm);
+		foam += smoothstep(1.0 - storm * 0.38, 1.32, foam_tex * 1.15 + (big - 0.5) * 0.8) * (0.01 + pax_wind.z * 0.10 + storm) * smoothstep(2.0, 7.0, depth);
 	} else {
 		foam = smoothstep(0.55, 1.1, foam_tex) * 0.28 + smoothstep(0.30, 0.03, depth) * smoothstep(0.2, 0.7, foam_tex) * 0.5;
 	}

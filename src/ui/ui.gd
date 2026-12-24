@@ -321,7 +321,8 @@ static func slider(lo: float, hi: float, v: float, step: float, cb: Callable) ->
 	s.custom_minimum_size = Vector2(200, 44)
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.focus_mode = Control.FOCUS_NONE
-	s.value_changed.connect(cb)
+	if cb.is_valid():
+		s.value_changed.connect(cb)
 	return s
 
 static func bar(col := GOLD, h := 16.0) -> ProgressBar:

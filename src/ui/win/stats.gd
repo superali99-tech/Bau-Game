@@ -100,13 +100,13 @@ func _finance() -> void:
 		v.add_child(Ui.title(Loc.t("ui.income" if side == 0 else "ui.expenses"), 22, Ui.GOOD if side == 0 else Ui.WARN))
 		if side == 0:
 			for t in 5:
-				_money_row(v, Icons.build("house", t + 1), Loc.t("ui.tax_of", [Loc.t("t.%d" % (t + 1))]), func() -> float: return f.pop[t] * DB.tiers[t].tax * DB.tax_steps[f.tax[t]] * (1.0 + f.bonus("tax")))
+				_money_row(v, Icons.build("house", t + 1), Loc.t("ui.tax_of", [Loc.t("t.%d" % (t + 1))]), func() -> float: return w.eco.tax_income(f, t))
 			_money_row(v, Icons.sym("diplomacy"), Loc.t("ui.treaty_income"), func() -> float: return w.dip.trade_income(f))
 			_money_row(v, Icons.sym("trade"), Loc.t("ui.trade_flow"), func() -> float: return f.trade_flow)
 			_money_row(v, Icons.good("money"), Loc.t("ui.other_income"), func() -> float:
 				var s := 0.0
 				for t in 5:
-					s += f.pop[t] * DB.tiers[t].tax * DB.tax_steps[f.tax[t]] * (1.0 + f.bonus("tax"))
+					s += w.eco.tax_income(f, t)
 				return f.income - s - w.dip.trade_income(f))
 		else:
 			var by := {}

@@ -26,6 +26,7 @@ var _net: Label
 var _fps: Label
 var _chat: LineEdit
 var _t := 0.0
+var _phase := 0
 var _talks: Array = []
 var _talking := false
 var _ended := false
@@ -73,7 +74,7 @@ func _ready() -> void:
 	add_child(_mini_box)
 	mini = Minimap.new(self)
 	_mini_box.add_child(mini)
-	var mb := Ui.vbox(4)
+	var mb := Ui.hbox(6)
 	mb.name = "MiniButtons"
 	add_child(mb)
 	mb.add_child(Ui.round_btn("home", _home, 46, {"tip": Loc.t("ui.go_home")}))
@@ -135,11 +136,12 @@ func _place() -> void:
 	_mini_box.position = Vector2(i.x + 4, h - ms - 4 - i.w)
 	_mini_box.size = Vector2(ms, ms)
 	var mb: Control = get_node("MiniButtons")
-	mb.position = Vector2(i.x + ms + 8, h - ms - i.w)
+	mb.position = Vector2(i.x + 14, h - ms - 62 - i.w)
 	build.position = Vector2(i.x + ms + 2, 0)
 	build.size = Vector2(w - i.x - i.z - ms - 2, h - i.w)
 	notes.position = Vector2(i.x + 8, ty + 6)
 	notes.size = Vector2(316, 0)
+	notes.limit = clampi(int((h - ms - 62 - ty - 240.0) / 58.0), 2, Notes.MAX)
 	_side.position = Vector2(w - i.z - 68, ty + 6)
 	inspector.position = Vector2(w - i.z - 76 - 384, ty + 6)
 	inspector.size = Vector2(384, minf(h - ty - 92 - i.w, 640.0))
@@ -301,22 +303,26 @@ func finale(won: bool, text: String) -> void:
 
 func _process(dt: float) -> void:
 	_t += dt
-	if _t >= 0.5:
+	# alle halbe Sekunde, die Leisten reihum in verschiedenen Bildern
+	if _t >= 0.5 / 6.0:
 		_t = 0.0
-		_refresh()
+		_phase = (_phase + 1) % 6
+		_refresh(_phase)
 	if _toast_t > 0.0:
 		_toast_t -= dt
 		_toast.modulate.a = clampf(_toast_t * 2.0, 0.0, 1.0)
 
-func _refresh() -> void:
+## Leisten auffrischen; phase waehlt eine davon, -1 alle.
+func _refresh(phase := -1) -> void:
 	var f := Game.f()
 	if f == null:
 		return
-	top.refresh()
-	notes.refresh()
-	build.refresh()
-	inspector.refresh()
-	army.refresh()
+	if phase >= 0 and phase < 5:
+		[top, notes, build, inspector, army][phase].refresh()
+		return
+	if phase < 0:
+		for x in [top, notes, build, inspector, army]:
+			x.refresh()
 	_set_badge("diplomacy", str(f.offers.size()) if f.offers.size() > 0 else "")
 	_set_badge("research", "!" if f.tech_now == "" and f.tech_rate > 0.0 and f.techs.size() < DB.research.size() else "")
 	var idle := 0

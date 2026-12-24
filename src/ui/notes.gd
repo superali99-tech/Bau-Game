@@ -15,6 +15,7 @@ var _quest_time: Label
 var _quest_btn: Button
 var _list: VBoxContainer
 var _open := true
+var limit := MAX
 
 func _init(h: Hud) -> void:
 	hud = h
@@ -69,7 +70,7 @@ func goals() -> void:
 		var r := Ui.hbox(7)
 		r.add_child(Ui.icon(Icons.sym("check") if ok else Icons.sym("target"), 19, Ui.GOOD if ok else Ui.GOLD))
 		var l := Ui.para(Loc.t(g.text), 18, Ui.DIM if ok else Ui.TEXT)
-		l.add_theme_constant_override("line_spacing", -5)
+		l.add_theme_constant_override("line_spacing", -3)
 		r.add_child(l)
 		if not ok and p[1] > 1.0:
 			r.add_child(Ui.label("%s/%s" % [Loc.short(floorf(p[0])), Loc.short(p[1])], 17, Ui.GOLD, Ui.bold))
@@ -155,7 +156,7 @@ func _on_note(fid: int, kind: String, key: String, args: Dictionary, pos: Vector
 		_: Sfx.play("chime", -6.0, 0.6)
 
 func push(kind: String, txt: String, pos := Vector2.ZERO) -> void:
-	while _list.get_child_count() >= MAX:
+	while _list.get_child_count() >= limit:
 		var o := _list.get_child(0)
 		_list.remove_child(o)
 		o.queue_free()
@@ -171,7 +172,7 @@ func push(kind: String, txt: String, pos := Vector2.ZERO) -> void:
 	m.add_child(h)
 	h.add_child(Ui.icon(Icons.sym(SYM.get(kind, "info")), 26, col))
 	var l := Ui.para(txt, 18)
-	l.add_theme_constant_override("line_spacing", -5)
+	l.add_theme_constant_override("line_spacing", -3)
 	l.max_lines_visible = 4
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	h.add_child(l)

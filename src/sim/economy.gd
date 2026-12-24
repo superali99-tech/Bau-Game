@@ -283,6 +283,13 @@ func recount() -> void:
 func agg(fid: int) -> Dictionary:
 	return _agg[fid] if fid < _agg.size() else {}
 
+## Steuereinnahmen eines Standes je Minute; schlecht versorgte Haeuser zahlen weniger.
+func tax_income(f: Faction, t: int) -> float:
+	var a := agg(f.id)
+	if a.is_empty() or a.pop[t] <= 0:
+		return 0.0
+	return a.pop[t] * DB.tiers[t].tax * DB.tax_steps[f.tax[t]] * (0.55 + 0.45 * a.basic[t] / a.pop[t]) * (1.0 + f.bonus("tax") + a.tax)
+
 func faction_step(f: Faction, dt: float) -> void:
 	if _agg.size() != w.factions.size():
 		recount()
@@ -305,10 +312,7 @@ func faction_step(f: Faction, dt: float) -> void:
 	# Steuern
 	var inc := 0.0
 	for t in 5:
-		if a.pop[t] > 0:
-			var sat: float = 0.55 + 0.45 * a.basic[t] / a.pop[t]
-			inc += a.pop[t] * DB.tiers[t].tax * DB.tax_steps[f.tax[t]] * sat
-	inc *= 1.0 + f.bonus("tax") + a.tax
+		inc += tax_income(f, t)
 	inc += w.dip.trade_income(f)
 	var up: float = a.up + w.mil.upkeep(f)
 	if f.ai:

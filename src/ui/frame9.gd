@@ -16,6 +16,10 @@ static func make(id: String, pad: Variant = null, tint_ := Color.WHITE, grow_ :=
 	if _tex == null:
 		_tex = load("res://assets/ui/frames.png")
 		_meta = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/frames.json"))
+	if not _meta.r.has(id):
+		# Rahmen ohne eigenes Bild fuer Zeiger/Druck: Grundbild getoent
+		tint_ *= Color(1.22, 1.18, 1.12) if id.ends_with("_hover") else Color(0.80, 0.78, 0.76)
+		id = id.trim_suffix("_hover").trim_suffix("_press").trim_suffix("_on")
 	var a: Array = _meta.r[id]
 	var f := Frame9.new()
 	f.region = Rect2(a[0], a[1], a[2], a[3])

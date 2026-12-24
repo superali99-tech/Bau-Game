@@ -37,14 +37,15 @@ func build() -> void:
 	_tree.draw.connect(_lines)
 	sc.add_child(_tree)
 	for b in 5:
-		var v := Ui.vbox(-2)
-		v.position = Vector2(0, b * (CARD.y + 11) + 4)
+		var v := Ui.vbox(-3)
+		v.position = Vector2(0, b * (CARD.y + 11) + 1)
 		v.size = Vector2(108, CARD.y)
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(Ui.icon(Icons.sym(SYMS[b]), 38, Ui.GOLD))
+		v.add_child(Ui.icon(Icons.sym(SYMS[b]), 34, Ui.GOLD))
 		var l := Ui.label(Loc.t("r.%d" % b), 17, Ui.GOLD, Ui.bold)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.clip_text = true
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_constant_override("line_spacing", -6)
 		v.add_child(l)
 		_tree.add_child(v)
 	for id: String in DB.research:
@@ -151,6 +152,7 @@ func _detail() -> void:
 	var id := sel
 	var act := Ui.btn("", func() -> void: Game.send({"do": "research", "tech": id}), {"style": "green", "pad": [18, 8, 18, 8], "min": Vector2(230, 62), "icon": "research", "icol": Color("f4ffd8")})
 	act.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	act.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	live(func() -> void:
 		var left: float = float(d.cost) - (f.tech_pts if f.tech_now == id else 0.0)
 		var t := Loc.t("ui.tech_info", [int(d.cost), Loc.dec(f.tech_rate, 1)])

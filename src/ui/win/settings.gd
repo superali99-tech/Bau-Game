@@ -27,14 +27,14 @@ func _exit_tree() -> void:
 func _row(key: String, c: Control, tip := "") -> void:
 	var h := Ui.hbox(16)
 	_view.add_child(h)
-	var v := Ui.vbox(-4)
+	var v := Ui.vbox(-1)
 	v.custom_minimum_size.x = 330
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_child(v)
 	v.add_child(Ui.label(Loc.t(key), 21))
 	if tip != "":
 		var t := Ui.para(Loc.t(tip), 16, Ui.DIM)
-		t.add_theme_constant_override("line_spacing", -5)
+		t.add_theme_constant_override("line_spacing", -3)
 		v.add_child(t)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(c)

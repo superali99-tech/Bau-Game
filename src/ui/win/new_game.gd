@@ -40,7 +40,7 @@ func build() -> void:
 	var mh := Ui.hbox(12)
 	v.add_child(mh)
 	for m: String in MAPS:
-		var b := Ui.tile(Vector2(0, 214), func() -> void:
+		var b := Ui.tile(Vector2(0, 222), func() -> void:
 			o.map = m
 			o.ai = mini(o.ai, max_ai(m))
 			_sync(), "card", 7)
@@ -55,7 +55,7 @@ func build() -> void:
 		bv.add_child(n)
 		var d := Ui.para(Loc.t("map.%s.d" % m), 16, Ui.DIM)
 		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		d.add_theme_constant_override("line_spacing", -5)
+		d.add_theme_constant_override("line_spacing", -2)
 		bv.add_child(d)
 		Ui.passive(b)
 		mh.add_child(b)

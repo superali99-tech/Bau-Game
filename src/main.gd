@@ -24,8 +24,13 @@ func _ready() -> void:
 	Net.snapshot.connect(_net_snapshot)
 	Net.closed.connect(_net_closed)
 	Cfg.changed.connect(_on_cfg)
-	await to_menu()
-	_script_args()
+	var a := _args()
+	if a.has("load"):
+		load_slot(a.load)
+	elif a.has("start"):
+		new_game({"mode": a.start, "map": a.get("map", "hesperia"), "difficulty": 1, "ai": int(a.get("ai", "3")), "seed": int(a.get("seed", "3")), "players": [{"name": "Marcus", "color": 0}]})
+	elif not a.has("nomenu"):
+		to_menu()
 
 # ---------------------------------------------------------------- Ablauf
 
@@ -341,14 +346,11 @@ func _back() -> void:
 		else:
 			hud.pause_menu()
 
-## Startwerte von der Befehlszeile (Entwicklung und Tests): -- start=endless map=hesperia | load=<Platz>
-func _script_args() -> void:
+## Startwerte von der Befehlszeile (Entwicklung und Tests): -- start=endless map=hesperia | load=<Platz> | nomenu=1
+func _args() -> Dictionary:
 	var a := {}
 	for s in OS.get_cmdline_user_args():
 		var kv := s.split("=", true, 1)
 		if kv.size() == 2:
 			a[kv[0]] = kv[1]
-	if a.has("load"):
-		load_slot(a.load)
-	elif a.has("start"):
-		new_game({"mode": a.start, "map": a.get("map", "hesperia"), "difficulty": 1, "ai": int(a.get("ai", "3")), "seed": int(a.get("seed", "3")), "players": [{"name": "Marcus", "color": 0}]})
+	return a
