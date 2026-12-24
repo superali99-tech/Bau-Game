@@ -4,6 +4,8 @@ extends Control
 
 const SIDE := [["people", "people"], ["trade", "trade"], ["research", "research"], ["diplomacy", "diplomacy"], ["army", "military"], ["goals", "wreath"], ["stats", "stats"]]
 
+const HOLDS := ["pause", "saves", "settings", "help"]     ## diese Fenster halten das Einzelspiel an
+
 var main: Node
 var view: WorldView
 var tools: Tools
@@ -15,6 +17,7 @@ var inspector: Inspector
 var army: ArmyBar
 var mini: Minimap
 var win: Win
+var _switching := false
 var _mini_box: PanelContainer
 var _side: VBoxContainer
 var _side_btn := {}
@@ -156,7 +159,9 @@ func _place() -> void:
 
 func tool_changed(on: bool) -> void:
 	if on and win:
+		_switching = true
 		win.close()
+		_switching = false
 	get_node("MiniButtons").visible = not on
 
 func close_inspector() -> void:
@@ -168,7 +173,9 @@ func close_inspector() -> void:
 func open(id: String, arg: Variant = null) -> void:
 	var was := win.id if win else ""
 	if win:
+		_switching = true
 		win.close()
+		_switching = false
 		win = null
 	if was == id and arg == null:
 		return
@@ -185,14 +192,24 @@ func open(id: String, arg: Variant = null) -> void:
 		"stats": x = WinStats.new()
 		"help": x = WinHelp.new()
 		"settings": x = WinSettings.new()
-		"saves": x = WinSaves.new(arg == "save")
+		"saves":
+			x = WinSaves.new(arg == "save")
+			x.chosen.connect(func(s: String) -> void: main.load_slot(s))
 	if x:
 		show_win(x, id)
+		if was == "pause":
+			# Unterfenster des Pausemenues fuehren dorthin zurueck
+			x.closed.connect(func() -> void:
+				if not _switching and win == null:
+					pause_menu())
 
 func show_win(x: Win, id: String) -> void:
 	x.hud = self
 	x.id = id
 	win = x
+	if id in HOLDS:
+		Game.hold += 1
+		x.tree_exited.connect(func() -> void: Game.hold = maxi(Game.hold - 1, 0))
 	x.closed.connect(func() -> void:
 		if win == x:
 			win = null)

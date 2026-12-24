@@ -48,6 +48,8 @@ func _process(dt: float) -> void:
 
 func fade_out() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Ui.passive(self)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var t := create_tween()
 	t.tween_property(self, "modulate:a", 0.0, 0.6)
 	t.tween_callback(queue_free)

@@ -31,6 +31,7 @@ var cells := {}                      ## markierte Weg-/Leitungszellen
 var moving: Building
 var rally_b: Building
 var touch := false
+var tap_ms := 700                    ## laenger gehalten ist kein Tippen mehr
 var sel: Building
 var sel_walker: PeopleView.Walker
 var squads := {}
@@ -54,7 +55,7 @@ var _snap_t := 0
 func setup(v: WorldView) -> void:
 	view = v
 	w = v.w
-	touch = DisplayServer.is_touchscreen_available()
+	touch = Cfg.mobile or DisplayServer.is_touchscreen_available()
 	ghost = Ghost.new()
 	view.add_child(ghost)
 	ghost.setup(w.map)
@@ -234,13 +235,14 @@ func _aim(screen: Vector2, snap := false) -> void:
 	if cell != before or rot != old_rot or snap:
 		_preview()
 
+## Tuer zum Weg drehen; ohne Weg in der Naehe wenigstens so, dass sie nicht zugebaut ist.
 func _face_road() -> void:
 	var c := _center()
+	var open := -1
 	for k in 4:
 		var q := (rot + k) % 4
 		var b := Building.new()
-		var d: Dictionary = DB.buildings[type]
-		b.def = d
+		b.def = DB.buildings[type]
 		b.rot = q
 		b.fit()
 		b.cx = roundi(c.x / 4.0 - b.w * 0.5)
@@ -250,6 +252,11 @@ func _face_road() -> void:
 			rot = q
 			_place_at(c)
 			return
+		if open < 0 and w.door_open(b.cx, b.cz, b.w, b.d, q):
+			open = q
+	if open >= 0 and open != rot:
+		rot = open
+		_place_at(c)
 
 func _preview() -> void:
 	if mode in ["place", "move"]:
@@ -422,7 +429,7 @@ func _commit_path() -> bool:
 		c.kind = GameWorld.DIRT
 	if Game.send(c) != "":
 		return false
-	Sfx.play("build", -4.0)
+	Sfx.play("road", -4.0)
 	path = PackedInt32Array()
 	_segs = []
 	_start = Vector2i(-1, -1)
@@ -764,7 +771,7 @@ func _touch(e: InputEvent) -> void:
 			if _fingers.is_empty():
 				if _own_drag and _drag:
 					_drag_end(e.position)
-				elif not _drag and _press_t > 0 and Time.get_ticks_msec() - _press_t < 700 and e.position.distance_to(_press) < 22.0:
+				elif not _drag and _press_t > 0 and Time.get_ticks_msec() - _press_t < tap_ms and e.position.distance_to(_press) < 22.0:
 					_tap(e.position)
 				_own_drag = false
 				_drag = false

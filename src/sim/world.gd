@@ -381,9 +381,21 @@ func find_near(f: Faction, type: String, x: int, z: int, rot: int, radius: int, 
 					var d: int = def.d if q % 2 == 0 else def.w
 					var px := x + dx - w / 2
 					var pz := z + dz - d / 2
-					if can_place(f, type, px, pz, q) == "":
+					if can_place(f, type, px, pz, q) == "" and (def.place == "coast" or door_open(px, pz, w, d, q)):
 						return {"x": px, "z": pz, "rot": q}
 	return {}
+
+## Die Tuer ist nicht zugebaut: Zelle davor frei, und von dort geht es weiter.
+func door_open(cx: int, cz: int, w: int, d: int, rot: int) -> bool:
+	var x := [cx + w / 2, cx + w, cx + w / 2, cx - 1][rot] as int
+	var z := [cz + d, cz + d / 2, cz - 1, cz + d / 2][rot] as int
+	if x < 1 or z < 1 or x >= N - 1 or z >= N - 1 or occ[z * N + x] != 0:
+		return false
+	var free := 0
+	for o: int in [1, -1, N, -N]:
+		if occ[z * N + x + o] == 0:
+			free += 1
+	return free > 1        # eine der freien Nachbarzellen gehoert zum Gebaeude selbst
 
 # ---------------------------------------------------------------- Bauen
 

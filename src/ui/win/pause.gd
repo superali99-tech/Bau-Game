@@ -6,7 +6,6 @@ func _init() -> void:
 	super(Loc.t("ui.menu"), Vector2(470, 640), "menu")
 
 func build() -> void:
-	Game.hold += 1
 	var v := Ui.vbox(9)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -31,6 +30,3 @@ func build() -> void:
 
 func _b(key: String, sym: String, cb: Callable) -> Button:
 	return Ui.btn(Loc.t(key), cb, {"min": Vector2(0, 56), "fs": 23, "icon": sym})
-
-func _exit_tree() -> void:
-	Game.hold = maxi(Game.hold - 1, 0)

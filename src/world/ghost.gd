@@ -9,6 +9,7 @@ const MONEY := Color(1.0, 0.72, 0.25)
 var map: MapData
 var _mi: MeshInstance3D
 var _mat: ShaderMaterial
+var _leaf: ShaderMaterial
 var _mm: MultiMesh
 var _mmi: MultiMeshInstance3D
 var _model := ""
@@ -17,8 +18,11 @@ func setup(m: MapData) -> void:
 	map = m
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://shaders/ghost.gdshader")
+	_mat.set_shader_parameter("tex_albedo", Mats.tex("building_albedo"))
+	_leaf = _mat.duplicate()
+	_leaf.set_shader_parameter("leaf", true)
+	_leaf.set_shader_parameter("tex_leaf", Mats.tex("foliage"))
 	_mi = MeshInstance3D.new()
-	_mi.material_override = _mat
 	_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_mi.visible = false
 	add_child(_mi)
@@ -43,9 +47,12 @@ func model(name_: String, xf: Transform3D, col: Color) -> void:
 	if name_ != _model:
 		_model = name_
 		_mi.mesh = Mats.mesh(name_) if name_ != "" and Mats.has_model(name_) else null
+		for i in _mi.mesh.get_surface_count() if _mi.mesh else 0:
+			_mi.set_surface_override_material(i, _leaf if _mi.mesh.surface_get_material(i) == Mats.foliage else _mat)
 	_mi.visible = _mi.mesh != null
 	_mi.transform = xf
 	_mat.set_shader_parameter("col", col)
+	_leaf.set_shader_parameter("col", col)
 
 func hide_model() -> void:
 	_mi.visible = false
