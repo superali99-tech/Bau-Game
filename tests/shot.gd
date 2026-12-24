@@ -14,7 +14,7 @@ func _ready() -> void:
 	if _arg("show", "0") == "1":
 		w = WorldSetup.showcase(int(_arg("seed", "4")))
 	else:
-		w = WorldSetup.create({"mode": _arg("mode", "endless"), "map": _arg("map", "hesperia"), "ai": int(_arg("ai", "0")), "seed": int(_arg("seed", "3")), "pirates": false, "players": [{"name": "Test", "color": 0}]})
+		w = WorldSetup.create({"mode": _arg("mode", "endless"), "map": _arg("map", "hesperia"), "ai": int(_arg("ai", "0")), "seed": int(_arg("seed", "3")), "players": [{"name": "Test", "color": 0}]})
 	var bot: Object = null
 	for i in int(float(_arg("min", "0")) * 300.0):
 		w.tick()
@@ -46,25 +46,6 @@ func _ready() -> void:
 			w.weather[k] = float(_arg(k, "0"))
 	w.weather_t = 1e9
 	v.atm.snap(w.weather)
-	if _arg("battle", "0") == "1":
-		w.dip.set_treaty(0, 1, "war", true)
-		var hc := w.market.main_harbor(w.factions[0])
-		var q := w.mil.nav.front(hc, -70.0)
-		c = q
-		for k in 3:
-			w.mil.spawn(0, ["legion", "archers", "cavalry"][k], q.x + (k - 1) * 22.0, q.y)
-			w.mil.spawn(1, ["auxilia", "legion", "archers"][k], q.x + (k - 1) * 22.0, q.y - 60.0)
-		var ids := []
-		for s in w.mil.of(0):
-			ids.append(s.id)
-			v.army.selected[s.id] = true
-		w.execute(0, {"do": "order", "ids": ids, "x": q.x, "z": q.y - 40.0, "attack": true})
-		var sea := w.mil.nav.front(hc, 90.0)
-		w.mil.spawn(0, "trireme", sea.x, sea.y)
-		w.mil.spawn(1, "liburna", sea.x + 40.0, sea.y + 12.0)
-		if _arg("sea", "0") == "1":
-			c = sea
-		v.rig.jump(Vector3(c.x, 0, c.y), float(_arg("dist", "300")))
 	var alpha := 0.0
 	var ticks := int(float(_arg("sim", "4")) * 5.0)
 	for i in ticks:

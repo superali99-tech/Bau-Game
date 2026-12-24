@@ -27,7 +27,7 @@ func _ready() -> void:
 	var us := Time.get_ticks_usec() - t
 	print("%d Takte, im Mittel %.0f us, laengster %.1f ms" % [ticks, float(us) / ticks, worst / 1000.0])
 	for f in w.factions:
-		print("%s: Geld %.0f (%+.0f/min) Einw. %s Zufr. %s Truppen %d Kraft %.0f Inseln %s" % [f.name, f.money, f.income - f.expense, f.pop, f.happy.map(func(x: float) -> int: return int(x)), w.mil.of(f.id).size(), w.mil.power(f.id), f.islands])
+		print("%s: Geld %.0f (%+.0f/min) Einw. %s Zufr. %s Schiffe %d Inseln %s" % [f.name, f.money, f.income - f.expense, f.pop, f.happy.map(func(x: float) -> int: return int(x)), f.routes.size(), f.islands])
 	var c := {}
 	for b in w.blist:
 		c[b.fid] = c.get(b.fid, 0) + 1

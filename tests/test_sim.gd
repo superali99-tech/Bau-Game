@@ -1,5 +1,5 @@
 extends Node
-## Automatische Pruefung der Simulation. Aufruf: godot --headless --path . res://tests/test_sim.tscn [-- only=militaer]
+## Automatische Pruefung der Simulation. Aufruf: godot --headless --path . res://tests/test_sim.tscn [-- only=werft]
 
 var bad := 0
 var n := 0
@@ -18,7 +18,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("only="):
 			only = a.substr(5)
-	for t in ["daten", "bauen", "wirtschaft", "haeuser", "wasser", "handel", "forschung", "diplomatie", "militaer", "ereignisse", "kampagne", "gleichlauf", "modi"]:
+	for t in ["daten", "bauen", "wirtschaft", "haeuser", "wasser", "handel", "forschung", "diplomatie", "werft", "ereignisse", "kampagne", "gleichlauf", "altstand", "modi"]:
 		if only != "" and not t in only.split(","):
 			continue
 		var a := Time.get_ticks_msec()
@@ -29,7 +29,7 @@ func _ready() -> void:
 	get_tree().quit(1 if bad > 0 else 0)
 
 func make(cfg := {}) -> GameWorld:
-	var c := {"mode": "endless", "map": "hesperia", "ai": 0, "seed": 3, "pirates": false, "events": false, "quests": false, "players": [{"name": "Test", "color": 0}]}
+	var c := {"mode": "endless", "map": "hesperia", "ai": 0, "seed": 3, "events": false, "quests": false, "players": [{"name": "Test", "color": 0}]}
 	c.merge(cfg, true)
 	return WorldSetup.create(c)
 
@@ -60,6 +60,27 @@ func t_daten() -> void:
 			ok(ResourceLoader.exists("res://assets/models/buildings/%s.glb" % id), "Modell " + id)
 		for q in ["b." + id, "bd." + id]:
 			ok(Loc.t(q) != q, "Text " + q)
+	var used := {"incense": true}       # grosse Feste verbrauchen Weihrauch
+	for id in DB.build_ids:
+		for part in ["cost", "in"]:
+			for g in DB.buildings[id][part]:
+				used[g] = true
+	for t in 5:
+		for part in ["basic", "comfort"]:
+			for g in DB.tiers[t][part].goods:
+				used[g] = true
+	for id in DB.units:
+		eq(DB.units[id].model.get_slice("_", 0), "ship", "nur Schiffe: " + id)
+		ok(ResourceLoader.exists("res://assets/models/units/%s.glb" % DB.units[id].model), "Modell " + id)
+		for g in DB.units[id].cost:
+			used[g] = true
+	for g in DB.good_ids:
+		ok(made.has(g) or _traded(g, "sell"), "Ware %s herstellbar oder zu kaufen" % g)
+		ok(used.has(g) or _traded(g, "buy"), "Ware %s hat einen Zweck" % g)
+	for q in ["weapons", "armor"]:
+		ok(not DB.goods.has(q), "keine Kriegsware " + q)
+	for q in SaveUpgrade.GONE_BUILDINGS:
+		ok(not DB.buildings.has(q) and not Loc.has("b." + q), "kein Kriegsgebaeude " + q)
 	for t in 5:
 		for part in ["basic", "comfort"]:
 			for g in DB.tiers[t][part].goods:
@@ -77,6 +98,13 @@ func t_daten() -> void:
 					var v := Vector2(d.cell[0] - s.cell[0], d.cell[1] - s.cell[1]).length()
 					near[d.type] = minf(near.get(d.type, INF), v)
 			ok(near.get("clay", INF) < 60.0 and near.get("stone", INF) < 75.0, "%s: Ton und Stein nahe Start %s" % [m, s.island], near)
+
+## Handelt eine der Staedte mit der Ware?
+func _traded(g: String, side: String) -> bool:
+	for c in DB.cities:
+		if g in DB.cities[c][side]:
+			return true
+	return false
 
 # ---------------------------------------------------------------- Bauen
 
@@ -118,7 +146,7 @@ func t_bauen() -> void:
 	rich(f)
 	var a := Vector2i(s.x, s.z)
 	var z2 := a + Vector2i(14, 9)
-	var cells := w.mil.nav.draft(a, z2, func(i: int) -> bool: return w.road_ok(f, i) == "")
+	var cells := w.nav.draft(a, z2, func(i: int) -> bool: return w.road_ok(f, i) == "")
 	ok(cells.size() > 14, "Strassenverlauf", cells.size())
 	eq(w.execute(0, {"do": "road", "cells": cells, "kind": 1}), "", "Weg bauen")
 	eq(w.road[cells[3]] & 3, 1, "Weg liegt")
@@ -232,7 +260,7 @@ func t_wasser() -> void:
 		return
 	run(w, 2.0)
 	ok(not w.ppl.is_fed(c), "ohne Leitung trocken")
-	var line := w.mil.nav.draft(q.door_cell(), Vector2i(c.cx + 1, c.cz - 1), func(i: int) -> bool: return w.aqua_ok(f, i) == "")
+	var line := w.nav.draft(q.door_cell(), Vector2i(c.cx + 1, c.cz - 1), func(i: int) -> bool: return w.aqua_ok(f, i) == "")
 	ok(line.size() > 3, "Leitungsverlauf", line.size())
 	eq(w.execute(0, {"do": "aqueduct", "cells": line}), "", "Aquaedukt bauen")
 	run(w, 1.0)
@@ -307,86 +335,97 @@ func t_diplomatie() -> void:
 	eq(w.execute(0, {"do": "offer", "to": 2, "kind": "trade", "gold": 0}), "", "Handelsvertrag")
 	ok(f.treaty[2].get("trade", false) and g.treaty[0].get("trade", false), "Vertrag gilt beidseitig")
 	run(w, 25.0)
+	var income := w.dip.trade_income(f)
+	ok(income > 0.0, "Handelsvertrag bringt Geld", income)
 	eq(w.execute(0, {"do": "offer", "to": 2, "kind": "ally", "gold": 0}), "", "Buendnis")
-	eq(w.execute(0, {"do": "declare", "to": 1}), "", "Kriegserklaerung")
-	ok(f.at_war(1), "Krieg")
-	eq(w.execute(0, {"do": "declare", "to": 1}), "err.already", "doppelte Kriegserklaerung")
-	w.dip.make_peace(0, 1)
-	ok(not f.at_war(1), "Frieden")
-	eq(w.execute(0, {"do": "declare", "to": 1}), "err.truce", "Waffenruhe")
-	w.dip._push_offer(f, w.factions[1], "tribute", 500.0)
+	ok(f.allied(2) and g.allied(0), "Buendnis gilt beidseitig")
+	ok(w.dip.trade_income(f) > income * 1.4, "Verbuendete handeln mehr", [income, w.dip.trade_income(f)])
+	eq(w.execute(0, {"do": "offer", "to": 2, "kind": "friend", "gold": 0}), "dip.wait", "Gesandter braucht eine Pause")
+	run(w, 25.0)
+	eq(w.dip.knowledge(f), 0.0, "ohne Freundschaft kein Wissen")
+	eq(w.execute(0, {"do": "offer", "to": 2, "kind": "friend", "gold": 0}), "", "Freundschaftsvertrag")
+	ok(f.befriended(2), "Freundschaft gilt")
+	eq(w.dip.knowledge(f), Diplomacy.KNOWLEDGE, "Freunde teilen Wissen")
+	var tech := ""
+	for id in DB.research:
+		if w.sci.can_start(f, id):
+			tech = id
+			break
+	w.execute(0, {"do": "research", "tech": tech})
+	run(w, 30.0)
+	ok(f.tech_rate >= Diplomacy.KNOWLEDGE and f.tech_pts > 0.0, "Wissen treibt die Forschung", [f.tech_rate, f.tech_pts])
+	eq(w.execute(0, {"do": "offer", "to": 2, "kind": "ally", "gold": 0}), "err.already", "doppelter Vertrag")
+	eq(w.execute(0, {"do": "cancel", "to": 2, "kind": "ally"}), "", "Buendnis kuendigen")
+	ok(not f.allied(2) and not g.allied(0), "Kuendigung gilt beidseitig")
+	for c: Dictionary in [{"do": "declare", "to": 1}, {"do": "train", "b": 1, "unit": "legion"}, {"do": "order", "ids": [1], "x": 9.0, "z": 9.0}, {"do": "offer", "to": 1, "kind": "tribute", "gold": 0}, {"do": "offer", "to": 1, "kind": "war", "gold": 0}]:
+		eq(w.execute(0, c), "err.unknown", "Kriegsbefehl abgeschafft: %s %s" % [c.do, c.get("kind", "")])
+	# schlechte Laune lehnt ab, ein grosszuegiges Beigeld hilft
+	w.dip.change(0, 1, -200.0)
+	ok(w.dip.willingness(w.factions[1], f, "ally", 0.0) < 0.0, "Fremde wollen kein Buendnis")
+	eq(w.execute(0, {"do": "offer", "to": 1, "kind": "ally", "gold": 0}), "dip.no", "Ablehnung")
+	# Vorschlag einer KI annehmen und ablehnen
+	f.offers.clear()
+	w.dip.push_offer(f, w.factions[1], "trade", 200.0)
+	w.dip.push_offer(f, w.factions[3], "friend", 0.0)
+	eq(f.offers.size(), 2, "zwei Vorschlaege")
 	var money := f.money
-	eq(w.execute(0, {"do": "answer", "id": f.offers[0].id, "yes": true}), "", "Tribut zahlen")
-	ok(f.money < money - 400.0, "Tribut abgebucht")
+	w.factions[1].money = 5000.0
+	eq(w.execute(0, {"do": "answer", "id": f.offers[0].id, "yes": true}), "", "Vorschlag annehmen")
+	ok(f.has_trade(1) and f.money >= money + 199.0, "Vertrag samt Beigabe", f.money - money)
+	eq(w.execute(0, {"do": "answer", "id": f.offers[0].id, "yes": false}), "", "Vorschlag ablehnen")
+	ok(not f.befriended(3) and f.offers.is_empty(), "Ablehnung ohne Folgen")
 	w.dispose()
 
-# ---------------------------------------------------------------- Militaer
 
-func t_militaer() -> void:
-	var w := make({"ai": 2})
+# ---------------------------------------------------------------- Werft
+
+func t_werft() -> void:
+	var w := make({"ai": 1})
 	var f := w.factions[0]
-	var g := w.factions[1]
+	var y := TownPlanner.of(w, f).put("shipyard", 1, true)
+	if not ok2(y != null, "Werft"):
+		return
+	f.money = 0.0
+	var build := {"do": "ship_build", "b": y.id, "type": "trader"}
+	eq(w.execute(0, build), "err.locked", "Schiff noch gesperrt")
+	f.brain["peak"] = [500, 500, 500, 0, 0]
+	eq(w.execute(0, build), "err.cost", "Schiff kostet")
 	rich(f)
-	f.free_build = true
-	var c := TownPlanner.of(w, f).put("castra", 1, true)
-	ok(c != null, "Militaerlager")
-	eq(w.execute(0, {"do": "train", "b": c.id, "unit": "legion"}), "", "Legion ausbilden")
-	run(w, 10.0)
-	eq(w.mil.of(0).size(), 1, "Legion steht")
-	var s := w.mil.of(0)[0]
-	var h := w.market.main_harbor(g)
-	for i in 9:
-		w.mil.spawn(0, "legion", s.x + i * 8.0, s.z)
-	w.mil.spawn(0, "ballista", s.x, s.z + 12.0)
-	w.mil.spawn(0, "archers", s.x + 12.0, s.z + 12.0)
-	eq(w.execute(0, {"do": "declare", "to": 1}), "", "Krieg erklaeren")
-	# Verteidiger
-	for i in 3:
-		var q := w.mil.nav.front(h, -20.0)
-		w.mil.spawn(1, "auxilia", q.x + i * 10.0, q.y)
-	var ids := []
-	for q in w.mil.of(0):
-		ids.append(q.id)
-	var t := w.mil.nav.front(h, -12.0)
-	eq(w.execute(0, {"do": "order", "ids": ids, "x": t.x, "z": t.y, "attack": true}), "", "Angriffsbefehl")
-	var sea := false
-	var rid: int = g.home
-	for i in 60:
-		run(w, 10.0)
-		for q in w.mil.of(0):
-			if q.at_sea:
-				sea = true
-		if w.owner[rid] == 0:
-			break
-	ok(sea, "Truppen setzen ueber")
-	eq(w.owner[rid], 0, "Insel erobert nach %.0f s" % w.time)
-	ok(not g.alive or g.islands.size() > 0, "Besiegter ausgeschieden")
-	ok(f.islands.has(rid), "Insel im Besitz")
+	f.all_unlocked = false
+	eq(w.execute(0, build), "err.nopop", "Schiff braucht Mannschaft")
+	var need: Array = DB.units.trader.pop
+	for i in 4:
+		TownPlanner.of(w, f).put("house", int(need[0]), true)
 	for b in w.own(0):
-		if b.fid != 0:
-			ok(false, "Besitzerliste stimmt")
-			break
-	# Seeschlacht
-	var hb := w.market.main_harbor(f)
-	var a := w.mil.nav.front(hb, 60.0)
-	var x := w.mil.spawn(0, "trireme", a.x, a.y)
-	w.execute(0, {"do": "declare", "to": 2})
-	var y := w.mil.spawn(2, "liburna", a.x + 60.0, a.y + 20.0)
-	w.execute(0, {"do": "order", "ids": [x.id], "x": y.x, "z": y.z, "attack": true, "tq": y.id})
-	run(w, 90.0)
-	ok(not w.mil.squads.has(y.id) and w.mil.squads.has(x.id), "Trireme versenkt Liburne")
-	# Wachturm
-	var tw := TownPlanner.of(w, f).put("tower", 1, true)
-	if ok2(tw != null, "Wachturm"):
-		var tc := tw.center()
-		var en := w.mil.spawn(2, "auxilia", tc.x + 24.0, tc.y + 10.0)
-		var hp := en.hp
-		run(w, 6.0)
-		ok(not w.mil.squads.has(en.id) or en.hp < hp, "Turm schiesst")
+		if b.tier == int(need[0]):
+			b.pop = 8
+	run(w, 1.0)
+	var pop := 0
+	for b in w.own(0):
+		if b.tier == int(need[0]):
+			pop += b.pop
+	var money := f.money
+	eq(w.execute(0, build), "", "Schiff bauen")
+	ok(money - f.money >= DB.units.trader.cost.money - 1.0, "Schiff bezahlt", money - f.money)
+	var pop2 := 0
+	for b in w.own(0):
+		if b.tier == int(need[0]):
+			pop2 += b.pop
+	eq(pop - pop2, int(need[1]), "Mannschaft angeheuert")
+	eq(w.execute(0, build), "", "zweites Schiff in der Schlange")
+	eq(w.execute(0, {"do": "ship_cancel", "b": y.id}), "", "zweites Schiff abbestellen")
+	eq(y.queue.size(), 1, "eins bleibt in Arbeit")
+	eq(w.execute(1, {"do": "ship_cancel", "b": y.id}), "err.unknown", "fremde Werft ist tabu")
+	eq(w.execute(0, {"do": "ship_build", "b": y.id, "type": "trireme"}), "err.unknown", "keine Kriegsschiffe")
+	run(w, DB.units.trader.time + 2.0)
+	eq(f.routes.size(), 1, "Schiff vom Stapel gelaufen")
+	eq(w.market.upkeep(f), float(DB.units.trader.up), "Unterhalt")
+	eq(w.execute(0, {"do": "route_del", "id": f.routes[0].id}), "", "Schiff abwracken")
+	eq(f.routes.size(), 0, "Schiff weg")
 	w.dispose()
 
 func t_ereignisse() -> void:
-	var w := make({"events": true, "pirates": true, "quests": true})
+	var w := make({"events": true, "quests": true})
 	var f := w.factions[0]
 	rich(f)
 	var kinds := {}
@@ -414,28 +453,58 @@ func t_ereignisse() -> void:
 	var m := f.money
 	eq(w.execute(0, {"do": "quest", "act": "deliver"}), "", "Auftrag erfuellen")
 	ok(f.money >= m + 90.0, "Belohnung")
-	w.ev.raid(f, 1.0)
-	ok(w.mil.of(w.ev.pirate_faction().id).size() > 0, "Piraten kommen")
-	run(w, 200.0)
-	ok(w.market.main_harbor(f) != null, "Hafen ueberlebt")
+	# Wachturm verhindert das Uebergreifen
+	for tower in [false, true]:
+		var v := make({"events": false})
+		var a := v.factions[0]
+		rich(a)
+		var tw: Building = TownPlanner.of(v, a).put("tower", 1, true) if tower else null
+		run(v, 3.0)
+		var src: Building = null
+		for q in v.own(0):
+			if q.is_house() and (not tower or v.ev._near(q, "tower")):
+				src = q
+		if not ok2(src != null, "Haus fuer den Brandversuch"):
+			continue
+		if tower:
+			ok(tw.active, "Turm besetzt", tw.why)
+		var hit := 0
+		for i in 60:
+			for q in v.own(0):
+				q.fire = 0.0
+				q.hp = q.def.hp
+			v.ev._burn.clear()
+			v.ev.ignite(src)
+			src.fire = 0.9
+			v.weather.rain = 0.0
+			for k in 60:
+				v.ev._fires(0.2)
+				src.hp = src.def.hp
+				src.fire = 0.9
+			hit += v.ev._burn.size() - 1
+		if tower:
+			eq(hit, 0, "Brand bleibt am Turm auf ein Haus begrenzt")
+		else:
+			ok(hit > 0, "ohne Turm springt Feuer ueber", hit)
+		v.dispose()
 	w.dispose()
 
 func t_kampagne() -> void:
-	var w := make({"mode": "campaign", "ai": 3, "pirates": true, "events": true})
+	var w := make({"mode": "campaign", "ai": 3, "events": true})
 	var f := w.factions[0]
 	ok(w.story.on and w.story.chapter == "c1", "Kapitel 1 laeuft")
 	rich(f)
 	f.money = 2.0e6
 	f.free_build = true
 	TownPlanner.of(w, f).put("market", 1, true)
-	var plan := ["well", "lumberjack", "lumberjack", "sawmill", "fishery", "grain_farm", "shrine", "sheep_farm", "weaver", "stone_quarry", "clay_pit", "charcoal_kiln", "brickworks", "shipyard", "tower", "tower", "castra",
+	var plan := ["well", "lumberjack", "lumberjack", "sawmill", "fishery", "grain_farm", "shrine", "sheep_farm", "weaver", "stone_quarry", "clay_pit", "charcoal_kiln", "brickworks", "shipyard", "vigiles", "tower", "tower",
 		"marble_quarry", "temple", "theater", "amphitheater", "palace", "colosseum"]
 	for t in plan:
 		if TownPlanner.of(w, f).put(t, 1, true) == null:
 			ok(false, "Bauplatz " + t)
 	for i in 14:
 		TownPlanner.of(w, f).put("house", 1, true)
-	for t in [2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]:
+	for t in [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]:
 		TownPlanner.of(w, f).put("house", t, true)
 	var seen := {}
 	var done := [false]
@@ -454,38 +523,31 @@ func t_kampagne() -> void:
 					w.market.add_ship(f, "trader")
 					w.execute(0, {"do": "route", "id": f.routes[0].id, "city": "neapolis", "sell": [["planks", 30]], "buy": []})
 				"c5":
-					var c: Building
-					for b in w.own(0):
-						if b.type == "castra":
-							c = b
-					for k in 4:
-						w.execute(0, {"do": "train", "b": c.id, "unit": "legion"})
+					w.execute(0, {"do": "fest"})
 				"c6":
 					w.execute(0, {"do": "story", "act": "deliver", "good": "marble"})
 				"c7":
-					w.dip.make_peace(0, 1)
-					w.dip.set_treaty(0, 1, "nap", true)
+					w.dip.change(0, 1, 100.0)
+					eq(w.execute(0, {"do": "offer", "to": 1, "kind": "friend", "gold": 0}), "", "Varro als Freund gewinnen")
 				"c8":
 					var q := TownPlanner.of(w, f).put("castellum", 1, true)
 					ok(q != null, "Kastell")
 				"c9":
 					f.fame_extra += 1000.0
-		if w.story.chapter == "c5" and w.story.count.has("raidstart"):
-			for s in w.mil.list.duplicate():
-				if w.factions[s.fid].npc:
-					w.mil.hurt(s, 1e6, 0)
 		if w.story.chapter == "":
 			break
+	seen.erase("")
+	eq(seen.size(), 9, "alle neun Kapitel gesehen")
 	ok(done[0], "Kampagne bis zum Ende spielbar", [w.story.chapter, w.story.progress, seen])
 	w.dispose()
 
 # ---------------------------------------------------------------- Gleichlauf und Spielstand
 
 func t_gleichlauf() -> void:
-	var cfg := {"ai": 4, "pirates": true, "events": true, "quests": true, "seed": 77, "players": [{"name": "A", "color": 0}, {"name": "B", "color": 1}]}
+	var cfg := {"ai": 4, "events": true, "quests": true, "seed": 77, "players": [{"name": "A", "color": 0}, {"name": "B", "color": 1}]}
 	var a := make(cfg)
 	var b := make(cfg)
-	var cmds := [[100, 0, {"do": "tax", "tier": 0, "step": 4}], [200, 1, {"do": "sell_now", "good": "planks", "amount": 20}], [300, 0, {"do": "declare", "to": 1}]]
+	var cmds := [[100, 0, {"do": "tax", "tier": 0, "step": 4}], [200, 1, {"do": "sell_now", "good": "planks", "amount": 20}], [300, 0, {"do": "offer", "to": 1, "kind": "trade", "gold": 0}], [320, 1, {"do": "answer", "id": 1, "yes": true}], [400, 1, {"do": "gift", "to": 3, "gold": 500}]]
 	for i in 6000:
 		for c in cmds:
 			if c[0] == i:
@@ -519,6 +581,40 @@ func t_gleichlauf() -> void:
 	a.dispose()
 	c.dispose()
 	d.dispose()
+
+## Spielstaende der ersten Fassung (mit Krieg) laden und friedlich weiterspielen.
+func t_altstand() -> void:
+	for f in ["krieg", "seekrieg"]:
+		var raw := FileAccess.get_file_as_bytes("res://tests/alt/%s.pax" % f)
+		if not ok2(raw.size() > 1000, "alter Spielstand " + f):
+			continue
+		var w := SaveGame.from_bytes(raw)
+		if not ok2(w != null, "laesst sich laden: " + f):
+			continue
+		for b in w.blist:
+			ok(DB.buildings.has(b.type) and b.hp <= b.def.hp, "Gebaeude gueltig", [b.type, b.hp])
+			if b.def.kind == "wall":
+				continue
+			for q in b.queue:
+				ok(DB.units.has(q[0]), "Warteschlange gueltig", q)
+		for g in w.factions:
+			for q in SaveUpgrade.GONE_GOODS:
+				ok(not g.stock.has(q) and not g.rules.has(q), "keine Waffen im Lager")
+			for id in g.treaty:
+				for k in g.treaty[id]:
+					ok(k in Diplomacy.KINDS, "Vertrag gueltig", k)
+			for o in g.offers:
+				ok(o.kind in Diplomacy.KINDS, "Vorschlag gueltig", o)
+			ok(Diplomacy.PERSONA.has(g.persona) or not g.ai, "Wesen gueltig", g.persona)
+		var pop := w.factions[0].total_pop()
+		run(w, 120.0)
+		ok(w.factions[0].total_pop() > pop * 0.6, "Stadt lebt weiter", [pop, w.factions[0].total_pop()])
+		while w.n % 5 != 4:
+			w.tick()
+		var c := SaveGame.from_bytes(SaveGame.to_bytes(w))
+		eq(SaveGame.checksum(c), SaveGame.checksum(w), "neu gespeichert und geladen")
+		c.dispose()
+		w.dispose()
 
 func t_modi() -> void:
 	var w := make({"mode": "creative"})

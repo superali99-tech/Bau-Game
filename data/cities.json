@@ -10,5 +10,5 @@
 	"corinthus": {"pos": [0.6215, 0.5312], "dist": 440, "buy": ["linen", "purple_dye", "perfume"], "sell": ["ceramics", "bronze", "figs", "columns"], "rep": 0},
 	"byzantium": {"pos": [0.7624, 0.3516], "dist": 620, "buy": ["wine", "furniture", "jewelry", "ceramics"], "sell": ["fish", "incense", "silk"], "rep": 25},
 	"alexandria": {"pos": [0.7828, 0.8646], "dist": 680, "buy": ["wood", "planks", "wine", "olive_oil", "resin"], "sell": ["papyrus", "glass", "linen", "spices", "incense"], "rep": 15},
-	"antiochia": {"pos": [0.9161, 0.6042], "dist": 720, "buy": ["garum", "togas", "glass", "furniture"], "sell": ["silk", "spices", "perfume", "ivory"], "rep": 30}
+	"antiochia": {"pos": [0.9161, 0.6042], "dist": 720, "buy": ["garum", "togas", "glass", "ivory", "furniture"], "sell": ["silk", "spices", "perfume"], "rep": 30}
 }

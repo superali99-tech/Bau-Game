@@ -1,8 +1,8 @@
 # PAX ROMANA – Empire of Rome
 
 3D-Aufbaustrategie im Jahr 117 n. Chr. für **Android** und **Windows**. Du bist römischer Statthalter und
-machst aus einer Handvoll Hütten eine Provinzhauptstadt mit Aquädukten, Thermen und Kolosseum: durch Handel,
-Diplomatie oder mit den Legionen.
+machst aus einer Handvoll Hütten eine Provinzhauptstadt mit Aquädukten, Thermen und Kolosseum: durch kluges Bauen,
+Handel und Diplomatie. Krieg gibt es in diesem Spiel nicht.
 
 ![Provinzhauptstadt](docs/bilder/stadt.jpg)
 
@@ -24,27 +24,25 @@ Die fertigen Dateien liegen nicht im Git-Verlauf, weil sie zu groß sind. `tools
 
 | | Maus und Tastatur | Berührung |
 |---|---|---|
-| Kamera schwenken | WASD, Pfeiltasten oder rechte Maustaste ziehen | Finger ziehen |
+| Kamera schwenken | WASD, Pfeiltasten oder mit gedrückter Maustaste ziehen | Finger ziehen |
 | Zoomen (bis auf Straßenebene) | Mausrad | zwei Finger spreizen |
 | Drehen und neigen | Q und E, mittlere Maustaste ziehen | zwei Finger drehen oder gemeinsam schieben |
 | Bauen | Baukarte wählen, klicken | Baukarte wählen, Ort antippen, Haken drücken |
 | Gebäude drehen, abbrechen | R, Esc | Knöpfe am Bauwerkzeug |
-| Truppen | Klick oder Rahmen wählt, Rechtsklick befiehlt | antippen wählt, Ziel antippen befiehlt |
 
 Alle Tasten stehen im Spiel unter *Einstellungen → Steuerung* und in der *Hilfe*.
 
 ## Was im Spiel steckt
 
-- **Bauen:** 115 Gebäude, dazu Straßen, Brücken, Aquädukte und Stadtmauern. Gebäude lassen sich ausbauen,
+- **Bauen:** 108 Gebäude, dazu Straßen, Brücken, Aquädukte und Stadtmauern. Gebäude lassen sich ausbauen,
   verschieben, stilllegen und abreißen.
-- **Wirtschaft:** 66 Waren in verzweigten Produktionsketten, Lager und Karren, Steuern je Stand, dynamische Preise nach
+- **Wirtschaft:** 64 Waren in verzweigten Produktionsketten, Lager und Karren, Steuern je Stand, dynamische Preise nach
   Angebot und Nachfrage, Handelsrouten zu 12 Städten rund um das Mittelmeer.
 - **Bevölkerung:** Bauern, Handwerker, Händler, Bürger und Patrizier mit eigenen Bedürfnissen, Berufen und
   Tagesabläufen. Jeder Einwohner lässt sich anklicken und verfolgen.
-- **Forschung:** 30 Entdeckungen in fünf Zweigen.
-- **Militär:** Legionen, Hilfstruppen, Bogenschützen, Reiterei, Belagerungsgerät und Kriegsschiffe; Piraten,
-  Belagerungen und Eroberungen.
-- **Diplomatie:** KI-Statthalter mit eigenem Charakter, Handelsabkommen, Bündnisse, Tribut, Krieg und Frieden.
+- **Forschung:** 24 Entdeckungen in vier Zweigen.
+- **Diplomatie:** Statthalter mit eigenem Charakter als friedliche Nachbarn: Geschenke, Handelsabkommen,
+  Freundschaften und Bündnisse, die Handel und Forschung beflügeln.
 - **Welt:** drei große Inselkarten, Tag und Nacht, vier Jahreszeiten, Regen, Schnee, Nebel und Sturm.
 - **Spielmodi:** Kampagne, Endlosspiel, Kreativmodus, Sandbox, Mehrspieler für bis zu acht Spieler und Koop.
 - Automatische und eigene Spielstände, Deutsch und Englisch, einstellbare Grafik.

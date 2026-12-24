@@ -3,7 +3,7 @@ extends Node
 func _ready() -> void:
 	var w := SaveGame.from_bytes(FileAccess.get_file_as_bytes("res://assets/maps/menu.pax"))
 	var hb := w.market.main_harbor(w.factions[0])
-	print("Hafen ", hb.center(), " rot ", hb.rot, " Front ", w.mil.nav.front(hb, 260.0))
+	print("Hafen ", hb.center(), " rot ", hb.rot, " Front ", w.nav.front(hb, 260.0))
 	var im := Image.create(360, 300, false, Image.FORMAT_RGB8)
 	var ox := 380
 	var oz := 560
@@ -17,7 +17,7 @@ func _ready() -> void:
 			for x in b.w:
 				var q := Vector2i(b.cx + x - ox, b.cz + z - oz)
 				if q.x >= 0 and q.y >= 0 and q.x < 360 and q.y < 300:
-					im.set_pixelv(q, {"harbor": Color.RED, "colosseum": Color.MAGENTA, "house": Color(0.8, 0.35, 0.2), "naval_base": Color.YELLOW, "shipyard": Color.ORANGE, "lighthouse": Color.WHITE}.get(b.type, Color(0.95, 0.9, 0.8)))
+					im.set_pixelv(q, {"harbor": Color.RED, "colosseum": Color.MAGENTA, "house": Color(0.8, 0.35, 0.2), "shipyard": Color.ORANGE, "lighthouse": Color.WHITE}.get(b.type, Color(0.95, 0.9, 0.8)))
 	for e: Array in MenuScene.LANES:
 		var pts := PackedVector2Array()
 		for q: Array in e[4]:

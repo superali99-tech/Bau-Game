@@ -21,8 +21,8 @@ CUT = [
 	("land", 337, 45, (1.03, 1.08, 1.08, .16)),
 	("handel", 382, 45, (1.06, 1.02, 1.04, 0)),
 	("forschung", 427, 23, (1.06, 1.02, 1.04, 0)),
-	("schlacht", 450, 90, (1.02, 1.06, 1.06, 0)),
-	("see", 540, 45, (1.02, 1.10, 1.10, .20)),
+	("markt", 450, 90, (1.03, 1.08, 1.08, .16)),
+	("flotte", 540, 45, (1.02, 1.10, 1.10, .20)),
 	("winter", 585, 22, (0.93, 1.12, 1.08, .18)),
 	("nacht", 607, 23, (1.38, 1.04, 1.12, .20)),
 	("logo", 630, 120, (0.62, 1.06, 1.05, .55)),
@@ -34,9 +34,9 @@ TITLES = [
 	("Vom kleinen Dorf", 95, 154, 92, 22),
 	("zur Metropole", 178, 223, 132, 80),
 	("Jeder Einwohner lebt seinen Tag", 294, 336, 72, 84),
-	("66 Waren, echte Produktionsketten", 339, 381, 72, 84),
-	("Führe deine Legionen", 497, 539, 100, 84),
-	("zu Land und zur See", 542, 584, 100, 84),
+	("64 Waren, echte Produktionsketten", 339, 381, 72, 84),
+	("Mach dein Volk glücklich", 468, 536, 92, 84),
+	("und Rom groß", 542, 584, 100, 84),
 ]
 SHAKE = {180: 9.0, 450: 8.0, 630: 10.0}     # Paukenschlaege: Bild -> Ausschlag in Punkten
 FLASH = {180: .10, 450: .30, 630: .85}
@@ -284,16 +284,10 @@ def sound(out):
 	put("sfx/open", F(382), -6); put("sfx/click", F(382) + .42, -3); put("sfx/click", F(382) + .75, -3)
 	put("sfx/coins", F(382) + .78, -5, .1)
 	put("sfx/open", F(427), -6); put("sfx/chime", F(427) + .12, -11)
-	# Schlacht
+	# Forum und Hafen
 	rush(15.0, .6, -20); hit(15.0, -6)
-	put("sfx/order", 15.02, -9); put("sfx/cheer", 15.05, -7, -.2, .84, fade=.1, length=2.9)
-	put("sfx/march", 15.0, -7); put("sfx/march", 16.45, -8)
-	for j in range(9):
-		put("sfx/clash", 15.5 + j * .27 + rng.uniform(-.05, .05), -9 + min(j, 5) * .8, rng.uniform(-.6, .6), rng.uniform(.86, 1.15))
-	for t, p in ((15.25, -.5), (15.8, .5), (16.6, -.4), (17.2, .5), (18.5, -.3), (19.0, .4)):
-		put("sfx/arrow", t, -5, p, rng.uniform(.9, 1.1))
+	put("ambience/city", 15.0, 2, fade=.08, length=2.95); put("sfx/cheer", 15.4, -11, -.2, fade=.3, length=2.4)
 	put("ambience/sea", F(540), -1, fade=.06, length=F(47), start=6)
-	put("sfx/splash", 18.25, -5, .3); put("sfx/splash", 18.95, -6, -.3, .9)
 	put("ambience/wind", F(585), 1, fade=.06, length=F(24), start=4)
 	put("ambience/crickets", F(607), -3, fade=.06, length=F(26))
 	rush(21.0, .9, -17); hit(21.0, -4)

@@ -5,7 +5,7 @@ extends Node
 
 const FPS := 30.0
 ## Laenge in Bildern; ein Takt der Musik sind 90 Bilder, geschnitten wird auf Schlaege.
-const LEN := {"hafen": 90, "bauen": 68, "wachsen": 67, "kolosseum": 67, "strasse": 45, "land": 45, "handel": 45, "forschung": 23, "schlacht": 90, "see": 45, "winter": 22, "nacht": 23, "logo": 120}
+const LEN := {"hafen": 90, "bauen": 68, "wachsen": 67, "kolosseum": 67, "strasse": 45, "land": 45, "handel": 45, "forschung": 23, "markt": 90, "flotte": 45, "winter": 22, "nacht": 23, "logo": 120}
 
 var v: WorldView
 var w: GameWorld
@@ -435,7 +435,7 @@ func _forschung() -> void:
 	_rich()
 	print("Fluss ", Game.f().flow)
 	var f := Game.f()
-	for id in ["plough", "rotation", "irrigation", "breeding", "apprentices", "workshops2", "mining", "surveying", "paved_roads", "cranes", "arches", "weights", "horrea", "census", "drill", "camp", "steel"]:
+	for id in ["plough", "rotation", "irrigation", "breeding", "apprentices", "workshops2", "mining", "surveying", "paved_roads", "cranes", "arches", "weights", "horrea", "census"]:
 		f.techs[id] = true
 	f.tech_now = "domes" if f.techs.has("opus") else "opus"
 	f.tech_pts = 310.0
@@ -447,55 +447,22 @@ func _forschung() -> void:
 			main.hud.open("research")
 			win.append(main.hud.win), 0.6)
 
-func _army(fid: int, list: Array, at: Vector2, dir: float) -> Array:
-	var ids := []
-	for q: Array in list:
-		var s := w.mil.spawn(fid, q[0], at.x + q[1] * dir, at.y + q[2])
-		s.hx = dir
-		s.hz = 0.0
-		ids.append(s.id)
-	return ids
-
-func _schlacht() -> void:
-	await _play()
-	_pointer()
-	v.fixed_day = 0.66
-	v.fixed_season = 0.7
-	Game.f().money = 9310.0
-	Game.w.weather = {"cloud": 0.4, "rain": 0.0, "snow": 0.0, "fog": 0.0, "storm": 0.0, "wind": 0.5}
-	Game.w.weather_t = 1e9
-	v.atm.snap(Game.w.weather)
-	w.dip.set_treaty(0, 1, "war", true)
-	var c := Vector2(1985, 2926)
-	var rows := [["legion", 0.0, -14.0], ["legion", 0.0, 0.0], ["legion", 0.0, 14.0], ["legion", 0.0, 28.0], ["auxilia", -2.0, -60.0], ["archers", -17.0, -8.0], ["archers", -17.0, 10.0], ["cavalry", -2.0, -31.0], ["cavalry", -12.0, -46.0]]
-	var mine := _army(0, rows, c + Vector2(-24, 0), 1.0)
-	var foes := _army(1, rows, c + Vector2(24, 0), -1.0)
-	main.hud.tools.select_squads(mine)
-	w.execute(0, {"do": "order", "ids": mine, "x": c.x + 14.0, "z": c.y, "attack": true})
-	w.execute(1, {"do": "order", "ids": foes, "x": c.x - 14.0, "z": c.y, "attack": true})
-	pointer.visible = false
-	await _take(func(t: float, s: float) -> void:
-		if s < 1.5:
-			_path([c + Vector2(4, 0), 104.0, 27.0, -24.0], [c + Vector2(2, 0), 82.0, 22.0, -8.0], s / 1.5)
-		else:
-			main.hud.visible = false
-			main.hud.tools.squads.clear()
-			_path([c + Vector2(-2, -4), 40.0, 9.0, -18.0, 30.0], [c + Vector2(0, -1), 31.0, 8.0, 4.0, 30.0], (s - 1.5) / 1.5), 8.4)
-
-func _see() -> void:
-	_open(SaveGame.load_world("trailer"), 0.70, 1.2, {"cloud": 0.45, "wind": 0.6})
-	w.dip.set_treaty(0, 1, "war", true)
-	var c := Vector2(2160, 2905)
-	var a := []
-	for q in [["trireme", -34.0, 0.0], ["trireme", -46.0, 26.0], ["liburna", -40.0, -24.0]]:
-		a.append(w.mil.spawn(0, q[0], c.x + q[1], c.y + q[2]).id)
-	var b := []
-	for q in [["trireme", 34.0, 6.0], ["liburna", 40.0, 30.0], ["liburna", 38.0, -20.0]]:
-		b.append(w.mil.spawn(1, q[0], c.x + q[1], c.y + q[2]).id)
-	w.execute(0, {"do": "order", "ids": a, "x": c.x + 20.0, "z": c.y, "attack": true})
-	w.execute(1, {"do": "order", "ids": b, "x": c.x - 20.0, "z": c.y, "attack": true})
+## Leben auf dem Forum: die Kamera gleitet zwischen den Leuten hindurch.
+func _markt() -> void:
+	_open(WorldSetup.showcase(4), 0.66, 0.8, {"cloud": 0.35, "wind": 0.4})
+	v.people.limit = 800
+	var c := _find("forum").center()
 	await _take(func(t: float, _s: float) -> void:
-		_path([c + Vector2(-6, -17), 92.0, 9.0, 34.0], [c + Vector2(0, -19), 74.0, 7.0, 12.0], t), 6.0)
+		_path([c + Vector2(18, 26), 62.0, 14.0, 28.0, 34.0], [c + Vector2(0, 4), 40.0, 10.0, -14.0, 34.0], t), 14.0)
+
+## Handelsschiffe laufen im Abendlicht ein und aus.
+func _flotte() -> void:
+	w = SaveGame.from_bytes(FileAccess.get_file_as_bytes("res://assets/maps/menu.pax"))
+	_open(w, 0.70, 1.2, {"cloud": 0.45, "wind": 0.6})
+	MenuScene.arrange(v)
+	var c := MenuScene.FOCUS * 4.0
+	await _take(func(t: float, _s: float) -> void:
+		_path([c + Vector2(40, 10), 150.0, 9.0, 120.0], [c + Vector2(30, 0), 120.0, 8.0, 104.0], t), 6.0, false)
 
 func _logo() -> void:
 	w = SaveGame.from_bytes(FileAccess.get_file_as_bytes("res://assets/maps/menu.pax"))

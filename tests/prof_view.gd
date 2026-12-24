@@ -7,7 +7,7 @@ func _ready() -> void:
 	v.setup(w, 0, {"detail": 2, "mirror": false})
 	var hb := w.market.main_harbor(w.factions[0]).center()
 	v.rig.jump(Vector3(hb.x, 0, hb.y - 160.0), 140.0)
-	var parts := {"rig": 0.0, "atm": 0.0, "water": 0.0, "modules": 0.0, "builds": 0.0, "people": 0.0, "ships": 0.0, "army": 0.0, "fx": 0.0, "ter": 0.0, "veg": 0.0, "tick": 0.0}
+	var parts := {"rig": 0.0, "atm": 0.0, "water": 0.0, "modules": 0.0, "builds": 0.0, "people": 0.0, "ships": 0.0, "fx": 0.0, "ter": 0.0, "veg": 0.0, "tick": 0.0}
 	var peak := 0.0
 	var n := 900
 	var sim := w.time
@@ -31,7 +31,6 @@ func _ready() -> void:
 		v.builds.update(dt, v.atm._t); q = Time.get_ticks_usec(); parts.builds += q - t; t = q
 		v.people.update(dt, sim, v.rig._focus, 90.0); q = Time.get_ticks_usec(); parts.people += q - t; t = q
 		v.ships.update(dt, sim, v.rig._focus, 90.0); q = Time.get_ticks_usec(); parts.ships += q - t; t = q
-		v.army.update(dt, sim, 90.0); q = Time.get_ticks_usec(); parts.army += q - t; t = q
 		v.fx.update(cam, dt, v.atm._t); q = Time.get_ticks_usec(); parts.fx += q - t; t = q
 		v.ter.flush(dt); v.ter.update_view(cam); q = Time.get_ticks_usec(); parts.ter += q - t; t = q
 		v.veg.update_view(cam, v.rig._focus, 90.0); q = Time.get_ticks_usec(); parts.veg += q - t; t = q

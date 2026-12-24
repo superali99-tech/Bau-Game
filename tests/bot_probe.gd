@@ -8,7 +8,7 @@ func _arg(k: String, d: String) -> String:
 	return d
 
 func _ready() -> void:
-	var w := WorldSetup.create({"mode": "endless", "map": _arg("map", "hesperia"), "ai": int(_arg("ai", "0")), "seed": int(_arg("seed", "3")), "difficulty": int(_arg("diff", "1")), "pirates": false, "events": _arg("ev", "1") == "1",
+	var w := WorldSetup.create({"mode": "endless", "map": _arg("map", "hesperia"), "ai": int(_arg("ai", "0")), "seed": int(_arg("seed", "3")), "difficulty": int(_arg("diff", "1")), "events": _arg("ev", "1") == "1",
 		"players": [{"name": "Bot", "color": 0}]})
 	var bot := TestBot.new(w)
 	var f := w.factions[0]

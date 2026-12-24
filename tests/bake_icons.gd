@@ -83,10 +83,10 @@ func _ready() -> void:
 		for t in 5:
 			jobs.append(["house%d" % (t + 1), Mats.mesh("house%d_a" % (t + 1)), 34.0, 30.0, 0.02])
 	elif _arg("set", "") == "units":
-		for u in ["legionary", "swordsman", "archer", "cavalry", "ballista", "ship_transport", "ship_trireme", "ship_trader", "ship_cog", "ship_pirate"]:
-			jobs.append([u, Mats.mesh(u), 28.0, 12.0 if not u.begins_with("ship") else 20.0, 0.02])
+		for u in ["ship_trader", "ship_cog"]:
+			jobs.append([u, Mats.mesh(u), 28.0, 20.0, 0.02])
 	elif _arg("set", "") == "busts":
-		for u in ["man_peasant", "man_worker", "man_merchant", "man_citizen", "man_patrician", "woman_a", "woman_b", "woman_noble", "officer", "legionary", "swordsman"]:
+		for u in ["man_peasant", "man_worker", "man_merchant", "man_citizen", "man_patrician", "woman_a", "woman_b", "woman_noble"]:
 			jobs.append([u, Mats.mesh(u), 24.0, 6.0, -1.0])
 	for j in jobs:
 		if only != "" and not j[0] in only.split(","):

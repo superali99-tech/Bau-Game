@@ -216,25 +216,6 @@ func _run(a: PackedStringArray) -> void:
 				main.view.rig.jump(Vector3(b.center().x, 0, b.center().y), 110.0)
 				await _frames(2)
 				await _tap_at(main.view.rig.cam.unproject_position(b.pos3() + Vector3(0, 2.5, 0)))
-		"foe":
-			# foe:TYP[:ABSTAND] - feindlicher Trupp vor dem Hafen
-			var q := w.mil.nav.front(w.market.main_harbor(Game.f()), -60.0)
-			for f in w.factions:
-				if f.npc:
-					w.mil.spawn(f.id, a[1], q.x + 10.0, q.y - (float(a[2]) if a.size() > 2 else 70.0))
-					break
-			await _frames(3)
-		"sqtap":
-			# sqtap:own|foe - ersten eigenen bzw. feindlichen Trupp antippen
-			for s in w.mil.list:
-				if (s.fid == Game.me) == (a[1] == "own") and w.mil.hostile(Game.me, s.fid) == (a[1] != "own"):
-					main.view.rig.jump(Vector3(s.x, 0, s.z), 120.0)
-					await _frames(3)
-					await _tap_at(main.view.rig.cam.unproject_position(Vector3(s.x, w.map.height(s.x, s.z) + 1.0, s.z)))
-					break
-		"squadinfo":
-			for s in w.mil.list:
-				print("expect Trupp %s F%d %s x=%.0f z=%.0f Maenner=%d Zustand=%d" % [s.type, s.fid, w.factions[s.fid].name, s.x, s.z, s.men(), s.state])
 		"sleep":
 			await get_tree().create_timer(float(a[1]), true, false, true).timeout
 		"pace":
@@ -316,16 +297,6 @@ func _run(a: PackedStringArray) -> void:
 			await _frames(2)
 		"money":
 			Game.f().money = float(a[1])
-		"army":
-			var hb := w.market.main_harbor(Game.f())
-			var q := w.mil.nav.front(hb, -60.0)
-			for t in ["legion", "archers", "cavalry", "auxilia"]:
-				w.mil.spawn(Game.me, t, q.x, q.y)
-				q.x += 20.0
-			await _frames(3)
-		"all":
-			main.hud.tools.select_squads(w.mil.of(Game.me).map(func(s: Squad) -> int: return s.id))
-			await _frames(3)
 		"save":
 			Game.save_to("test_ui", "Testlauf", true)
 			await _frames(3)
@@ -366,7 +337,6 @@ func _run(a: PackedStringArray) -> void:
 				"saves": v = SaveGame.list().size()
 				"win": v = 1.0 if main.hud.win and main.hud.win.id == a[4] else 0.0
 				"sel": v = 1.0 if main.hud.tools.sel and main.hud.tools.sel.type == a[4] else 0.0
-				"squads": v = main.hud.tools.squads.size()
 				_: v = w.count(Game.me, a[1])
 			var ok: bool = {">": v > float(a[3]), "<": v < float(a[3]), "=": v == float(a[3])}[a[2]]
 			print("expect %s = %s %s" % [":".join(a.slice(1)), v, "ok" if ok else "FEHLER"])

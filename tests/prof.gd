@@ -26,18 +26,17 @@ func _ready() -> void:
 		"recount(1/5)": w.eco.recount,
 		"fraktion": func() -> void:
 			for f in w.factions:
-				if f.alive and (w.n + f.id) % 5 == 0 and not f.npc:
+				if f.alive and (w.n + f.id) % 5 == 0:
 					w.eco.faction_step(f, 1.0)
 					w.ppl.faction_step(f, 1.0)
 					w.sci.step(f, 1.0)
 					w.market.faction_step(f, 1.0),
 		"dienste": w.ppl.update_services,
-		"militaer": w.mil.tick.bind(0.2),
 		"markt(1/5)": w.market.step.bind(1.0),
 		"ereignis(1/5)": w.ev.step.bind(1.0),
 		"diplomatie(1/5)": w.dip.step.bind(1.0),
 		"ki": w.ai.tick}
-	print("Gebaeude %d, Schmuck %d, gesamt %d, Trupps %d" % [w.blist.size(), w.dlist.size(), w.buildings.size(), w.mil.list.size()])
+	print("Gebaeude %d, Schmuck %d, gesamt %d" % [w.blist.size(), w.dlist.size(), w.buildings.size()])
 	for k in parts:
 		var c: Callable = parts[k]
 		var sum := 0

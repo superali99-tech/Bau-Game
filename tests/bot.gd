@@ -248,7 +248,7 @@ func _castellum_for(pos: Vector2i) -> Building:
 			if d < bd:
 				bd = d
 				from = q
-	var c := w.mil.nav.draft(from, goal_c, func(i: int) -> bool: return w.aqua[i] != 0 or w.aqua_ok(f, i) == "")
+	var c := w.nav.draft(from, goal_c, func(i: int) -> bool: return w.aqua[i] != 0 or w.aqua_ok(f, i) == "")
 	if c.is_empty():
 		log_lines.append("%.1f Aquaedukt: kein Weg" % (w.time / 60.0))
 		blocked["leitung"] = w.time + 120.0

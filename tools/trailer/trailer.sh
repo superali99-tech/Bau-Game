@@ -12,7 +12,7 @@ mkdir -p "$B/bilder"
 run() { "$GODOT" --path . --fixed-fps 30 --audio-driver Dummy --resolution "$1" res://tests/trailer.tscn -- nomenu=1 "${@:2}"; }
 # Spielstand fuer die Szenen mit Oberflaeche einmal erspielen
 [ -f "$B/partie" ] || { run 640x360 shot=vorbereiten min=36 && touch "$B/partie"; }
-for n in ${@:-hafen bauen wachsen kolosseum strasse land handel forschung schlacht see winter nacht logo}; do
+for n in ${@:-hafen bauen wachsen kolosseum strasse land handel forschung markt flotte winter nacht logo}; do
 	have=$(find "$B/bilder" -name "${n}_*.png" | wc -l)
 	run $([ $n = logo ] && echo 960x540 || echo 1920x1080) shot=$n dir="$B/bilder" from=$have
 done

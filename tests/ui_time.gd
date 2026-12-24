@@ -16,7 +16,7 @@ func _ready() -> void:
 	for i in 5:
 		await get_tree().process_frame
 	for round_ in 2:
-		for id in ["people", "trade", "research", "diplomacy", "army", "goals", "stats", "settings", "help", "saves", "pause"]:
+		for id in ["people", "trade", "research", "diplomacy", "goals", "stats", "settings", "help", "saves", "pause"]:
 			var t := Time.get_ticks_usec()
 			if id == "pause":
 				main.hud.pause_menu()
@@ -35,7 +35,7 @@ func _ready() -> void:
 			print("%d %-10s Aufbau %6.1f ms, zwei Bilder %6.1f ms" % [round_, id, (t1 - t) / 1000.0, (t2 - t1) / 1000.0])
 			main.hud.win.close()
 			await get_tree().process_frame
-	for c in ["infra", "housing", "food", "materials", "crafts", "public", "military"]:
+	for c in ["infra", "housing", "food", "materials", "crafts", "public"]:
 		var t := Time.get_ticks_usec()
 		main.hud.build.show_cat(c)
 		print("Rubrik %-10s %6.1f ms" % [c, (Time.get_ticks_usec() - t) / 1000.0])
