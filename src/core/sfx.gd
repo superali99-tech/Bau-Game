@@ -124,6 +124,8 @@ func ambience(levels: Dictionary, dt: float) -> void:
 			if s == null:
 				_amb[id] = null
 				continue
+			if s is AudioStreamOggVorbis:
+				s.loop = true
 			var p := AudioStreamPlayer.new()
 			p.bus = "Ambience"
 			p.stream = s

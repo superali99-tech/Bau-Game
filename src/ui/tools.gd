@@ -10,6 +10,7 @@ signal menu_wanted
 
 const N := MapData.SIZE
 const PATHS := ["road", "road_paved", "aqueduct", "wall"]
+const DEPOSITS := ["stone", "clay", "iron", "copper", "tin", "gold", "marble"]
 
 var view: WorldView
 var w: GameWorld
@@ -95,10 +96,44 @@ func start(m: String, what: Variant = null) -> void:
 			rally_b = what
 	select(null)
 	_army_clear()
-	if m in ["place", "move"] and touch:
+	if m == "place" and DB.buildings[type].place in DEPOSITS:
+		_to_deposit()
+	elif m in ["place", "move"] and touch:
 		var c := view.get_viewport().get_visible_rect().size * Vector2(0.5, 0.45)
 		_aim(c, true)
 	changed.emit()
+
+## Gruben brauchen ein Vorkommen: zum naechsten freien auf eigenem Boden schwenken.
+func _to_deposit() -> void:
+	var fo := view.rig._focus
+	var best := {}
+	var bd := INF
+	for d: Dictionary in free_deposits(DB.buildings[type].place):
+		var q := Vector2(d.cell[0] * 4.0 - fo.x, d.cell[1] * 4.0 - fo.z).length_squared()
+		if q < bd:
+			bd = q
+			best = d
+	if best.is_empty():
+		Game.refused.emit("err.nodeposit", {})
+		return
+	if bd > pow(view.rig.dist * 0.7, 2.0):
+		view.rig.fly_to(Vector3(best.cell[0] * 4.0, 0, best.cell[1] * 4.0), minf(view.rig.dist, 170.0))
+	if touch:
+		var q := w.find_near(f(), type, int(best.cell[0]), int(best.cell[1]), rot, 5, true)
+		if not q.is_empty():
+			cell = Vector2i(q.x, q.z)
+			rot = q.rot
+			_preview()
+
+func free_deposits(kind: String) -> Array:
+	return w.map.deposits.filter(func(d: Dictionary) -> bool:
+		return d.type == kind and w.occ[int(d.cell[1]) * N + int(d.cell[0])] == 0 and w.owner.get(int(d.island), -1) == f().id)
+
+## Gesuchtes Vorkommen des gewaehlten Gebaeudes, sonst "".
+func deposit_kind() -> String:
+	if mode in ["place", "move"] and DB.buildings[type].place in DEPOSITS:
+		return DB.buildings[type].place
+	return ""
 
 func cancel(emit := true) -> void:
 	mode = ""

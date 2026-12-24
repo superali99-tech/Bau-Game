@@ -21,7 +21,7 @@
 "s.market":["Marktversorgung","Market Access"],"s.water":["Wasser","Water"],"s.water2":["Fließendes Wasser","Running Water"],"s.religion":["Schrein","Shrine"],"s.religion2":["Tempel","Temple"],"s.tavern":["Taverne","Tavern"],"s.safety":["Feuerwache","Fire Watch"],
 "s.bath":["Badehaus","Bathhouse"],"s.bath2":["Thermen","Thermae"],"s.education":["Schule","School"],"s.education2":["Bibliothek","Library"],"s.culture":["Theater","Theatre"],"s.health":["Hospital","Hospital"],"s.entertainment":["Arena","Arena"],"s.entertainment2":["Große Spiele","Grand Games"],"s.justice":["Rechtsprechung","Justice"],
 
-"c.infra":["Infrastruktur","Infrastructure"],"c.housing":["Wohnen & Zierde","Housing & Ornaments"],"c.food":["Nahrung","Food"],"c.materials":["Rohstoffe","Materials"],"c.crafts":["Handwerk","Crafts"],"c.public":["Öffentlich","Public"],"c.military":["Militär","Military"],
+"c.infra":["Infrastruktur","Infrastructure"],"c.housing":["Wohnen","Housing"],"c.food":["Nahrung","Food"],"c.materials":["Rohstoffe","Materials"],"c.crafts":["Handwerk","Crafts"],"c.public":["Öffentlich","Public"],"c.military":["Militär","Military"],
 
 "b.road":["Weg","Dirt Road"],"bd.road":["Verbindet Gebäude mit Lagerhäusern. Ohne Weg kein Warentransport.","Connects buildings to warehouses. No road, no cartage."],
 "b.road_paved":["Pflasterstraße","Paved Road"],"bd.road_paved":["Karren rollen auf Pflaster deutlich schneller.","Carts travel much faster on paving."],

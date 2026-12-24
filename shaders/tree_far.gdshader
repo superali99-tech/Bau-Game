@@ -54,7 +54,9 @@ void fragment() {
 	float l = dot(c, vec3(0.3, 0.55, 0.15));
 	c = mix(c, vec3(1.8, 0.78, 0.18) * l, v_autumn * step(c.r * 0.9, c.g));
 	c = mix(c, vec3(0.82, 0.87, 0.94), pax_snow * smoothstep(0.75, 0.15, v_y) * 0.6);
-	ALBEDO = c * vec3(1.75, 1.55, 1.15) * mix(1.12, 0.66, v_y);
+	// Kontrast der Krone und unten im Eigenschatten
+	c *= mix(0.70, 1.16, smoothstep(0.02, 0.20, l));
+	ALBEDO = c * vec3(1.86, 1.52, 0.90) * mix(1.16, 0.52, v_y);
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
 	ROUGHNESS = 0.95;

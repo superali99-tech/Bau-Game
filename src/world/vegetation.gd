@@ -23,10 +23,16 @@ var _phase := 0
 var _grass: MultiMeshInstance3D
 var _grass_mat: ShaderMaterial
 var _quad: ArrayMesh
+var _open := {}                  ## Lichtungen um Rohstoffvorkommen
 
 func setup(m: MapData, free_test: Callable, ground: Texture2D) -> void:
 	map = m
 	is_free = free_test
+	for d: Dictionary in map.deposits:
+		for z in range(-3, 4):
+			for x in range(-3, 4):
+				if x * x + z * z <= 10:
+					_open[(int(d.cell[1]) + z) * N + int(d.cell[0]) + x] = true
 	far_material = ShaderMaterial.new()
 	far_material.shader = load("res://shaders/tree_far.gdshader")
 	far_material.set_shader_parameter("tex_imp", load("res://assets/textures/impostors.webp"))
@@ -91,7 +97,7 @@ func _generate(c: Vector2i) -> Array:
 		for x in range(c.x * C, mini(c.x * C + C, N - 1)):
 			i += 1
 			var kind := veg[i]
-			if kind == 0 or not is_free.call(i):
+			if kind == 0 or _open.has(i) or not is_free.call(i):
 				continue
 			kind -= 1
 			var r := (i * 374761393 + 668265263) & 0x7fffffff

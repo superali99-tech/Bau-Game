@@ -101,6 +101,7 @@ func to_menu(msg := "") -> void:
 	view = WorldView.new()
 	add_child(view)
 	await view.setup(w, 0, Cfg.view_preset(), _step)
+	view.audible = false
 	MenuScene.arrange(view)
 	_menu_t = 0.0
 	menu = MainMenu.new(self)

@@ -91,6 +91,13 @@ func _draw() -> void:
 			var c := w.factions[s.fid].color.lightened(0.35)
 			draw_circle(p, 3.4, Color(0, 0, 0, 0.8))
 			draw_circle(p, 2.4, c if not w.factions[s.fid].npc else Color(1.0, 0.15, 0.1))
+	var kind := hud.tools.deposit_kind()
+	if kind != "":
+		for d: Dictionary in hud.tools.free_deposits(kind):
+			var p := _to(Vector2(d.cell[0], d.cell[1]) * 4.0, r)
+			if full.has_point(p):
+				draw_circle(p, 5.0, Color(0, 0, 0, 0.85))
+				draw_circle(p, 3.6, Color(1.0, 0.86, 0.4))
 	# Blickfeld
 	var rig := hud.view.rig
 	var vs := get_viewport_rect().size

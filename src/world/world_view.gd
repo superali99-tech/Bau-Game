@@ -10,6 +10,9 @@ var atm: Atmosphere
 var veg: VegetationView
 var rig: CameraRig
 var fx: FxView
+var deposits: DepositView
+var sound := WorldSound.new()
+var audible := true             ## Kulisse im Hauptmenue bleibt ohne Weltgeraeusche
 var modules: ModuleView
 var builds: BuildingView
 var people: PeopleView
@@ -60,6 +63,9 @@ func setup(world: GameWorld, player: int, preset: Dictionary, step := Callable()
 	if step.is_valid():
 		await step.call(0.85)
 	w.cleared.connect(func(r: Rect2i) -> void: veg.invalidate(r))
+	deposits = DepositView.new()
+	add_child(deposits)
+	deposits.setup(w)
 	people = PeopleView.new()
 	add_child(people)
 	people.setup(w)
@@ -72,6 +78,7 @@ func setup(world: GameWorld, player: int, preset: Dictionary, step := Callable()
 	rig = CameraRig.new()
 	add_child(rig)
 	rig.map = w.map
+	sound.setup(w)
 	w.fx.connect(_on_fx)
 	atm.snap(w.weather)
 	apply(preset)
@@ -114,10 +121,13 @@ func update(dt: float, sim_time: float, keys := true) -> void:
 	water.update_view(rig.cam, atm.env)
 	modules.flush(2)
 	builds.update(dt, atm._t)
+	deposits.update(dt)
 	people.update(dt, sim, rig._focus, h)
 	ships.update(dt, sim, rig._focus, h)
 	army.update(dt, sim, h)
 	fx.update(cam, dt, atm._t)
+	if audible:
+		sound.update(dt, rig._focus, h)
 	ter.flush(dt)
 	ter.update_view(cam)
 	veg.update_view(cam, rig._focus, h)
@@ -127,6 +137,8 @@ func pick_building(screen: Vector2) -> Building:
 	return builds.pick(r[0], r[1], w.map.raycast(r[0], r[1]))
 
 func _on_fx(kind: String, a: Vector3, b: Vector3) -> void:
+	if kind != "fest":
+		sound.event(kind, a if a.y > 2.5 else surf(a), b)
 	match kind:
 		"fest":
 			var n := 0
@@ -134,6 +146,7 @@ func _on_fx(kind: String, a: Vector3, b: Vector3) -> void:
 				if n < 8 and o.def.has("service"):
 					n += 1
 					fx.burst(FxView.CONFETTI, o.pos3() + Vector3(0, 9, 0), 5.0, 34, 14.0)
+					sound.event(kind, o.pos3(), b)
 		"place":
 			fx.burst(FxView.DUST, a, 2.4, 10 + int(b.x * b.z * 0.3), minf(b.x, b.z) * 1.6)
 		"upgrade":

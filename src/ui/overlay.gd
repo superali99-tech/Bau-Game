@@ -32,6 +32,13 @@ func _collect() -> void:
 	if f == null:
 		return
 	var tm := hud.tools.mode
+	var kind := hud.tools.deposit_kind()
+	if kind != "":
+		var tx := Icons.good(kind + "_ore" if kind in ["iron", "copper", "tin", "gold"] else kind)
+		for d: Dictionary in hud.tools.free_deposits(kind):
+			var px: float = d.cell[0] * 4.0 + 2.0
+			var pz: float = d.cell[1] * 4.0 + 2.0
+			_marks.append([Vector3(px, w.map.height(px, pz) + 9.0, pz), tx, Color.WHITE, 40.0])
 	if h < 330.0:
 		var reach := maxf(h * 1.7, 90.0)
 		for b in w.own(f.id):

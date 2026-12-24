@@ -547,6 +547,7 @@
 "err.unowned": ["Baue zuerst einen Hafen auf dieser Insel", "Build a harbour on this island first"],
 "err.coast": ["Muss an der Küste stehen, mit der Front zum Wasser", "Must stand on the coast, facing the water"],
 "err.slope": ["Zu steil", "Too steep"],
+"err.nodeposit": ["Auf deinen Inseln liegt kein freies Vorkommen mehr. Erschließe eine weitere Insel.", "There is no free deposit left on your islands. Settle another island."],
 "err.deposit": ["Hier liegt kein passendes Vorkommen", "There is no matching deposit here"],
 "err.beach": ["Braucht Sandstrand", "Needs a sandy beach"],
 "err.nearwater": ["Muss nahe am Wasser stehen", "Must stand close to water"],

@@ -172,6 +172,8 @@ void fragment() {
 	if (rest > 0.02 && w_forest > 0.01) {
 		float w = rest * w_forest;
 		layer(5, p * 0.13, dx * 0.13, dy * 0.13, w, col, dn, rough);
+		// Schatten unter dem Kronendach, von oben und weitem kraeftiger
+		col *= 1.0 - w * mix(0.26, 0.50, far);
 		rest -= w;
 	}
 	if (rest > 0.02) {
