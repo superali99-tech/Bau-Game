@@ -12,6 +12,15 @@ const START := [
 	{"money": 7500.0, "goods": {"wood": 30, "planks": 40, "stone": 12, "tools": 12, "grain": 15, "fish": 12}},
 ]
 
+## Vorraete fuer den Anfang, je Statthalter nur einmal. Auch fuer Nachzuegler, die einen KI-Ort uebernehmen.
+static func start_kit(w: GameWorld, f: Faction) -> void:
+	if f.brain.get("kit", false):
+		return
+	f.brain["kit"] = true
+	var goods: Dictionary = START[clampi(int(w.cfg.get("difficulty", 1)), 0, 2)].goods
+	for g in goods:
+		f.stock[g] = maxf(f.stock.get(g, 0.0), float(goods[g]))
+
 ## cfg: mode, map, difficulty, seed, ai, players [{name, color, start}], events, fire, plague, quests, money ...
 static func create(cfg: Dictionary) -> GameWorld:
 	var w := GameWorld.new()
@@ -55,8 +64,7 @@ static func create(cfg: Dictionary) -> GameWorld:
 			if DB.buildings[d].ut == 1 and DB.buildings[d].un == 0:
 				f.unlocked[d] = true
 		if not f.ai:
-			for g in s0.goods:
-				f.stock[g] = float(s0.goods[g])
+			start_kit(w, f)
 			if mode == "sandbox" or mode == "creative":
 				f.all_unlocked = true
 				if mode == "sandbox":

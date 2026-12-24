@@ -422,6 +422,11 @@ func _build(type: String) -> void:
 		_fails += 1
 		return
 	var d: Dictionary = DB.buildings[type]
+	# wer einen KI-Ort uebernimmt, findet anfangs vielleicht leere Lager vor
+	var rich_by := Time.get_ticks_msec() + 12000
+	while Net.active and not Game.f().can_pay(w.cost_of(Game.f(), d)) and Time.get_ticks_msec() < rich_by:
+		await get_tree().process_frame
+	n = w.own(Game.me).size()
 	main.view.rig.jump(Vector3(q.x + d.w * 0.5, 0, q.z + d.d * 0.5) * 4.0, 110.0)
 	await _frames(2)
 	hud.build.show_cat(d.cat)
@@ -448,7 +453,7 @@ func _build(type: String) -> void:
 		await get_tree().process_frame
 	# ein uebernommener KI-Ort kann nebenbei selbst noch wachsen, Mitspieler im Koop bauen mit
 	var ok := w.own(Game.me).size() == n + 1 or Net.active and w.own(Game.me).size() > n
-	print("Bau %s: %s (%d -> %d)" % [type, "ok" if ok else "FEHLER " + hud.tools.err, n, w.own(Game.me).size()])
+	print("Bau %s: %s (%d -> %d)%s" % [type, "ok" if ok else "FEHLER " + hud.tools.err, n, w.own(Game.me).size(), "" if ok else " Geld %.0f Lager %s" % [Game.f().money, Game.f().stock]])
 	if not ok:
 		_fails += 1
 

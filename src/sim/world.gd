@@ -546,7 +546,9 @@ func execute_system(c: Dictionary) -> void:
 	match c.get("do", ""):
 		"ai":
 			f.ai = bool(c.on)
-			if f.ai and f.persona == "":
+			if not f.ai:
+				WorldSetup.start_kit(self, f)
+			elif f.persona == "":
 				f.persona = "builder"
 
 func _cmd_place(f: Faction, c: Dictionary) -> String:
