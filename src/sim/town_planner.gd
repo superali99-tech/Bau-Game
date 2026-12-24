@@ -265,8 +265,8 @@ func _put_forest(type: String, instant: bool) -> Building:
 		var n := 10 + ring * 2
 		for k in n:
 			var a := TAU * k / n + ring * 0.7
-			var x := cx + int(round(cos(a) * r))
-			var z := cz + int(round(sin(a) * r))
+			var x := cx + int(round(Det.cos(a) * r))
+			var z := cz + int(round(Det.sin(a) * r))
 			if x < 14 or z < 14 or x > N - 14 or z > N - 14 or w.map.region[z * N + x] != rid or w.occ[z * N + x] != 0:
 				continue
 			# grob vorpruefen, dann genau
@@ -327,8 +327,8 @@ func _put_special(type: String, instant: bool) -> Building:
 			var r := ring * 3
 			for k in 24:
 				var a := TAU * k / 24.0 + ring * 0.37
-				var x := cx + int(round(cos(a) * r))
-				var z := cz + int(round(sin(a) * r))
+				var x := cx + int(round(Det.cos(a) * r))
+				var z := cz + int(round(Det.sin(a) * r))
 				if x < 9 or z < 9 or x > N - 9 or z > N - 9 or w.map.region[z * N + x] != rid:
 					continue
 				if not w._near_type(x, z, 1, 1, 4, MapData.RIVER, MapData.ROCK):

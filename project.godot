@@ -23,6 +23,10 @@ buses/default_bus_layout="res://assets/audio/bus_layout.tres"
 DB="*res://src/core/db.gd"
 Loc="*res://src/core/loc.gd"
 Mats="*res://src/world/mats.gd"
+Cfg="*res://src/core/cfg.gd"
+Sfx="*res://src/core/sfx.gd"
+Net="*res://src/net/net.gd"
+Game="*res://src/core/game.gd"
 
 [debug]
 
@@ -53,6 +57,7 @@ pointing/android/enable_pan_and_scale_gestures=false
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=2
 renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="mobile"
 textures/vram_compression/import_s3tc_bptc=true

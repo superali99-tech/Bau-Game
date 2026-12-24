@@ -89,7 +89,13 @@ static func checksum(w: GameWorld) -> int:
 	return h
 
 static func to_bytes(w: GameWorld) -> PackedByteArray:
-	var raw := var_to_bytes(pack(w))
+	return _squeeze(freeze(w))
+
+## Unkomprimierter Abzug des Weltzustands; danach darf die Welt weiterlaufen.
+static func freeze(w: GameWorld) -> PackedByteArray:
+	return var_to_bytes(pack(w))
+
+static func _squeeze(raw: PackedByteArray) -> PackedByteArray:
 	var z := raw.compress(FileAccess.COMPRESSION_ZSTD)
 	var out := PackedByteArray()
 	out.resize(4)
@@ -111,26 +117,32 @@ static func from_bytes(b: PackedByteArray) -> GameWorld:
 static func path(slot: String) -> String:
 	return "%s/%s.pax" % [DIR, slot]
 
-static func write(slot: String, w: GameWorld, title: String, thumb: Image) -> bool:
-	DirAccess.make_dir_recursive_absolute(DIR)
-	var f0 := w.factions[0]
-	var meta := {"title": title, "mode": w.cfg.get("mode", "endless"), "map": w.map.id, "year": w.year(), "month": w.month(), "pop": f0.total_pop(), "money": int(f0.money),
+static func head(w: GameWorld, me: int, title: String) -> Dictionary:
+	var f := w.factions[me]
+	return {"title": title, "mode": w.cfg.get("mode", "endless"), "map": w.map.id, "year": w.year(), "month": w.month(), "pop": f.total_pop(), "money": int(f.money), "me": me,
 		"stamp": int(Time.get_unix_time_from_system()), "play": int(w.time), "chapter": w.story.chapter, "version": ProjectSettings.get_setting("application/config/version", "")}
+
+static func write(slot: String, w: GameWorld, title: String, thumb: Image) -> bool:
+	return store(slot, freeze(w), head(w, 0, title), thumb)
+
+## Schreibt einen Abzug; darf in einem Nebenfaden laufen.
+static func store(slot: String, raw: PackedByteArray, meta: Dictionary, thumb: Image) -> bool:
+	DirAccess.make_dir_recursive_absolute(DIR)
 	var png := PackedByteArray()
 	if thumb:
 		png = thumb.save_jpg_to_buffer(0.8)
-	var head := JSON.stringify(meta).to_utf8_buffer()
-	var body := to_bytes(w)
+	var head_ := JSON.stringify(meta).to_utf8_buffer()
+	var body := _squeeze(raw)
 	# erst vollstaendig schreiben, dann umbenennen: ein Absturz zerstoert keinen alten Stand
 	var tmp := path(slot) + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_buffer(MAGIC.to_ascii_buffer())
-	f.store_32(head.size())
+	f.store_32(head_.size())
 	f.store_32(png.size())
 	f.store_32(body.size())
-	f.store_buffer(head)
+	f.store_buffer(head_)
 	f.store_buffer(png)
 	f.store_buffer(body)
 	var ok := f.get_error() == OK

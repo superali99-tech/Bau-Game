@@ -79,10 +79,23 @@ func _init() -> void:
 	ai = AIGovernor.new(self)
 	story = Story.new(self)
 
+## Loest alle Ringverweise, damit der Speicher nach einer Partie frei wird.
 func dispose() -> void:
+	for sg: Dictionary in get_signal_list():
+		for c: Dictionary in get_signal_connection_list(sg.name):
+			c.signal.disconnect(c.callable)
 	for s in [net, eco, ppl, market, sci, dip, mil, ev, ai, story]:
 		if s:
+			for sg: Dictionary in s.get_signal_list():
+				for c: Dictionary in s.get_signal_connection_list(sg.name):
+					c.signal.disconnect(c.callable)
 			s.w = null
+	if mil and mil.nav:
+		mil.nav.w = null
+	for a in [blist, dlist, factions]:
+		a.clear()
+	for d in [buildings, _own, hubs, owner]:
+		d.clear()
 
 # ---------------------------------------------------------------- Uhr
 
@@ -549,6 +562,17 @@ func execute(fid: int, c: Dictionary) -> String:
 		"story": return story.command(f, c)
 		"cheat": return _cmd_cheat(f, c)
 	return "err.unknown"
+
+## Eingriffe der Spielleitung (Mehrspieler): Statthalter an die KI geben oder zuruecknehmen.
+func execute_system(c: Dictionary) -> void:
+	var f := faction(int(c.get("fid", -1)))
+	if f == null or f.npc:
+		return
+	match c.get("do", ""):
+		"ai":
+			f.ai = bool(c.on)
+			if f.ai and f.persona == "":
+				f.persona = "builder"
 
 func _cmd_place(f: Faction, c: Dictionary) -> String:
 	var type: String = c.type

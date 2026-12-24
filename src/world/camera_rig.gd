@@ -15,6 +15,7 @@ var dist := 190.0
 var bounds := Rect2(60, 60, 3970, 3970)
 var enabled := true
 var edge_scroll := true
+var one_finger := true          ## ein Finger schwenkt die Karte (aus, solange ein Werkzeug zieht)
 var pan_speed := 1.0
 var invert_rotate := false
 
@@ -140,6 +141,8 @@ func handle_input(e: InputEvent) -> bool:
 			return false
 		_touch[e.index] = e.position
 		if _touch.size() == 1:
+			if not one_finger:
+				return false
 			moved_px += e.relative.length()
 			if moved_px > 14.0:
 				gesture = true

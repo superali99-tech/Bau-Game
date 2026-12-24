@@ -56,7 +56,7 @@ func city_price(city: String, g: String) -> float:
 
 ## Preis nach Menge verschieben; q > 0 = Verkauf an den Markt.
 func shift(g: String, q: float) -> void:
-	mult[g] = clampf(mult.get(g, 1.0) * exp(-q / (2.0 * depth(g))), 0.30, 3.2)
+	mult[g] = clampf(mult.get(g, 1.0) * Det.exp(-q / (2.0 * depth(g))), 0.30, 3.2)
 
 func step(dt: float) -> void:
 	_t += dt
