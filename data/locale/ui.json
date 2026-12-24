@@ -408,7 +408,6 @@
 "ui.tax_of": ["Steuern: {0}", "Taxes: {0}"],
 "ui.treaty_income": ["Handelsverträge", "Trade agreements"],
 "ui.trade_flow": ["Warenhandel", "Goods trade"],
-"ui.other_income": ["Übrige Einnahmen", "Other income"],
 "ui.governor": ["Statthalter", "Governor"],
 
 "set.video": ["Grafik", "Graphics"],

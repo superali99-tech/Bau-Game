@@ -103,11 +103,6 @@ func _finance() -> void:
 				_money_row(v, Icons.build("house", t + 1), Loc.t("ui.tax_of", [Loc.t("t.%d" % (t + 1))]), func() -> float: return w.eco.tax_income(f, t))
 			_money_row(v, Icons.sym("diplomacy"), Loc.t("ui.treaty_income"), func() -> float: return w.dip.trade_income(f))
 			_money_row(v, Icons.sym("trade"), Loc.t("ui.trade_flow"), func() -> float: return f.trade_flow)
-			_money_row(v, Icons.good("money"), Loc.t("ui.other_income"), func() -> float:
-				var s := 0.0
-				for t in 5:
-					s += w.eco.tax_income(f, t)
-				return f.income - s - w.dip.trade_income(f))
 		else:
 			var by := {}
 			for b in w.own(f.id):

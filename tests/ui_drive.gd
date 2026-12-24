@@ -23,6 +23,7 @@ func _ready() -> void:
 		Cfg.mobile = true
 	for kv in _arg("cfg", "").split(";", false):
 		Cfg.v[kv.get_slice("=", 0)] = str_to_var(kv.get_slice("=", 1))
+	Cfg.apply_all()
 	main = load("res://src/main.tscn").instantiate()
 	main.flat = _arg("no3d", "0") == "1"
 	get_tree().root.add_child.call_deferred(main)
@@ -136,6 +137,8 @@ func _run(a: PackedStringArray) -> void:
 			main.hud.build.show_cat(a[1])
 		"place":
 			main.hud.tools.start("place", a[1])
+		"cancel":
+			main.hud.tools.cancel()
 		"tool":
 			main.hud.tools.start(a[1], a[2] if a.size() > 2 else "")
 		"sel":

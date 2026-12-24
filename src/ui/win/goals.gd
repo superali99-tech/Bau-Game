@@ -121,8 +121,10 @@ func build() -> void:
 		for d: Dictionary in w.map.deposits:
 			if int(d.island) == rid and not kinds.has(d.type):
 				kinds.append(d.type)
+		var ki := Ui.hbox(0)
+		q.add_child(ki)
 		for k: String in kinds.slice(0, 5):
-			q.add_child(Ui.icon(Icons.good({"iron": "iron_ore", "copper": "copper_ore", "tin": "tin_ore", "gold": "gold_ore"}.get(k, k)), 24))
+			ki.add_child(Ui.icon(Icons.good({"iron": "iron_ore", "copper": "copper_ore", "tin": "tin_ore", "gold": "gold_ore"}.get(k, k)), 23))
 		Ui.passive(t)
 		fl.add_child(t)
 		live(func() -> void:

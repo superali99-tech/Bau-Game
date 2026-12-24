@@ -143,6 +143,7 @@ func _place() -> void:
 	notes.size = Vector2(316, 0)
 	notes.limit = clampi(int((h - ms - 62 - ty - 240.0) / 58.0), 2, Notes.MAX)
 	_side.position = Vector2(w - i.z - 68, ty + 6)
+	build.set_gap(72 if ty + 6 + _side.get_combined_minimum_size().y > h - i.w - 250.0 else 0)
 	inspector.position = Vector2(w - i.z - 76 - 384, ty + 6)
 	inspector.size = Vector2(384, minf(h - ty - 92 - i.w, 640.0))
 	army.reset_size()

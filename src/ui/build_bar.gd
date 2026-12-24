@@ -6,6 +6,7 @@ var hud: Hud
 var tools: Tools
 var cat := ""
 var _strip: PanelContainer
+var _strip_box: MarginContainer
 var _row: HBoxContainer
 var _tabs := {}
 var _cards := {}
@@ -29,7 +30,10 @@ func _init(h: Hud) -> void:
 	_strip = Ui.panel("box", [10, 9, 10, 9])
 	_strip.mouse_filter = Control.MOUSE_FILTER_STOP
 	_strip.visible = false
-	add_child(_strip)
+	_strip_box = Ui.margin(0, 0, 0, 0)
+	_strip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_strip_box.add_child(_strip)
+	add_child(_strip_box)
 	var sc := Ui.scroll(true)
 	sc.custom_minimum_size.y = 146
 	sc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -76,6 +80,10 @@ func _tool_btn(t: String) -> void:
 	else:
 		show_cat("")
 		tools.start(t)
+
+## Rechts Platz lassen, damit die Leiste auf niedrigen Bildschirmen keine Knoepfe verdeckt.
+func set_gap(px: int) -> void:
+	_strip_box.add_theme_constant_override("margin_right", px)
 
 func show_cat(c: String) -> void:
 	cat = c
