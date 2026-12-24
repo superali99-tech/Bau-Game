@@ -20,13 +20,16 @@ var sim := 0.0                  ## geglaettete Spielzeit
 var fixed_day := -1.0           ## >= 0: Tageszeit festhalten (Menue, Bilder)
 var fixed_season := -1.0
 
-func setup(world: GameWorld, player: int, preset: Dictionary) -> void:
+## step(Anteil) wird zwischen den Abschnitten aufgerufen und darf warten, damit das Ladebild lebt.
+func setup(world: GameWorld, player: int, preset: Dictionary, step := Callable()) -> void:
 	w = world
 	me = player
 	var q: int = preset.get("detail", 2)
 	ter = TerrainView.new()
 	add_child(ter)
 	ter.setup(w.map)
+	if step.is_valid():
+		await step.call(0.2)
 	atm = Atmosphere.new()
 	add_child(atm)
 	atm.setup()
@@ -38,11 +41,15 @@ func setup(world: GameWorld, player: int, preset: Dictionary) -> void:
 	modules = ModuleView.new()
 	add_child(modules)
 	modules.setup(w, ter)
+	if step.is_valid():
+		await step.call(0.4)
 	builds = BuildingView.new()
 	add_child(builds)
 	builds.setup(w, ter, fx)
 	for b: Building in w.buildings.values():
 		modules.paint_rect(b.rect().grow(1))
+	if step.is_valid():
+		await step.call(0.6)
 	veg = VegetationView.new()
 	add_child(veg)
 	veg.density = [0.45, 0.7, 1.0, 1.0][q]
@@ -50,6 +57,8 @@ func setup(world: GameWorld, player: int, preset: Dictionary) -> void:
 	veg.shadows_far = q >= 2
 	veg.setup(w.map, w.has_vegetation, ter.ground_tex)
 	veg.build_all()
+	if step.is_valid():
+		await step.call(0.85)
 	w.cleared.connect(func(r: Rect2i) -> void: veg.invalidate(r))
 	people = PeopleView.new()
 	add_child(people)
@@ -119,6 +128,12 @@ func pick_building(screen: Vector2) -> Building:
 
 func _on_fx(kind: String, a: Vector3, b: Vector3) -> void:
 	match kind:
+		"fest":
+			var n := 0
+			for o in w.own(int(a.x)):
+				if n < 8 and (o.def.kind == "service" or o.def.get("unique", false)):
+					n += 1
+					fx.burst(FxView.CONFETTI, o.pos3() + Vector3(0, 9, 0), 5.0, 34, 14.0)
 		"place":
 			fx.burst(FxView.DUST, a, 2.4, 10 + int(b.x * b.z * 0.3), minf(b.x, b.z) * 1.6)
 		"upgrade":

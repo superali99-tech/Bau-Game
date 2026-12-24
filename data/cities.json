@@ -1,14 +1,14 @@
 {
-"roma":{"pos":[0.445,0.365],"dist":420,"buy":["bread","olive_oil","wine","marble","togas","statues","mosaics","jewelry","garum"],"sell":["scrolls","weapons","statues","bronze"],"rep":0},
-"ostia":{"pos":[0.430,0.385],"dist":380,"buy":["grain","wood","planks","bricks","amphorae","fish"],"sell":["tools","salt","rope","concrete"],"rep":0},
-"neapolis":{"pos":[0.470,0.410],"dist":360,"buy":["tunics","ceramics","figs","leather"],"sell":["wine","glass","bread","sand"],"rep":0},
-"massilia":{"pos":[0.290,0.300],"dist":520,"buy":["wine","lamps","ceramics","sandals"],"sell":["tin_ore","iron","hides","wool"],"rep":10},
-"tarraco":{"pos":[0.170,0.350],"dist":600,"buy":["furniture","glass","weapons"],"sell":["gold_ore","copper_ore","horses","garum"],"rep":20},
-"carthago":{"pos":[0.360,0.560],"dist":430,"buy":["tools","planks","iron","rope"],"sell":["grain","olives","purple_dye","ivory"],"rep":0},
-"syracusae":{"pos":[0.480,0.510],"dist":300,"buy":["stone","cheese","sausage","horses"],"sell":["grain","figs","fish","honey"],"rep":0},
-"athenae":{"pos":[0.650,0.470],"dist":470,"buy":["grain","papyrus","scrolls","bronze"],"sell":["marble","olive_oil","statues","honey"],"rep":10},
-"corinthus":{"pos":[0.620,0.490],"dist":440,"buy":["linen","purple_dye","perfume"],"sell":["ceramics","bronze","figs","columns"],"rep":0},
-"byzantium":{"pos":[0.780,0.340],"dist":620,"buy":["wine","furniture","jewelry","armor"],"sell":["fish","furniture","incense","silk"],"rep":25},
-"alexandria":{"pos":[0.850,0.740],"dist":680,"buy":["wood","planks","wine","olive_oil","resin"],"sell":["papyrus","glass","linen","spices","incense"],"rep":15},
-"antiochia":{"pos":[0.930,0.500],"dist":720,"buy":["garum","togas","glass","ivory","weapons"],"sell":["silk","spices","perfume","ivory"],"rep":30}
+	"roma": {"pos": [0.4082, 0.3073], "dist": 420, "buy": ["bread", "olive_oil", "wine", "marble", "togas", "statues", "mosaics", "jewelry", "garum"], "sell": ["scrolls", "weapons", "statues", "bronze"], "rep": 0},
+	"ostia": {"pos": [0.4, 0.3359], "dist": 380, "buy": ["grain", "wood", "planks", "bricks", "amphorae", "fish"], "sell": ["tools", "salt", "rope", "concrete"], "rep": 0},
+	"neapolis": {"pos": [0.4462, 0.3672], "dist": 360, "buy": ["tunics", "ceramics", "figs", "leather"], "sell": ["wine", "glass", "bread", "sand"], "rep": 0},
+	"massilia": {"pos": [0.2553, 0.2344], "dist": 520, "buy": ["wine", "lamps", "ceramics", "sandals"], "sell": ["tin_ore", "iron", "hides", "wool"], "rep": 10},
+	"tarraco": {"pos": [0.1667, 0.349], "dist": 600, "buy": ["furniture", "glass", "weapons"], "sell": ["gold_ore", "copper_ore", "horses", "garum"], "rep": 20},
+	"carthago": {"pos": [0.3613, 0.5729], "dist": 430, "buy": ["tools", "planks", "iron", "rope"], "sell": ["grain", "olives", "purple_dye", "ivory"], "rep": 0},
+	"syracusae": {"pos": [0.4667, 0.5573], "dist": 300, "buy": ["stone", "cheese", "sausage", "horses"], "sell": ["grain", "figs", "fish", "honey"], "rep": 0},
+	"athenae": {"pos": [0.6505, 0.5104], "dist": 470, "buy": ["grain", "papyrus", "scrolls", "bronze"], "sell": ["marble", "olive_oil", "statues", "honey"], "rep": 10},
+	"corinthus": {"pos": [0.6215, 0.5312], "dist": 440, "buy": ["linen", "purple_dye", "perfume"], "sell": ["ceramics", "bronze", "figs", "columns"], "rep": 0},
+	"byzantium": {"pos": [0.7624, 0.3516], "dist": 620, "buy": ["wine", "furniture", "jewelry", "armor"], "sell": ["fish", "furniture", "incense", "silk"], "rep": 25},
+	"alexandria": {"pos": [0.7828, 0.8646], "dist": 680, "buy": ["wood", "planks", "wine", "olive_oil", "resin"], "sell": ["papyrus", "glass", "linen", "spices", "incense"], "rep": 15},
+	"antiochia": {"pos": [0.9161, 0.6042], "dist": 720, "buy": ["garum", "togas", "glass", "ivory", "weapons"], "sell": ["silk", "spices", "perfume", "ivory"], "rep": 30}
 }

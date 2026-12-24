@@ -735,6 +735,8 @@ func _touch(e: InputEvent) -> void:
 				_drag = false
 				view.rig.one_finger = true
 	elif e is InputEventScreenDrag:
+		if not _fingers.has(e.index):
+			return
 		_fingers[e.index] = e.position
 		if _fingers.size() == 1 and not _drag and e.position.distance_to(_press) > 16.0:
 			_drag = true

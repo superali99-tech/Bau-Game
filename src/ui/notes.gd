@@ -126,10 +126,13 @@ static func text(key: String, args: Dictionary) -> String:
 		elif v is Array:
 			var l := PackedStringArray()
 			for x: Variant in v:
-				if x is Array and x.size() >= 2:
-					l.append("%s%d %s" % ["+" if x[1] > 0 else "−", absi(int(x[1])), Loc.good(x[0])])
-				elif x is String:
+				if x is String:
 					l.append(Loc.building(x) if Loc.has("b." + x) else x)
+			a[k] = ", ".join(l)
+		elif v is Dictionary:
+			var l := PackedStringArray()
+			for g: String in v:
+				l.append("%s%d %s" % ["+" if v[g] > 0 else "−", absi(int(v[g])), Loc.good(g)])
 			a[k] = ", ".join(l)
 		elif v is float or v is int:
 			a[k] = Loc.num(v)

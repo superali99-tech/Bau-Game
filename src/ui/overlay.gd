@@ -126,7 +126,7 @@ func _squads(cam: Camera3D, vr: Rect2) -> void:
 		draw_rect(r, f.color.darkened(0.25))
 		draw_rect(r, Ui.BAD if foe else Ui.GOLD, false, 1.6)
 		draw_colored_polygon(PackedVector2Array([Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.end.y), Vector2(p.x, r.end.y + 8.0 * k)]), f.color.darkened(0.25))
-		var sym := "anchor" if s.def.ship else {"archers": "bow", "cavalry": "horse", "ballista": "ram"}.get(s.type, "cat_military")
+		var sym: String = "anchor" if s.def.ship else {"archers": "bow", "cavalry": "horse", "ballista": "ram"}.get(s.type, "cat_military")
 		draw_texture_rect(Icons.sym(sym), Rect2(r.position + Vector2(5, 3) * k, Vector2(24, 24) * k), false, Color("fff3d0"))
 		var hp := clampf(s.hp / s.hp_max, 0.0, 1.0)
 		var b := Rect2(r.position.x + 3 * k, r.end.y - 9 * k, r.size.x - 6 * k, 5 * k)

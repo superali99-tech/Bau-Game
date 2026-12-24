@@ -36,6 +36,10 @@ func t(key: String, args: Variant = null) -> String:
 		return s.format(args)
 	return s.format(args if args is Array else [args])
 
+## Eintrag eines [de, en]-Paares in der aktuellen Sprache.
+func lang_pick(a: Array) -> String:
+	return a[lang] if lang < a.size() else str(a[0])
+
 func good(g: String) -> String:
 	return t("g." + g)
 

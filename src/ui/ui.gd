@@ -400,6 +400,34 @@ static func fill(c: Control) -> Control:
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	return c
 
+## Ausgesparte Raender (Kameraloch, runde Ecken) in Einheiten der Oberflaeche: links, oben, rechts, unten.
+static func insets(c: CanvasItem) -> Vector4:
+	if not Cfg.mobile:
+		return Vector4.ZERO
+	var win := Vector2(DisplayServer.window_get_size())
+	var safe := Rect2(DisplayServer.get_display_safe_area())
+	if win.x < 1.0 or safe.size.x < 1.0:
+		return Vector4.ZERO
+	var k := c.get_viewport_rect().size / win
+	var r := Vector4(maxf(safe.position.x, 0.0) * k.x, maxf(safe.position.y, 0.0) * k.y, maxf(win.x - safe.end.x, 0.0) * k.x, maxf(win.y - safe.end.y, 0.0) * k.y)
+	return Vector4(minf(r.x, 90.0), minf(r.y, 40.0), minf(r.z, 90.0), minf(r.w, 40.0))
+
+static var _faces := {}
+
+static func portrait(who: String) -> Texture2D:
+	if not _faces.has(who):
+		var p := "res://assets/ui/portraits/%s.webp" % who
+		_faces[who] = load(p) if ResourceLoader.exists(p) else Icons.sym("person")
+	return _faces[who]
+
+## Portraet zu einem Statthalter; Mitspieler ohne Portraet bekommen das Buergerzeichen.
+static func governor(f: Faction) -> Texture2D:
+	if f.npc:
+		return portrait("pirate")
+	if not f.ai and f.persona == "":
+		return portrait("hadrian")
+	return portrait(f.name.get_slice(" ", f.name.get_slice_count(" ") - 1).to_lower())
+
 static func ring_text(l: Label, col := Color(0, 0, 0, 0.85), w := 5) -> Label:
 	l.add_theme_color_override("font_outline_color", col)
 	l.add_theme_constant_override("outline_size", w)
