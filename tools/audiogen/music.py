@@ -1,7 +1,7 @@
 """Eigene Kompositionen fuer PAX ROMANA.
 
-Aufruf: python music.py [theme day1 day2 day3 night war fanfare defeat unlock alarm] [--check]
-Schreibt nach assets/audio/music bzw. assets/audio/sfx.
+Aufruf: python music.py [theme day1 day2 day3 night war fanfare defeat unlock alarm trailer] [--check]
+Schreibt nach assets/audio/music bzw. assets/audio/sfx, den Trailer nach builds/trailer.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -510,6 +510,62 @@ def alarm():
 	s.dyn("hn tb", [(0, 104), (0.13, 112), (0.4, 96), (0.6, 30)])
 	return s, dict(lufs=-16.0, length=2.9, fade_out=1.2, rt=2.0), ""
 
+# ------------------------------------------------------------------ Trailer (25 s, ein Takt = 3 s)
+def trailer():
+	s = Song(80, 4, seed=23)
+	har = "Dm:4 F/C:4 Bb:4 F:4 Gm7:2 A7:2 D:5"
+	# Auftakt
+	s.note("cb", 0, 4.2, 38, 84)
+	s.note("vc", 0, 4.2, 50, 80)
+	s.note("bdrum", 0, 4, 45, 96); s.note("taiko", 0, 4, 50, 84)
+	s.pads(0, "Dm:4 Bb:2 A7:2", "cb vc va vl2", 66)
+	s.pads(0, "Dm:4 Bb:2 A7:2", "ooh_ ooh ooh", 58, near=[50, 62, 69])
+	s.arp("harp", 0, "Dm:4 Bb:2 A7:2", [0, 2, 3, 4, 5, 6, 5, 4], 0.5, 66, 50)
+	s.play("hn", 0, "A3:1 D4:1.5 E4:.5 F4:1 | G4:1 F4:1 E4:1 C#4:1", vel=88)
+	s.ostinato("vaf", 1, "Bb:2 A7:2", ["0", "1", "2", "1"], 0.25, 70, 50, 0.7)
+	s.hits("taiko", 0, "..............x. X...x...X.x.xxxx", 55, 2, 0.25, 84)
+	s.roll("timp", 1, 4, "A2", 30, 104)
+	s.roll("kit", 1, 4, SWELL, 8, 100, 16)
+	# Alle
+	s.play("tp hn vl1^", 2, "D4:3 A4:1 | C5:2 Bb4:1 A4:1 | D5:3 E5:1 | C5:3 A4:1 | Bb4:1 D5:1 C#5:1 E5:1 | D5:5", vel=104, check=False)
+	s.play("fl^ ob^", 2, "D4:3 A4:1 | C5:2 Bb4:1 A4:1 | D5:3 E5:1 | C5:3 A4:1 | Bb4:1 D5:1 C#5:1 E5:1 | D5:5", vel=88, check=False)
+	s.pads(2, har, "tu tb tb tb", 92, near=[34, 46, 53, 58])
+	s.pads(2, har, "cb vc va", 94)
+	s.pads(2, har, "choir_ choir choir choir", 92, near=[50, 62, 67, 74])
+	run = "Dm:4 F/C:4 Bb:4 F:4 Gm7:2 A7:2"
+	s.ostinato("vaf", 2, run, ["0", "1", "2", "3", "2", "1", "2", "1"], 0.25, 76, 50, 0.7)
+	s.ostinato("vl2f", 2, run, ["2", "3", "4", "3", "2", "3", "4", "3"], 0.25, 74, 55, 0.7)
+	s.ostinato("vcf", 2, run, ["0", None, "0", None, "0", "0", "0", None], 0.5, 86, 38, 0.6)
+	s.arp("harp", 2, run, [0, 2, 4, 6, 8, 6, 4, 2], 0.5, 80, 46)
+	for i, n in enumerate(["D2", "C2", "Bb2", "F2"]):
+		s.hits("timp", 2 + i, "X.....xx" if i % 2 == 0 else "X...x.x.", n, 1, 0.5, 98)
+	s.hits("bdrum", 2, "X.......x..o....", 48, 5, 0.5, 96)
+	s.hits("taiko", 2, "X...x..xx...x.x.", 55, 3, 0.5, 84)
+	s.hits("kit", 2, "x..xx.x.x..xx.xx", SNARE, 3, 0.5, 58)
+	# Schlacht: durchgehende Sechzehntel
+	s.hits("taiko", 5, "X..x..X.x.X.x.xx X..x..X.x.xxX.x.", 52, 2, 0.25, 94)
+	s.hits("kit", 5, "..x...x.x.x...xx ..x...x.xxx.x.xx", SNARE, 2, 0.25, 70)
+	s.roll("timp", 6, 4, "A2", 44, 112)
+	s.roll("kit", 6, 4, SWELL, 10, 108, 16)
+	for b, v in ((2, 108), (4, 92), (5, 100), (7, 118)):
+		s.note("kit", b * 4, 4, CRASH, v)
+	# Schlussakkord zum Schriftzug
+	s.note("tbell", 28, 5, 62, 92)
+	s.note("bdrum", 28, 5, 45, 118); s.note("taiko", 28, 5, 50, 112)
+	s.roll("timp", 7, 4.5, "D2", 112, 30)
+	s.arp("harp", 7, "D:2", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], 0.125, 72, 50, 98)
+	s.mark(2, har)
+	s.dyn("cb vc", [(0, 58), (1, 66), (1.95, 92), (2, 106), (6, 104), (7, 114), (7.6, 96), (8.25, 20)])
+	s.dyn("va vl2 vl1", [(0, 40), (1, 60), (1.95, 96), (2, 104), (6, 108), (7, 118), (7.6, 96), (8.25, 16)])
+	s.dyn("ooh", [(0, 44), (1, 60), (1.95, 84)])
+	s.dyn("hn", [(0, 76), (1, 88), (1.95, 104), (2, 102), (6, 110), (7, 118), (7.6, 92), (8.25, 14)])
+	s.dyn("tp", [(2, 98), (4, 104), (6, 108), (7, 116), (7.6, 90), (8.25, 12)])
+	s.dyn("tb tu", [(2, 96), (6, 100), (7, 114), (7.6, 88), (8.25, 12)])
+	s.dyn("choir", [(2, 98), (6, 106), (7, 118), (7.6, 100), (8.25, 14)])
+	s.dyn("fl ob", [(2, 90), (7, 100), (8.25, 14)])
+	s.dyn("vaf vl2f vcf", [(1, 40), (1.95, 80), (2, 86), (5, 94), (7, 96)])
+	return s, dict(lufs=-14.0, length=25.0, fade_out=1.6, rt=2.4), "hn tp vl1 fl"
+
 MUSIC = ["theme", "day1", "day2", "day3", "night", "war"]
 STING = ["fanfare", "defeat", "unlock", "alarm"]
 
@@ -525,6 +581,9 @@ if __name__ == "__main__":
 			continue
 		x = s.render(**kw)
 		out = os.path.join(ROOT, "assets/audio", "music" if n in MUSIC else "sfx", n + ".ogg")
+		if n == "trailer":          # gehoert nicht ins Spiel
+			out = os.path.join(ROOT, "builds", "trailer", "musik.ogg")
+			os.makedirs(os.path.dirname(out), exist_ok=True)
 		save_ogg(out, x, 4.0 if n in MUSIC else 4.0)
 		if prev:
 			spectro(os.path.join(prev, "au_%s.png" % n), x, n)

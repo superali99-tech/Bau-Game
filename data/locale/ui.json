@@ -295,7 +295,7 @@
 "ui.ship_1": ["Fährt nach {0}", "Sailing to {0}"],
 "ui.ship_2": ["Handelt in {0}", "Trading in {0}"],
 "ui.ship_3": ["Auf dem Heimweg von {0}", "Returning from {0}"],
-"ui.ship_profit": ["Letzte Fahrt: {0} Denare, {1} Fahrten", "Last trip: {0} denarii, {1} trips"],
+"ui.ship_profit": ["Zuletzt {0} · {1} Fahrten", "Last trip {0} · {1} trips"],
 "ui.pick_city": ["Wähle auf der Karte eine Stadt als Ziel.", "Choose a destination city on the map."],
 "ui.trip": ["Eine Rundfahrt dauert etwa {0}. Laderaum: {1}", "A round trip takes about {0}. Hold: {1}"],
 "ui.scrap_ask": ["Dieses Schiff abwracken? Ein Teil des Holzes kommt zurück.", "Scrap this ship? Part of the timber is returned."],

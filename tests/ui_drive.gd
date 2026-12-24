@@ -185,6 +185,13 @@ func _run(a: PackedStringArray) -> void:
 				print("Knopf fehlt: ", a[1])
 				_fails += 1
 				return
+			# wie ein Spieler erst hinblaettern, wenn der Eintrag ausserhalb der Liste liegt
+			var up := b.get_parent()
+			while up:
+				if up is ScrollContainer:
+					up.ensure_control_visible(b)
+					await _frames(2)
+				up = up.get_parent()
 			await _tap_at(b.get_global_rect().get_center())
 		"wtap":
 			await _tap_at(_cell(int(a[1]), int(a[2])))
@@ -397,7 +404,7 @@ func _drag_to(p: Vector2, q: Vector2) -> void:
 	_touch(q, false)
 	await _frames(3)
 
-func _cell(x: int, z: int) -> Vector2:
+func _cell(x: float, z: float) -> Vector2:
 	return main.view.rig.cam.unproject_position(Vector3(x * 4.0 + 2.0, Game.w.map.height(x * 4.0 + 2.0, z * 4.0 + 2.0), z * 4.0 + 2.0))
 
 func _find_btn(n: Node, text: String) -> Button:
@@ -409,9 +416,18 @@ func _find_btn(n: Node, text: String) -> Button:
 		var x := _find_btn(c, text)
 		if x:
 			return x
-		if c is Button and (c.text == text or c.tooltip_text == text) and not c.disabled:
+		if c is Button and not c.disabled and (c.text == text or c.tooltip_text == text or _titled(c, text)):
 			return c
 	return null
+
+## Kachel, deren Ueberschrift dieser Text ist (Kartenauswahl)
+func _titled(b: Button, text: String) -> bool:
+	if b.text != "":
+		return false
+	for l: Label in b.find_children("*", "Label", true, false):
+		if l.text == text:
+			return true
+	return false
 
 func _last(type: String) -> Building:
 	var r: Building = null
@@ -451,7 +467,7 @@ func _build(type: String) -> void:
 	await _tap_at(card.get_global_rect().get_center())
 	if d.kind in ["road", "aqueduct", "wall"]:
 		return
-	await _tap_at(_cell(q.x + d.w / 2, q.z + d.d / 2))
+	await _tap_at(_cell(q.x + d.w * 0.5 - 0.5, q.z + d.d * 0.5 - 0.5))   # Mitte der Grundflaeche
 	if hud.tools.touch and hud.tools.active():
 		await _run(PackedStringArray(["btn", "ui.confirm"]))
 	hud.tools.cancel()
