@@ -1,7 +1,7 @@
 extends Node
 ## Bedient das echte Hauptprogramm per Skript und macht Bilder.
 ## -- do="wait:60,shot:menu,new:endless:hesperia:6,open:trade,shot:trade" dir=/pfad touch=1
-## lazy=1 zeichnet die Welt nur fuer Bilder, no3d=1 nie (ohne Grafikkarte viel schneller).
+## lazy=1 zeichnet die Welt nur fuer Bilder, no3d=1 nie (ohne Grafikkarte viel schneller). Mit --headless laufen Ablaeufe ohne Bild; w= h= geben die Fenstergroesse.
 ## Befehle: wait:N (Bilder) | shot:NAME | new:MODUS:KARTE[:MINUTEN] | show (Kulissenstadt als Partie) | open:FENSTER[:ARG] | mwin:new|campaign|multi|saves|settings|help
 ##   close | cat:RUBRIK | place:TYP | tool:NAME | sel:TYP | tap:x:y | drag:x1:y1:x2:y2 | key:NAME | cam:dist:pitch:yaw | on:TYP | day:x | season:x | run:SEKUNDEN | save | load | menu | money:N | talk_off | lang:0|1
 
@@ -32,6 +32,9 @@ func _ready() -> void:
 	await _idle()
 	var t := Time.get_ticks_msec()
 	print("Menue bereit nach %d ms" % t)
+	if DisplayServer.get_name() == "headless":
+		Engine.max_fps = 0
+		get_window().size = Vector2i(int(_arg("w", "1200")), int(_arg("h", "540")))
 	for c in _arg("do", "").split(",", false):
 		var a := c.split(":")
 		t = Time.get_ticks_msec()
@@ -205,6 +208,34 @@ func _run(a: PackedStringArray) -> void:
 				main.view.rig.jump(Vector3(b.center().x, 0, b.center().y), 110.0)
 				await _frames(2)
 				await _tap_at(main.view.rig.cam.unproject_position(b.pos3() + Vector3(0, 2.5, 0)))
+		"sleep":
+			await get_tree().create_timer(float(a[1]), true, false, true).timeout
+		"pace":
+			Game.set_pace(int(a[1]), false)
+		"waitfor":
+			# waitfor:WAS:WERT[:SEKUNDEN]
+			var end := Time.get_ticks_msec() + int(float(a[3]) * 1000.0 if a.size() > 3 else 30000.0)
+			while true:
+				var ok := false
+				match a[1]:
+					"players": ok = Net.players.size() >= int(a[2])
+					"ready": ok = Net.players.size() > 1 and Net.all_ready()
+					"hud": ok = main.hud != null and not main._busy and not Net.waiting
+					"time": ok = Game.w != null and Game.w.time >= float(a[2])
+					"menu": ok = main.menu != null and not main._busy
+				if ok:
+					break
+				if Time.get_ticks_msec() > end:
+					print("waitfor %s fehlt nach Ablauf der Zeit" % a[1])
+					_fails += 1
+					break
+				await get_tree().process_frame
+			await _frames(3)
+		"net":
+			print("expect Netz: Spieler %d, ich %d Fraktion %d, Takt %d, Vergleiche %d, Abweichungen %d, wartend %s" % [Net.players.size(), Net.my_id(), Game.me, w.n if w else -1, Net.checks, Net.misses, Net.waiting])
+			_fails += Net.misses
+		"monkey":
+			await _monkey(int(a[1]), int(a[2]) if a.size() > 2 else 1)
 		"tap":
 			var p := Vector2(float(a[1]), float(a[2]))
 			_touch(p, true)
@@ -373,8 +404,13 @@ func _build(type: String) -> void:
 		await _run(PackedStringArray(["btn", "ui.confirm"]))
 	hud.tools.cancel()
 	await _frames(1)
-	var ok := w.own(Game.me).size() == n + 1
-	print("Bau %s: %s" % [type, "ok" if ok else "FEHLER " + hud.tools.err])
+	# im Mehrspieler kommt der Befehl erst mit dem naechsten Takt zurueck
+	var end := Time.get_ticks_msec() + 3000
+	while Net.active and w.own(Game.me).size() == n and Time.get_ticks_msec() < end:
+		await get_tree().process_frame
+	# ein uebernommener KI-Ort kann nebenbei selbst noch wachsen, Mitspieler im Koop bauen mit
+	var ok := w.own(Game.me).size() == n + 1 or Net.active and w.own(Game.me).size() > n
+	print("Bau %s: %s (%d -> %d)" % [type, "ok" if ok else "FEHLER " + hud.tools.err, n, w.own(Game.me).size()])
 	if not ok:
 		_fails += 1
 
@@ -403,6 +439,9 @@ func _path(kind: String, type: String) -> void:
 		await _run(PackedStringArray(["btn", "ui.confirm"]))
 	main.hud.tools.cancel()
 	await _frames(2)
+	var end := Time.get_ticks_msec() + 3000
+	while Net.active and w.road[d.y * MapData.SIZE + d.x] == 0 and Time.get_ticks_msec() < end:
+		await get_tree().process_frame
 	print("Weg %s von %s nach %s: %s (Zellen %d)" % [kind, d, best, "ok" if w.road[d.y * MapData.SIZE + d.x] != 0 else "FEHLER", n - w.road.count(0)])
 	if w.road[d.y * MapData.SIZE + d.x] == 0:
 		_fails += 1
@@ -412,3 +451,58 @@ func _path(kind: String, type: String) -> void:
 				var i := z * MapData.SIZE + x
 				l += "D" if Vector2i(x, z) == d else ("Z" if Vector2i(x, z) == best else ("#" if w.occ[i] != 0 else ("=" if w.road[i] != 0 else ("~" if w.map.is_water(x, z) else "."))))
 			print("   ", l)
+
+const KEYS := ["R", "Escape", "Space", "1", "2", "3", "T", "F", "B", "Delete", "Tab", "H", "F5", "W", "Q", "E"]
+
+## Zufaellige Eingaben: Knoepfe, Schieber, Welt, Tasten. Findet Skriptfehler, die gezielte Ablaeufe uebersehen.
+func _monkey(n: int, seed_: int) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = seed_
+	var skip := []
+	for k in ["ui.quit", "ui.to_menu", "ui.load", "ui.delete", "ui.leave", "net.leave"]:
+		skip.append(Loc.t(k))
+	var vs := get_viewport().get_visible_rect().size
+	var last := ""
+	for i in n:
+		while main._busy or main.hud == null:
+			await get_tree().process_frame
+			if main.menu:
+				return
+		var x := r.randf()
+		if x < 0.72:
+			var l := []
+			_buttons(main.ui, l)
+			l = l.filter(func(b: Button) -> bool: return not (b.text in skip or b.tooltip_text in skip) and Rect2(Vector2.ZERO, vs).has_point(b.get_global_rect().get_center()))
+			# Fenster haben Vorrang vor der Leiste darunter
+			var top := l.filter(func(b: Button) -> bool: return main.hud._modal.is_ancestor_of(b))
+			if top.size() > 0 and r.randf() < 0.93:
+				l = top
+			if l.is_empty():
+				continue
+			var b: Button = l[r.randi() % l.size()]
+			last = "%s|%s" % [b.text, b.tooltip_text]
+			print("  Affe %d: %s %s" % [i, last, main.hud.win.id if main.hud.win else "-"])
+			await _tap_at(b.get_global_rect().get_center())
+		elif x < 0.90:
+			var p := Vector2(r.randf_range(260, vs.x - 160), r.randf_range(90, vs.y - 110))
+			print("  Affe %d: Welt %s" % [i, p])
+			if r.randf() < 0.3:
+				await _drag_to(p, p + Vector2(r.randf_range(-200, 200), r.randf_range(-120, 120)))
+			else:
+				await _tap_at(p)
+		else:
+			var k: String = KEYS[r.randi() % KEYS.size()]
+			print("  Affe %d: Taste %s" % [i, k])
+			await _run(PackedStringArray(["key", k]))
+		if not is_finite(Game.f().money) if Game.f() else false:
+			print("Geld kaputt nach ", last)
+			_fails += 1
+			return
+
+func _buttons(n: Node, out: Array) -> void:
+	for c in n.get_children():
+		if c is CanvasItem and not c.visible:
+			continue
+		if c is Button and not c.disabled:
+			out.append(c)
+		_buttons(c, out)

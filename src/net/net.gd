@@ -30,6 +30,8 @@ var found := {}                    ## Adresse -> Angaben eines Spiels im lokalen
 var speed := 1
 var paused := false
 var waiting := false               ## wartet auf andere Spieler bzw. auf Daten
+var checks := 0                    ## verglichene Pruefsummen und Abweichungen (Gastgeber)
+var misses := 0
 
 var _queue: Array = []
 var _turns := {}
@@ -488,7 +490,11 @@ func _run(w: GameWorld, list: Array) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _sum(n: int, s: int) -> void:
-	if hosting and _sums.has(n) and _sums[n] != s:
+	if not hosting or not _sums.has(n):
+		return
+	checks += 1
+	if _sums[n] != s:
+		misses += 1
 		var id := multiplayer.get_remote_sender_id()
 		print("Abweichung bei Takt ", n, ", Weltstand an ", id)
 		_snap[id] = true
