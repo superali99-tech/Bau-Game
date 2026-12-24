@@ -1089,8 +1089,10 @@ def ellipse_arena(m, A, B, a, c, tiers, tier_h, n, seat_rows, orders, attic=Fals
     ellring(a, c, 0, a, c, wall_h + .6, "marble", (.95, .90, .84))
     ellring(a, c, wall_h + .6, a + .3, c + .3, wall_h + .6, "marble", WHITE)
     ellring(a + .3, c + .3, wall_h + .6, a + .3, c + .3, wall_h, "marble", WHITE)
-    pts = [P(2 * math.pi * i / n, a, c) for i in range(n)]
-    m.face2d([(x, -z) for x, z in pts], [], (0, .12, 0), (1, 0, 0), (0, 0, -1), "dirt", sand)
+    # Sandboden in Ringen: nur mit Punkten in der Mitte kommt dort auch Himmelslicht an
+    fl = (.02, .35, .65, .86, .96, 1.0)
+    for s0, s1 in zip(fl, fl[1:]):
+        ellring(a * s0, c * s0, .12, a * s1, c * s1, .12, "dirt", sand)
     return H
 
 
