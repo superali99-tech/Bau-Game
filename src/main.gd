@@ -88,6 +88,7 @@ func to_menu(msg := "") -> void:
 	if _busy:
 		return
 	await _begin_load("PAX ROMANA")
+	_keep_progress()
 	Net.leave()
 	_clear()
 	_load.set_progress(0.05)
@@ -186,9 +187,13 @@ func _started() -> void:
 	if hud:
 		take_thumb()
 
-func quit() -> void:
-	if Game.running and Game.w and (not Net.active or Net.hosting) and Game.w.time > 20.0:
+## Beim Verlassen den Stand sichern; "Spiel fortsetzen" macht dort weiter.
+func _keep_progress() -> void:
+	if hud and Game.running and Game.f() and Game.f().alive and (not Net.active or Net.hosting) and Game.w.time > 20.0:
 		Game.save_to("exit", "", true)
+
+func quit() -> void:
+	_keep_progress()
 	Cfg.save()
 	Net.leave()
 	get_tree().quit()

@@ -28,6 +28,7 @@ func _ready() -> void:
 	main = load("res://src/main.tscn").instantiate()
 	main.flat = _arg("no3d", "0") == "1" or _arg("lazy", "0") == "1"
 	get_tree().root.add_child.call_deferred(main)
+	Game.refused.connect(func(e: String, c: Dictionary) -> void: print("  abgelehnt: ", e, " ", c.get("do", ""), " ", c.get("type", "")))
 	await get_tree().process_frame
 	await _idle()
 	var t := Time.get_ticks_msec()
@@ -208,6 +209,25 @@ func _run(a: PackedStringArray) -> void:
 				main.view.rig.jump(Vector3(b.center().x, 0, b.center().y), 110.0)
 				await _frames(2)
 				await _tap_at(main.view.rig.cam.unproject_position(b.pos3() + Vector3(0, 2.5, 0)))
+		"foe":
+			# foe:TYP[:ABSTAND] - feindlicher Trupp vor dem Hafen
+			var q := w.mil.nav.front(w.market.main_harbor(Game.f()), -60.0)
+			for f in w.factions:
+				if f.npc:
+					w.mil.spawn(f.id, a[1], q.x + 10.0, q.y - (float(a[2]) if a.size() > 2 else 70.0))
+					break
+			await _frames(3)
+		"sqtap":
+			# sqtap:own|foe - ersten eigenen bzw. feindlichen Trupp antippen
+			for s in w.mil.list:
+				if (s.fid == Game.me) == (a[1] == "own") and w.mil.hostile(Game.me, s.fid) == (a[1] != "own"):
+					main.view.rig.jump(Vector3(s.x, 0, s.z), 120.0)
+					await _frames(3)
+					await _tap_at(main.view.rig.cam.unproject_position(Vector3(s.x, w.map.height(s.x, s.z) + 1.0, s.z)))
+					break
+		"squadinfo":
+			for s in w.mil.list:
+				print("expect Trupp %s F%d %s x=%.0f z=%.0f Maenner=%d Zustand=%d" % [s.type, s.fid, w.factions[s.fid].name, s.x, s.z, s.men(), s.state])
 		"sleep":
 			await get_tree().create_timer(float(a[1]), true, false, true).timeout
 		"pace":
@@ -285,6 +305,15 @@ func _run(a: PackedStringArray) -> void:
 		"menu":
 			await main.to_menu()
 			await _idle()
+		"talks":
+			print("expect Gespraeche offen: %d" % main.hud._modal.get_children().filter(func(c: Node) -> bool: return c is Dialogs.Talk).size())
+		"talk_next":
+			# hoechstens N-mal weiterblaettern, wie ein Spieler
+			for i in int(a[1]):
+				var b := _find_btn(main.hud._modal, Loc.t("ui.next"))
+				if b == null:
+					break
+				await _tap_at(b.get_global_rect().get_center())
 		"talk_off":
 			for c in main.hud._modal.get_children():
 				if c is Dialogs.Talk:
