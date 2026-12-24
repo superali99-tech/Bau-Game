@@ -75,7 +75,7 @@ void fragment() {
 		float line = smoothstep(0.62, 1.0, sin(ph)) * smoothstep(3.0, 0.35, depth);
 		foam = line * smoothstep(0.28, 0.72, foam_tex + 0.12) * 0.85;
 		foam = max(foam, smoothstep(0.42, 0.05, depth) * smoothstep(0.22, 0.6, foam_tex + 0.15) * 0.9);
-		foam += smoothstep(0.92 - storm * 0.30, 1.25, foam_tex * 1.15 + (big - 0.5) * 0.8) * (0.25 + storm);
+		foam += smoothstep(1.0 - storm * 0.38, 1.32, foam_tex * 1.15 + (big - 0.5) * 0.8) * (0.02 + pax_wind.z * 0.14 + storm);
 	} else {
 		foam = smoothstep(0.55, 1.1, foam_tex) * 0.28 + smoothstep(0.30, 0.03, depth) * smoothstep(0.2, 0.7, foam_tex) * 0.5;
 	}
@@ -96,6 +96,6 @@ void fragment() {
 	RADIANCE = vec4(refl, 1.0);
 	ALBEDO = col;
 	ALPHA = clamp(alpha, 0.0, 1.0);
-	ROUGHNESS = mix(mix(0.07, 0.16, smoothstep(50.0, 900.0, dist)), 0.85, foam);
+	ROUGHNESS = mix(mix(0.07, 0.30, smoothstep(50.0, 2600.0, dist)), 0.85, foam);
 	SPECULAR = 0.42;
 }

@@ -197,7 +197,7 @@ static func horizon_color(s: Vector3, hz: float) -> Color:
 	var day := smoothstep(-0.10, 0.22, s.y)
 	var dusk := smoothstep(-0.22, 0.02, s.y) * (1.0 - smoothstep(0.05, 0.42, s.y))
 	var c := Color(0.012, 0.020, 0.042).lerp(Color(0.46, 0.62, 0.77), day)
-	c = c.lerp(Color(0.62, 0.29, 0.21) * (0.55 + 0.5 * day), dusk * 0.72)
+	c = c.lerp(Color(0.72, 0.33, 0.20) * (0.55 + 0.5 * day), dusk * 0.74)
 	return c.lerp(Color(0.62, 0.66, 0.72) * (0.02 + day * 0.52), hz * 0.82)
 
 func set_quality(level: int, mobile: bool) -> void:

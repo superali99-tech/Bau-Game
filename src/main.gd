@@ -13,7 +13,7 @@ var _busy := false
 var _menu_t := 0.0
 var _mus_t := 0.0
 var _cam: SubViewport
-var _hidden := 0.0
+var flat := false                ## nur fuer Oberflaechentests: Welt nicht zeichnen
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
@@ -35,12 +35,19 @@ func _begin_load(text: String) -> void:
 		_load = Loading.new(text)
 		ui.add_child(_load)
 	_load.move_to_front()
+	# unter dem Ladebild muss die Welt nicht gezeichnet werden
+	get_viewport().disable_3d = true
 	# zwei Bilder, damit das Ladebild sicher sichtbar ist
 	await get_tree().process_frame
 	await get_tree().process_frame
 
 func _end_load() -> void:
 	_load.set_progress(1.0)
+	if OS.has_environment("PAX_TIME"):
+		print("  Welt steht: %d ms" % Time.get_ticks_msec())
+	get_viewport().disable_3d = flat
+	# erste Bilder der Welt noch verdeckt zeichnen, dabei entstehen die Shader
+	await get_tree().process_frame
 	await get_tree().process_frame
 	_load.fade_out()
 	_load = null
@@ -48,6 +55,8 @@ func _end_load() -> void:
 
 func _step(x: float) -> void:
 	_load.set_progress(0.35 + x * 0.6)
+	if OS.has_environment("PAX_TIME"):
+		print("  Laden %d %%: %d ms" % [int(x * 100.0), Time.get_ticks_msec()])
 	await get_tree().process_frame
 
 func _clear() -> void:

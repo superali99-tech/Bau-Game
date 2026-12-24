@@ -106,6 +106,9 @@ func _generate(c: Vector2i) -> Array:
 			var y := a + (b - a) * jz
 			if y < 0.4:
 				continue
+			# Gipfel und Grate bleiben kahl; das vereinfachte Ferngelaende laege sonst unter den Baeumen
+			if y > 40.0 and x > 8 and z > 8 and x < N - 9 and z < N - 9 and y - (h[i - 8] + h[i + 8] + h[i - 8 * N] + h[i + 8 * N]) * 0.25 > 4.0:
+				continue
 			var s := 0.76 + ((r >> 14) & 63) / 63.0 * (1.3 if kind >= 11 and kind <= 13 else 0.55)
 			out.append([(x + jx) * 4.0, y - 0.08, (z + jz) * 4.0, s, kind, ((r >> 7) & 1023) / 1023.0])
 	return out

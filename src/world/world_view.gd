@@ -131,7 +131,7 @@ func _on_fx(kind: String, a: Vector3, b: Vector3) -> void:
 		"fest":
 			var n := 0
 			for o in w.own(int(a.x)):
-				if n < 8 and (o.def.kind == "service" or o.def.get("unique", false)):
+				if n < 8 and o.def.has("service"):
 					n += 1
 					fx.burst(FxView.CONFETTI, o.pos3() + Vector3(0, 9, 0), 5.0, 34, 14.0)
 		"place":

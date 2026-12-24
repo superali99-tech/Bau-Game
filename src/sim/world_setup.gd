@@ -118,11 +118,11 @@ static func showcase(seed_: int) -> GameWorld:
 	var list := ["forum", "grand_temple", "colosseum", "thermae", "basilica", "temple", "senate", "theater", "palace", "market", "library", "triumphal_arch", "amphitheater", "victory_column"]
 	for t in list:
 		TownPlanner.of(w, f).put(t, 1, true)
-	for i in 110:
-		var tier := 5 if i < 18 else (4 if i < 52 else (3 if i < 84 else 2))
+	for i in 250:
+		var tier := 5 if i < 24 else (4 if i < 90 else (3 if i < 170 else 2))
 		TownPlanner.of(w, f).put("house", tier, true)
 		if i % 14 == 7:
-			TownPlanner.of(w, f).put(["garden", "temple", "market", "bath_small", "tavern", "school"][(i / 14) % 6], 1, true)
+			TownPlanner.of(w, f).put(["garden", "temple", "market", "bath_small", "tavern", "school", "theater", "garden", "library", "temple"][(i / 14) % 10], 1, true)
 	for t in ["shipyard", "lighthouse", "fishery", "vineyard", "olive_grove", "grain_farm", "vineyard", "orchard", "grain_farm", "naval_base"]:
 		TownPlanner.of(w, f).put(t, 1, true)
 	for b in w.blist:

@@ -62,7 +62,7 @@ void sky() {
 		vec3 sc = mix(vec3(1.0, 0.42, 0.13), vec3(1.0, 0.90, 0.74), smoothstep(0.0, 0.35, sun.y));
 		c += sc * (pow(sd, 9.0) * 0.16 + pow(sd, 90.0) * 0.45) * vis * clear;
 		if (!AT_CUBEMAP_PASS) {
-			c += sc * smoothstep(0.99985, 0.99994, sd) * 26.0 * vis * clear * step(0.0, dir.y);
+			c += sc * smoothstep(0.99985, 0.99994, sd) * mix(4.5, 26.0, smoothstep(0.02, 0.35, sun.y)) * vis * clear * step(0.0, dir.y);
 		}
 		float night = 1.0 - smoothstep(-0.16, 0.05, sun.y);
 		if (night > 0.0 && dir.y > 0.0 && !AT_CUBEMAP_PASS) {

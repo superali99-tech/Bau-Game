@@ -131,7 +131,7 @@ func _status() -> void:
 			sym = "home"
 			col = Ui.WARN if b.is_house() and b.dist < 0.0 else Ui.GOOD
 		elif b.why != "" and b.fid == Game.me:
-			txt = Loc.t(b.why)
+			txt = Loc.t("why.input", [Loc.good(b.why.get_slice(".", 2))]) if b.why.begins_with("why.input.") else Loc.t(b.why)
 			var k: String = b.why.get_slice(".", 1)
 			sym = WHY.get(k, "info")
 			col = Ui.WARN
